@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARCHITECT'S SKETCH — 건축계획 조닝·매스 창작 모의 트레이너</title>
+  <style>
+    :root {
+      --bg: #efeae0;
+      --surface: #fffdf9;
+      --surface-sub: #e5dfd3;
+      --ink: #1e2229;
+      --ink-muted: #5b626e;
+      --border: #cfc7b8;
+      --accent: #c85a32;
+      --accent-dark: #a64623;
+      --success: #2a7b5c;
+
+      --zone-empty: #faf8f3;
+      --zone-entry: #e89b3c;
+      --zone-main: #3b6ea5;
+      --zone-sub: #6b7280;
+      --zone-garden: #4c9a68;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(120, 110, 95, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(120, 110, 95, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.06em;
+    }
+
+    .stage-select {
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--ink);
+      max-width: 260px;
+    }
+
+    .btn-gen {
+      border: 1.5px solid var(--accent);
+      background: #fff6f2;
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-gen:active {
+      background: #ffe8de;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface-sub);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-pill strong {
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .stat-pill.cleared {
+      background: #dff2ea;
+    }
+
+    .stat-pill.cleared strong {
+      color: var(--success);
+    }
+
+    .stat-pill.rank strong {
+      color: var(--ink);
+    }
+
+    .trust-hearts {
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .trust-hearts .lost {
+      color: #c9c1b2;
+    }
+
+    .sound-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+      background: #fff9f5;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 12px 14px 88px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 4px 14px rgba(30, 34, 41, 0.05);
+    }
+
+    .panel.active {
+      display: flex;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (min-width: 980px) {
+      .mobile-tabs { display: none; }
+      main {
+        grid-template-columns: 1.05fr 1fr 1.05fr;
+        padding-bottom: 24px;
+      }
+      .panel { display: flex !important; }
+      .mobile-bottom-bar { display: none !important; }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--surface-sub);
+      padding-bottom: 8px;
+      gap: 6px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost:active:not(:disabled) {
+      background: var(--surface-sub);
+    }
+
+    .area-strip {
+      display: flex;
+      justify-content: space-around;
+      background: var(--surface-sub);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .area-strip strong {
+      color: var(--ink);
+    }
+
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .zone-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zone-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    .zone-btn.selected {
+      border-color: var(--ink);
+      background: #f4f0e8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .height-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .height-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .height-btn.selected {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .height-btn.eraser.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .grid-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .compass-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      background: var(--zone-empty);
+      touch-action: none;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    .grid-cell {
+      border: 1px solid #dfd9cc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .grid-cell[data-zone="empty"] { background: var(--zone-empty); color: transparent; }
+    .grid-cell[data-zone="entry"] { background: var(--zone-entry); }
+    .grid-cell[data-zone="main"] { background: var(--zone-main); }
+    .grid-cell[data-zone="sub"] { background: var(--zone-sub); }
+    .grid-cell[data-zone="garden"] {
+      background: repeating-linear-gradient(45deg, #4c9a68, #4c9a68 5px, #5db07b 5px, #5db07b 10px);
+    }
+
+    .grid-cell.placed { animation: cellPlace 0.18s ease; }
+    @keyframes cellPlace { from { transform: scale(0.84); } to { transform: scale(1); } }
+
+    .grid-cell.peek::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 2px dashed var(--accent);
+      border-radius: 3px;
+      background: rgba(200, 90, 50, 0.2);
+      pointer-events: none;
+    }
+
+    .cell-floor {
+      font-size: 12px;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .cell-tag {
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .under-dots {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .under-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .shortcut-help {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      display: none;
+    }
+    @media (min-width: 980px) { .shortcut-help { display: block; } }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 410px;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #ebe5d8 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #massCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .typology-pill {
+      display: inline-block;
+      background: #ece5d5;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .client-stage-card {
+      background: linear-gradient(135deg, #f6f2e9 0%, #ece5d5 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .character-frame {
+      width: 82px;
+      height: 90px;
+      flex-shrink: 0;
+      background: #fffdf9;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .character-frame.bob { animation: charBounce 0.6s ease; }
+    @keyframes charBounce {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+      70% { transform: translateY(-2px); }
+    }
+
+    .shake { animation: shake 0.42s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .client-speech-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .client-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .client-name {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .mood-chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+    }
+    .mood-chip.happy { background: var(--success); }
+    .mood-chip.thinking { background: var(--accent); }
+
+    .client-comment {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.84);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .praise-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .praise-badge {
+      background: #dff2ea;
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .feedback-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .feedback-item {
+      font-size: 12.5px;
+      line-height: 1.45;
+      background: #fff6f2;
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+    .feedback-item::before { content: "✎ "; color: var(--accent); font-weight: 800; }
+
+    .hint-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hint-item {
+      background: #faf8f3;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .hint-item.bonus {
+      border-left-color: var(--accent);
+      background: #fff6f2;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .hint-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .hint-item.bonus .hint-badge { color: var(--accent); }
+
+    .score-breakdown {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    .score-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: var(--surface-sub);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pc-actions {
+      display: none;
+      gap: 8px;
+      margin-top: auto;
+    }
+    @media (min-width: 980px) {
+      .pc-actions { display: grid; grid-template-columns: 1fr 1.4fr; }
+    }
+
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .btn-hint {
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .btn-hint:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-submit {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .btn-submit:active:not(:disabled) { transform: translateY(1px); background: var(--accent-dark); }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 26, 0.62);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .contract-card {
+      background: #fffdf8;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      max-width: 470px;
+      width: 100%;
+      margin: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      position: relative;
+      z-index: 52;
+    }
+
+    .contract-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+    }
+
+    .contract-tag {
+      background: var(--success);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .contract-card h2 { margin: 0; font-size: 18px; }
+    .contract-summary { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: 0; }
+    .contract-terms {
+      background: var(--surface-sub);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .star-row { font-size: 26px; letter-spacing: 4px; text-align: center; color: #e0a526; min-height: 32px; }
+    .star-row .off { color: #d8d0c2; }
+
+    .compare-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .compare-col { display: flex; flex-direction: column; gap: 4px; align-items: center; font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      background: var(--zone-empty);
+    }
+    .mini-cell {
+      border: 0.5px solid #e4ded2;
+      font-size: 8px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sign-box-wrap {
+      position: relative;
+      border: 1.5px dashed var(--ink);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .sign-label {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    #signCanvas {
+      width: 100%;
+      height: 106px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .stamp-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      border: 2.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transform: rotate(-10deg) scale(0.7);
+      opacity: 0;
+      background: rgba(255, 253, 248, 0.92);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stamp-badge.stamped { opacity: 1; transform: rotate(-10deg) scale(1); }
+
+    .sign-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    /* 순위표 테이블 */
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .lb-table th, .lb-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .lb-table th {
+      background: var(--surface-sub);
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+    .lb-row-me {
+      background: #fff6f2;
+      font-weight: 800;
+    }
+    .lb-del-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .lb-empty-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .lb-share-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .lb-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .lb-input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 72px;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 51;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">건축계획 모의 STUDIO</span>
+    <select id="stageSelect" class="stage-select" aria-label="창작 모의과제 선택"></select>
+    <button class="btn-gen" id="newRandomBtn" type="button">+ 새 창작 모의과제</button>
+  </div>
+  <div class="hud-stats">
+    <div class="stat-pill" id="scorePill">유사도 <strong id="currentScore">0%</strong> / 80%</div>
+    <div class="stat-pill" id="trustPill" title="검토 신뢰도">신뢰도 <span class="trust-hearts" id="trustHearts"></span></div>
+    <div class="stat-pill">제출 <strong id="attemptCount">0</strong>회</div>
+    <div class="stat-pill rank" id="rankPill">직급 <strong id="rankLabel">인턴</strong> <span id="starTotal">★0</span></div>
+    <button class="sound-toggle" id="leaderboardBtn" type="button">🏆 순위표</button>
+    <button class="sound-toggle" id="helpBtn" type="button">❔ 도움말</button>
+    <button class="sound-toggle" id="soundToggleBtn" type="button">🔊 ON</button>
+  </div>
+</header>
+
+<nav class="mobile-tabs">
+  <button class="tab-btn active" data-tab="plan">1. 조닝·평면</button>
+  <button class="tab-btn" data-tab="mass">2. 3D 매스</button>
+  <button class="tab-btn" data-tab="client">3. 지문·검토</button>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-plan">
+    <div class="panel-header">
+      <h2 class="panel-title">배치·조닝 계획 (8×8 대지)</h2>
+      <div class="header-btns">
+        <button class="btn-ghost" id="peekBtn">배치도 엿보기 (-3)</button>
+        <button class="btn-ghost" id="undoBtn" disabled>되돌리기</button>
+        <button class="btn-ghost" id="resetGridBtn">초기화</button>
+      </div>
+    </div>
+
+    <div class="area-strip" id="areaStrip">
+      <span>건축면적 <strong id="statFootprint">0</strong>칸</span>
+      <span>연면적 <strong id="statGross">0</strong>칸·층</span>
+      <span>최고층 <strong id="statMaxFloor">-</strong></span>
+    </div>
+
+    <div class="palette-row" id="zonePalette">
+      <button class="zone-btn selected" data-zone="entry">
+        <span class="zone-swatch" style="background: var(--zone-entry);"></span>
+        진입/로비
+      </button>
+      <button class="zone-btn" data-zone="main">
+        <span class="zone-swatch" style="background: var(--zone-main);"></span>
+        메인 공간
+      </button>
+      <button class="zone-btn" data-zone="sub">
+        <span class="zone-swatch" style="background: var(--zone-sub);"></span>
+        서브/코어
+      </button>
+      <button class="zone-btn" data-zone="garden">
+        <span class="zone-swatch" style="background: var(--zone-garden);"></span>
+        중정/외부
+      </button>
+    </div>
+
+    <div class="height-row" id="heightPalette">
+      <button class="height-btn selected" data-height="1">1F (단층)</button>
+      <button class="height-btn" data-height="2">2F (2층)</button>
+      <button class="height-btn" data-height="3">3F (3층)</button>
+      <button class="height-btn eraser" data-height="0">지우개(상층순)</button>
+    </div>
+
+    <div class="grid-wrapper">
+      <div class="compass-label">▲ NORTH (북측 · 배면/일조기준)</div>
+      <div class="plan-grid" id="planGrid"></div>
+      <div class="compass-label">▼ SOUTH (남측 · 전면도로/채광)</div>
+    </div>
+    <div class="shortcut-help">단축키 · 1~4 조닝 · Q/W/E 층수 · R 지우개 · Ctrl+Z 되돌리기 · H 힌트 · Enter 제출</div>
+  </section>
+
+  <section class="panel" id="panel-mass">
+    <div class="panel-header">
+      <h2 class="panel-title">3D 매스·단면 스터디</h2>
+      <button class="btn-ghost" id="resetViewBtn">시점 리셋</button>
+    </div>
+    <div class="canvas-box" id="canvasBox">
+      <canvas id="massCanvas"></canvas>
+      <div class="canvas-hint">드래그: 회전 · 핀치/휠: 줌</div>
+    </div>
+    <div style="font-size: 12px; color: var(--ink-muted); line-height: 1.55;">
+      • 본 훈련 과제는 건축계획 원리(접도·일조·동선 분리·층별 위계)를 바탕으로 독자 구성한 창작 모의문제입니다.<br />
+      • 지우개 사용 시 최상층(3F → 2F → 1F)부터 한 층씩 제거되며 하부 층은 보존됩니다.
+    </div>
+  </section>
+
+  <section class="panel" id="panel-client">
+    <div class="panel-header">
+      <h2 class="panel-title">설계 지문 & 계획 검토</h2>
+      <span id="stageClearedBadge" style="font-size: 12px; font-weight: 800; color: var(--success);"></span>
+    </div>
+
+    <div class="typology-pill" id="typologyPill">유형 ① 중정형</div>
+
+    <div class="client-stage-card">
+      <div class="character-frame" id="characterFrame">
+        <svg id="clientSvg" viewBox="0 0 80 88" width="74" height="82" aria-label="계획 검토위원"></svg>
+      </div>
+      <div class="client-speech-box">
+        <div class="client-meta">
+          <span class="client-name" id="clientName">발주처</span>
+          <span class="mood-chip" id="moodChip">검토 대기</span>
+        </div>
+        <div class="client-comment" id="clientComment">설계 조건(지문)을 분석해 대지 위에 조닝과 층별 매스를 계획해 주세요!</div>
+      </div>
+    </div>
+
+    <div class="praise-badges" id="praiseBadges"></div>
+    <ul class="feedback-list" id="feedbackList"></ul>
+    <ul class="hint-list" id="hintList"></ul>
+
+    <div class="score-breakdown" id="scoreBreakdown" style="display: none;">
+      <div class="score-row">
+        <div class="score-row-top"><span>① 매스·건폐/층고 비례</span><span id="scoreMass">0 / 35</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barMass" style="width: 0%;"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-row-top"><span>② 조닝 방위·동선 인접성</span><span id="scoreZone">0 / 35</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barZone" style="width: 0%;"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-row-top"><span>③ 유형별 공간 논리 충족</span><span id="scoreRule">0 / 20</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barRule" style="width: 0%;"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-row-top"><span>④ 계획 효율 보너스</span><span id="scoreBonus">10 / 10</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barBonus" style="width: 100%;"></div></div>
+      </div>
+    </div>
+
+    <div class="pc-actions">
+      <button class="btn-hint" id="pcHintBtn">추가 지문 (2개 남음)</button>
+      <button class="btn-submit" id="pcSubmitBtn">계획안 제출하기</button>
+    </div>
+  </section>
+</main>
+
+<div class="mobile-bottom-bar">
+  <button class="btn-hint" id="mobileHintBtn">추가 지문 (2)</button>
+  <button class="btn-submit" id="mobileSubmitBtn">계획안 제출하기</button>
+</div>
+
+<!-- 설계 계약서 서명 모달 -->
+<div class="modal-backdrop" id="winModal">
+  <div class="contract-card">
+    <div class="contract-header">
+      <span class="contract-tag">계획안 채택 · 설계 계약 체결</span>
+      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">ARCHITECTURAL AGREEMENT</span>
+    </div>
+    <div class="star-row" id="winStars"></div>
+    <h2 id="winTitle">1. 도심지 중정형 복합주택</h2>
+    <p class="contract-summary" id="winDesc"></p>
+    <div class="contract-terms" id="winScoreSummary"></div>
+    <div class="compare-wrap">
+      <div class="compare-col">내 계획안<div class="mini-grid" id="miniMine"></div></div>
+      <div class="compare-col">기준 배치안<div class="mini-grid" id="miniTarget"></div></div>
+    </div>
+
+    <div class="sign-box-wrap">
+      <span class="sign-label">책임 건축가 서명란 (아래에 서명해 주세요)</span>
+      <canvas id="signCanvas"></canvas>
+      <div class="stamp-badge" id="stampBadge">계획 승인 완료 ✓</div>
+    </div>
+
+    <div class="sign-tools">
+      <span id="signStatusText">서명을 입력하면 다음 과제 버튼이 활성화됩니다.</span>
+      <button class="btn-ghost" id="clearSignBtn" type="button">서명 지우기</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" id="closeModalBtn" type="button" style="padding: 10px;">도면 더 다듬기</button>
+      <button class="btn-submit" id="nextStageBtn" type="button" style="padding: 10px;" disabled>계약 체결 및 다음 과제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 순위표(리더보드) 모달 -->
+<div class="modal-backdrop" id="leaderboardModal">
+  <div class="contract-card">
+    <div class="contract-header">
+      <span class="contract-tag" style="background: var(--ink);">계획 랭킹 · LEADERBOARD</span>
+      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">건축계획 모의 STUDIO</span>
+    </div>
+    <h2>내 기록 & 친구 기록 경쟁</h2>
+    <div class="lb-input-row">
+      <input type="text" id="playerNickInput" class="lb-input" maxlength="12" placeholder="내 닉네임 입력" />
+      <button class="btn-ghost" id="saveNickBtn" type="button">닉네임 저장</button>
+    </div>
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>순위</th>
+          <th>건축가</th>
+          <th>직급</th>
+          <th>누적 별</th>
+          <th>평균 유사도</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="lbTableBody"></tbody>
+    </table>
+    <p class="lb-empty-note" id="lbEmptyNote"></p>
+    <div class="lb-share-box">
+      <strong>기록 코드로 친구와 기록 경쟁하기</strong>
+      <div class="lb-input-row">
+        <button class="btn-ghost" id="copyShareCodeBtn" type="button" style="flex:1;">📋 내 기록 코드 복사</button>
+      </div>
+      <div class="lb-input-row">
+        <input type="text" id="importCodeInput" class="lb-input" placeholder="친구 기록 코드(ARCH-...) 붙여넣기..." />
+        <button class="btn-submit" id="importCodeBtn" type="button" style="padding: 6px 10px; font-size: 12px;">등록</button>
+      </div>
+    </div>
+    <div class="modal-actions" style="grid-template-columns: 1fr;">
+      <button class="btn-ghost" id="closeLbBtn" type="button" style="padding: 10px;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 안내/엔딩 모달 -->
+<div class="modal-backdrop" id="infoModal">
+  <div class="contract-card">
+    <div class="contract-header">
+      <span class="contract-tag" id="infoTag">안내</span>
+      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">ARCH STUDIO</span>
+    </div>
+    <h2 id="infoTitle"></h2>
+    <div id="infoBody" style="font-size: 13px; line-height: 1.6;"></div>
+    <div class="modal-actions" id="infoActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const GRID_SIZE = 8;
+
+  // Web Audio 효과음
+  let soundEnabled = true;
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.08, delay = 0) {
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    const now = ctxAudio.currentTime + delay;
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctxAudio.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+  const sfxPlace = (fl = 1) => playTone(320 + fl * 70, 0.065, "triangle", 0.07);
+  const sfxErase = () => playTone(240, 0.06, "sine", 0.06);
+  const sfxHint = () => { playTone(523.25, 0.09, "sine", 0.07, 0); playTone(659.25, 0.12, "sine", 0.07, 0.08); };
+  const sfxSubmit = (ok) => ok
+    ? (playTone(523.25, 0.11, "triangle", 0.08, 0), playTone(659.25, 0.11, "triangle", 0.08, 0.1), playTone(783.99, 0.22, "triangle", 0.09, 0.2))
+    : (playTone(310, 0.11, "sawtooth", 0.04, 0), playTone(260, 0.14, "sawtooth", 0.04, 0.11));
+  const sfxStamp = () => { playTone(150, 0.14, "square", 0.06, 0); playTone(880, 0.12, "sine", 0.06, 0.07); };
+
+  const CHARACTER_STYLES = [
+    { hair: "#2b2d34", shirt: "#3b6ea5", glasses: true,  style: "bob" },
+    { hair: "#5a3d2b", shirt: "#2a7b5c", glasses: false, style: "side" },
+    { hair: "#1e2024", shirt: "#8c4a6b", glasses: true,  style: "bun" },
+    { hair: "#4a4e58", shirt: "#c85a32", glasses: false, style: "short" },
+    { hair: "#27374d", shirt: "#364f6b", glasses: true,  style: "spiky" }
+  ];
+
+  function createEmptyCell() {
+    return { floors: [null, null, null], garden: false };
+  }
+  function createEmptyGrid() {
+    return Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => createEmptyCell()));
+  }
+  function cloneGrid(grid) {
+    return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], garden: cell.garden })));
+  }
+  function getTopFloorIndex(cell) {
+    for (let f = 2; f >= 0; f--) if (cell.floors[f]) return f;
+    return -1;
+  }
+  function getCellHeight(cell) {
+    const idx = getTopFloorIndex(cell);
+    return idx >= 0 ? idx + 1 : 0;
+  }
+  function getCellPrimaryZone(cell) {
+    const idx = getTopFloorIndex(cell);
+    if (idx >= 0) return cell.floors[idx];
+    if (cell.garden) return "garden";
+    return "empty";
+  }
+  // 조닝 평가는 최상층만이 아니라 각 층에 실제 배치된 구역을 확인한다.
+  function cellHasZone(cell, zone) {
+    if (zone === "garden") return !!cell.garden && getCellHeight(cell) === 0;
+    return Array.isArray(cell.floors) && cell.floors.includes(zone);
+  }
+
+  // 건축계획 원리 기반 독자 창작 모의문제 8세트
+  const BASE_STAGES = [
+    {
+      id: "mock_01_courtyard",
+      typology: "유형 ① 중정형 (채광·프라이버시 포위)",
+      title: "1. 도심지 중정형 복합주택",
+      client: "창작 모의과제 01 · 도심 내측 대지",
+      baseHints: [
+        "[접도/진입] 북측 이면도로에서 조용히 진입하여 대지 내부로 완충 공간을 두고 들어옵니다.",
+        "[공간구성] 대지 중앙에 하늘이 열린 중정을 계획하고, 건축 매스가 중정을 3면 이상 에워싸도록 배치합니다.",
+        "[채광/조닝] 일조가 양호한 남측 및 중정 면에 주요 거주 공간(메인)을 배치하고, 서측에 지원·코어(서브)를 집약합니다."
+      ],
+      extraHints: [
+        "[규모/단면] 전체 1층 위주의 저층 스케일이며, 서측 모서리 1개 모듈만 2층 서재로 계획합니다.",
+        "[동선흐름] 북측 중앙 로비 → 서측 서브·코어 → 남측 메인 공간이 중정을 감싸며 순환합니다."
+      ],
+      revealSummary: "계획 논리: 북측 진입부에서 시작해 내부 중정을 3면 이상 감싸는 ㄷ·ㅁ자 매스와 남측 주실 배치(채광·프라이버시 동시 확보).",
+      target: [
+        "..EE....",
+        ".SMMG...",
+        ".SMGG...",
+        ".SMMM...",
+        "..MMM...",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,1,1,0,0,0,0],
+        [0,2,1,1,0,0,0,0],
+        [0,1,1,0,0,0,0,0],
+        [0,1,1,1,1,0,0,0],
+        [0,0,1,1,1,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "courtyard"
+    },
+    {
+      id: "mock_02_bridge",
+      typology: "유형 ② 분절·브릿지 연계형 (기능분리·조망축)",
+      title: "2. 수변공원 전시·관리동",
+      client: "창작 모의과제 02 · 녹지축 보전 대지",
+      baseHints: [
+        "[매스분절] 기존 수목과 조망축을 살리기 위해 주요 전시동(메인)과 관리·지원동(서브)을 좌우 두 동으로 분절합니다.",
+        "[연결동선] 분절된 두 동 사이의 허리 부분에 1층 높이의 진입 로비(브릿지)를 두어 동선을 통합합니다.",
+        "[외부공간] 남측 전면은 건물을 비워 폭넓은 야외 잔디광장(정원)으로 전면 도로와 연계합니다."
+      ],
+      extraHints: [
+        "[층고위계] 서측 메인 전시동은 2층 볼륨으로 계획하고, 동측 서브 관리동은 1층으로 낮춰 위계를 줍니다.",
+        "[배치비율] 남측 절반 가까이 가로로 긴 전면 정원을 확보해 개방감을 극대화하세요."
+      ],
+      revealSummary: "계획 논리: 성격이 다른 두 기능동을 분절 배치하고 중앙 로비 브릿지로 연결하며, 남측 전면 외부광장을 크게 확보하는 배치.",
+      target: [
+        "........",
+        ".MM..SS.",
+        ".MMESSS.",
+        ".MM.....",
+        ".GGGGGG.",
+        ".GGGGGG.",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,0,0,0,0,0,0],
+        [0,2,2,0,0,1,1,0],
+        [0,2,2,1,1,1,1,0],
+        [0,2,2,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "bridge"
+    },
+    {
+      id: "mock_03_stepped",
+      typology: "유형 ③ 경사지 스텝·테라스형 (지형단차 순응)",
+      title: "3. 구릉지 계단형 미술관",
+      client: "창작 모의과제 03 · 남저북고 경사대지",
+      baseHints: [
+        "[지형순응] 남측에서 북측(배면)으로 갈수록 지반이 높아지는 경사지에 맞춰 층수가 계단형으로 상승합니다.",
+        "[진입/전면] 가장 낮은 남측 전면 테라스 정원을 거쳐 1층 진입 로비로 방문객을 맞이합니다.",
+        "[단면위계] 로비에서 북측 안쪽으로 깊어질수록 전시실(메인)의 층고가 2층·3층으로 점차 높아집니다."
+      ],
+      extraHints: [
+        "[배면조닝] 가장 높은 북측 끝단(3층)에는 수장고·설비(서브)를 배치해 배면 완충 역할을 하게 합니다.",
+        "[적층순서] 남→북 방향으로 [정원 → 1F 로비 → 2F 메인 → 3F 메인·서브] 순으로 단면 위계를 잡으세요."
+      ],
+      revealSummary: "계획 논리: 경사지 단차에 순응해 남측 저층 진입부에서 북측 고층 매스로 단계적으로 상승하는 스텝형 단면·평면 구성.",
+      target: [
+        "..SSSS..",
+        "..MMMM..",
+        "..MMMM..",
+        "..EEEE..",
+        "..GGGG..",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,3,3,3,3,0,0],
+        [0,0,3,3,3,3,0,0],
+        [0,0,2,2,2,2,0,0],
+        [0,0,1,1,1,1,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "stepped"
+    },
+    {
+      id: "mock_04_lshape",
+      typology: "유형 ④ L자·코너 앵커형 (가로경관·안마당)",
+      title: "4. 모서리 대지 마을도서관",
+      client: "창작 모의과제 04 · 북서측 교차로 접도",
+      baseHints: [
+        "[가로대응] 북측과 서측 도로변을 따라 모서리를 형성하는 'ㄱ(L)'자형 배치로 가로 경관을 정리합니다.",
+        "[코너진입] 두 날개가 교차하는 북서쪽 코너 부근에 주출입구(로비)를 두어 접근성을 높입니다.",
+        "[안마당연계] 건물이 비워낸 남동쪽 영역에 야외 독서마당(정원)을 두고, 열람실(메인)이 정원과 길게 면합니다."
+      ],
+      extraHints: [
+        "[기능분리] 서측 세로 날개는 2층 보존서가·사무(서브)동으로, 북측 가로 날개는 1층 개방형 열람실(메인)로 계획합니다.",
+        "[채광확보] 남동쪽 안마당을 정원으로 채워 열람실 남측 면이 막히지 않도록 하세요."
+      ],
+      revealSummary: "계획 논리: 북·서측 가로변 L자 매스로 영역을 한정하고, 북서 코너 진입부와 남동측 채광 안마당을 열람실과 밀착시킨 배치.",
+      target: [
+        ".EEMMMM.",
+        ".SMMMMM.",
+        ".SSGGGG.",
+        ".SSGGGG.",
+        ".SSGGGG.",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,1,1,1,1,1,1,0],
+        [0,2,1,1,1,1,1,0],
+        [0,2,2,0,0,0,0,0],
+        [0,2,2,0,0,0,0,0],
+        [0,2,2,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "lshape"
+    },
+    {
+      id: "mock_05_core",
+      typology: "유형 ⑤ 코어 집중·상부 확장형 (수직조닝)",
+      title: "5. 도심 소규모 창작 아틀리에",
+      client: "창작 모의과제 05 · 협소대지 입체화",
+      baseHints: [
+        "[코어집약] 지상층에서는 중앙에 진입 로비와 설비·계단실(서브)을 코어처럼 콤팩트하게 묶어 배치합니다.",
+        "[전면여백] 코어 앞쪽(남측)에는 소규모 외부 휴게정원을 두어 진입 완충 공간을 형성합니다.",
+        "[상부확장] 3층 높이의 메인 작업실(아틀리에)이 중앙 코어를 ㄷ자 형태로 감싸며 상부 조망과 면적을 확보합니다."
+      ],
+      extraHints: [
+        "[코어구성] 중앙에 1층 진입 로비 2칸과 그 바로 남측 2층 서브 코어 2칸을 집중 배치합니다.",
+        "[외곽볼륨] 중앙 코어의 북·동·서 3면을 3층 메인 공간으로 둘러싸 입체적인 매스를 완성하세요."
+      ],
+      revealSummary: "계획 논리: 중앙 수직 코어(로비·서브)를 콤팩트하게 집약하고, 3층 메인 작업실이 외곽을 감싸 상부 면적과 조망을 극대화한 구성.",
+      target: [
+        "........",
+        "..MMMM..",
+        "..MEEM..",
+        "..MSSM..",
+        "..GGGG..",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,0,0,0,0,0,0],
+        [0,0,3,3,3,3,0,0],
+        [0,0,3,1,1,3,0,0],
+        [0,0,3,2,2,3,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "core"
+    },
+    {
+      id: "mock_06_separation",
+      typology: "유형 ⑥ 보차·관리 동선 분리형 (완충녹지)",
+      title: "6. 도심 생활문화센터 (동선분리)",
+      client: "창작 모의과제 06 · 양면 도로 접도 대지",
+      baseHints: [
+        "[동선분리] 일반 방문객 주진입(로비)은 남측 전면도로변에, 물품 반입·관리·주차 지원(서브)은 북측 배면도로변에 완전 분리 배치합니다.",
+        "[완충마당] 북측 관리 영역과 남측 문화교실·강당(메인) 사이에는 외부 휴게정원을 완충대로 두어 소음·동선 간섭을 차단합니다.",
+        "[층고위계] 남측 전면 메인 문화공간은 2층 볼륨으로 계획하고, 진입 로비와 북측 관리동은 1층으로 낮춰 위계를 명확히 합니다."
+      ],
+      extraHints: [
+        "[배치구도] 북측 끝열에 1F 서브(관리), 그 아래 정원 띠, 중앙 2F 메인 공간, 남측 전면 1F 로비가 차례로 놓입니다.",
+        "[동선결합] 남측 진입 로비는 메인 문화공간과 직접 맞닿아 방문객이 관리구역을 거치지 않고 진입하게 합니다."
+      ],
+      revealSummary: "계획 논리: 남측 보행 주진입과 북측 관리·반입 동선을 양단으로 분리하고, 완충 정원으로 기능 간 간섭을 차단한 배치.",
+      target: [
+        ".SSSSSS.",
+        ".GGGGGG.",
+        ".MMMMMM.",
+        ".MMMMMM.",
+        "..EEEE..",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,1,1,1,1,1,1,0],
+        [0,0,0,0,0,0,0,0],
+        [0,2,2,2,2,2,2,0],
+        [0,2,2,2,2,2,2,0],
+        [0,0,1,1,1,1,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "separation"
+    },
+    {
+      id: "mock_07_pilotis",
+      typology: "유형 ⑦ 저층 개방·상부 조망확장형",
+      title: "7. 수변 복합커뮤니티센터",
+      client: "창작 모의과제 07 · 남측 수변 조망 대지",
+      baseHints: [
+        "[저층개방] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 1층 중앙 진입 로비로 개방감을 확보합니다.",
+        "[배면코어] 설비·계단·관리(서브)는 북측 배면 중앙에 3층 높이 수직 코어로 집약하여 구조·설비 효율을 높입니다.",
+        "[상부조망] 3층 높이의 대강당·북카페(메인)는 수변 조망이 가장 좋은 남측·동서 양익 상부로 날개를 펴듯 배치합니다."
+      ],
+      extraHints: [
+        "[평면윤곽] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
+        "[동선연계] 중앙 1F 진입 로비는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 허브 역할을 합니다."
+      ],
+      revealSummary: "계획 논리: 배면 수직 코어를 집약하고 전면 수변광장과 저층 진입 로비를 개방하면서, 상층 주실이 조망면을 향해 확장된 구성.",
+      target: [
+        ".MMSSMM.",
+        ".MMEEMM.",
+        ".MM..MM.",
+        ".GGGGGG.",
+        ".GGGGGG.",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,3,3,3,3,3,3,0],
+        [0,3,3,1,1,3,3,0],
+        [0,3,3,0,0,3,3,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "pilotis"
+    },
+    {
+      id: "mock_08_dual_court",
+      typology: "유형 ⑧ 이중 외부공간·단차 순응형",
+      title: "8. 경사지 소규모 재활·복지관",
+      client: "창작 모의과제 08 · 완경사지 채광·치유 환경",
+      baseHints: [
+        "[이중마당] 남측 전면의 공개 쉼터(정원)와 건물 내부의 아늑한 치유 중정(정원)을 동시에 계획해 모든 실의 채광을 확보합니다.",
+        "[단차상승] 남측 전면 1층 진입 로비에서 시작해 동·서 양측 2층 상담·프로그램실(메인)을 거쳐 북측 3층 집중 재활실(메인)로 높아집니다.",
+        "[배면지원] 북측 가장자리 일부(서북측 3층)에 기계·의무지원(서브)을 배치하여 주 치료실과 동선을 정돈합니다."
+      ],
+      extraHints: [
+        "[중정위치] 중앙 2×2 영역을 내부 치유 중정(정원)으로 비우고, 남측 끝단에도 전면 정원을 둡니다.",
+        "[층수위계] 남측 진입부 1F → 좌우 날개 2F 메인 → 북측 상부 3F 메인·서브 순으로 단면 위계를 구성하세요."
+      ],
+      revealSummary: "계획 논리: 전면 공개마당과 내부 치유중정의 이중 외부공간을 통해 채광·환기를 극대화하고 지형 단차에 맞춰 상승하는 구성.",
+      target: [
+        ".SSMMMM.",
+        ".MMGGMM.",
+        ".MMGGMM.",
+        ".MMEEMM.",
+        ".GGGGGG.",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,3,3,3,3,3,3,0],
+        [0,2,2,0,0,2,2,0],
+        [0,2,2,0,0,2,2,0],
+        [0,2,2,1,1,2,2,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "dual_court"
+    }
+  ];
+
+  const savedGeneratedStages = storageGet("arch_mock_generated_stages", []);
+  const isValidGeneratedStage = (st) =>
+    st && st.isGenerated === true && typeof st.id === "string" &&
+    typeof st.title === "string" && typeof st.typology === "string" &&
+    typeof st.client === "string" && Array.isArray(st.target) &&
+    Array.isArray(st.heights) && typeof st.ruleType === "string" &&
+    st.target.length === GRID_SIZE &&
+    st.heights.length === GRID_SIZE &&
+    st.target.every((row) => typeof row === "string" && row.length === GRID_SIZE) &&
+    st.heights.every((row) => Array.isArray(row) && row.length === GRID_SIZE);
+  let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
+  let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
+
+  // 건축계획 원리 기반 임의 창작 모의문제 자동 생성기
+  function generateRandomExamStage() {
+    generatedCounter++;
+    const templateIdx = Math.floor(Math.random() * BASE_STAGES.length);
+    const base = BASE_STAGES[templateIdx];
+    const mirrorH = Math.random() < 0.5;
+    // 좌표 평행이동은 방위별 지문과 기준안의 위치 관계를 깨뜨리므로 좌우 반전만 적용한다.
+
+    const emptyRows = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill("."));
+    const emptyHeights = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const sx = mirrorH ? GRID_SIZE - 1 - x : x;
+        const ch = base.target[y][sx];
+        const h = base.heights[y][sx];
+        if (ch !== ".") {
+          emptyRows[y][x] = ch;
+          emptyHeights[y][x] = h;
+        }
+      }
+    }
+
+    const projectNames = [
+      "근린생활·공유오피스", "지역아동센터·작은도서관", "창작레지던시·갤러리",
+      "노인주간보호·커뮤니티센터", "친환경 패시브 연구소", "도심형 다세대·공유주택",
+      "마을 공방·로컬푸드 직매장", "청소년 문화의집·미디어센터"
+    ];
+    const pickedName = projectNames[(generatedCounter + templateIdx) % projectNames.length];
+    const sideWord = mirrorH ? "동측" : "서측";
+    const oppWord = mirrorH ? "서측" : "동측";
+
+    const swapEW = (txt) =>
+      mirrorH
+        ? txt
+            .replace(/서북측/g, "TMP_NW").replace(/동북측/g, "서북측").replace(/TMP_NW/g, "동북측")
+            .replace(/남서쪽/g, "TMP_SW").replace(/남동쪽/g, "남서쪽").replace(/TMP_SW/g, "남동쪽")
+            .replace(/북서쪽/g, "TMP_NW2").replace(/북동쪽/g, "북서쪽").replace(/TMP_NW2/g, "북동쪽")
+            .replace(/서측/g, "TMP_W").replace(/동측/g, "서측").replace(/TMP_W/g, "동측")
+            .replace(/서쪽/g, "TMP_W2").replace(/동쪽/g, "서쪽").replace(/TMP_W2/g, "동쪽")
+        : txt;
+
+    const newStage = {
+      id: `gen_${Date.now()}_${generatedCounter}`,
+      typology: `${base.typology} · 변형 창작과제`,
+      title: `창작 #${generatedCounter}. ${pickedName}`,
+      client: `창작 모의출제 #${generatedCounter} (${sideWord}·${oppWord} 대지조건 재구성)`,
+      baseHints: base.baseHints.map(swapEW),
+      extraHints: base.extraHints.map((row) => mirrorH ? [...row].reverse() : [...row]),
+      revealSummary: `[창작 모의과제 기준안] ${base.revealSummary} (대지 조건에 맞춰 좌우·배치 좌표가 변형된 창작 문제입니다.)`,
+      target: emptyRows.map((r) => r.join("")),
+      heights: emptyHeights,
+      ruleType: base.ruleType,
+      isGenerated: true
+    };
+
+    STAGES.push(newStage);
+    storageSet("arch_mock_generated_stages", STAGES.filter((stage) => stage.isGenerated));
+    initStageSelect();
+    loadStage(STAGES.length - 1);
+    showToast(`새 창작 모의과제 생성: ${newStage.title}`);
+  }
+
+  function evaluateStageRule(st, grid) {
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    if (st.ruleType === "courtyard" || st.ruleType === "dual_court") {
+      let enclosed = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (cellHasZone(grid[y][x], "garden")) {
+            let walls = 0;
+            dirs.forEach(([dy, dx]) => {
+              const ny = y + dy, nx = x + dx;
+              if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
+                const neighbor = grid[ny][nx];
+                if (cellHasZone(neighbor, "entry") || cellHasZone(neighbor, "main") || cellHasZone(neighbor, "sub")) walls++;
+              }
+            });
+            if (walls >= 3) enclosed++;
+          }
+        }
+      }
+      return enclosed >= 1 ? 20 : 6;
+    }
+    if (st.ruleType === "bridge") {
+      let mainCnt = 0, subCnt = 0, entryCnt = 0, southGarden = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = grid[y][x];
+          if (cellHasZone(cell, "main")) mainCnt++;
+          if (cellHasZone(cell, "sub")) subCnt++;
+          if (cellHasZone(cell, "entry")) entryCnt++;
+          if (cellHasZone(cell, "garden") && y >= 4) southGarden++;
+        }
+      }
+      let pts = 0;
+      if (mainCnt >= 4 && subCnt >= 3) pts += 8;
+      if (entryCnt >= 1 && entryCnt <= 3) pts += 6;
+      if (southGarden >= 4) pts += 6;
+      return pts;
+    }
+    if (st.ruleType === "stepped") {
+      let northSum = 0, northCnt = 0, southSum = 0, southCnt = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const h = getCellHeight(grid[y][x]);
+          if (h > 0) {
+            if (y <= 2) { northSum += h; northCnt++; }
+            else if (y <= 5) { southSum += h; southCnt++; }
+          }
+        }
+      }
+      const nAvg = northCnt ? northSum / northCnt : 0;
+      const sAvg = southCnt ? southSum / southCnt : 0;
+      if (nAvg >= 2.4 && sAvg > 0 && nAvg - sAvg >= 0.8) return 20;
+      if (nAvg > sAvg && sAvg > 0) return 11;
+      return 4;
+    }
+    if (st.ruleType === "lshape") {
+      let buildEdge = 0, gardenCnt = 0, mainAdjGarden = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = grid[y][x];
+          if ((y <= 1 || x <= 2 || x >= 5) &&
+              (cellHasZone(cell, "entry") || cellHasZone(cell, "main") || cellHasZone(cell, "sub"))) buildEdge++;
+          if (y >= 2 && cellHasZone(cell, "garden")) gardenCnt++;
+          if (cellHasZone(cell, "main")) {
+            dirs.forEach(([dy, dx]) => {
+              const ny = y + dy, nx = x + dx;
+              if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && cellHasZone(grid[ny][nx], "garden")) {
+                mainAdjGarden++;
+              }
+            });
+          }
+        }
+      }
+      let pts = 0;
+      if (buildEdge >= 8) pts += 8;
+      if (gardenCnt >= 4) pts += 6;
+      if (mainAdjGarden >= 3) pts += 6;
+      return pts;
+    }
+    if (st.ruleType === "core" || st.ruleType === "pilotis") {
+      let h3Main = 0, coreCnt = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const c = grid[y][x];
+          if (Array.isArray(c.floors) && c.floors[2] === "main") h3Main++;
+          if (cellHasZone(c, "entry") || cellHasZone(c, "sub")) coreCnt++;
+        }
+      }
+      let pts = 0;
+      if (h3Main >= 6) pts += 12;
+      else if (h3Main >= 3) pts += 6;
+      if (coreCnt >= 2 && coreCnt <= 6) pts += 8;
+      return pts;
+    }
+    if (st.ruleType === "separation") {
+      let subTouchesEntry = false;
+      let gardenBuffer = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = grid[y][x];
+          if (cellHasZone(cell, "garden")) gardenBuffer++;
+          if (cellHasZone(cell, "sub")) {
+            dirs.forEach(([dy, dx]) => {
+              const ny = y + dy, nx = x + dx;
+              if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && cellHasZone(grid[ny][nx], "entry")) {
+                subTouchesEntry = true;
+              }
+            });
+          }
+        }
+      }
+      let pts = 0;
+      if (!subTouchesEntry) pts += 12;
+      if (gardenBuffer >= 4) pts += 8;
+      return pts;
+    }
+    return 10;
+  }
+
+  let currentStageIdx = 0;
+  let selectedZone = "entry";
+  let selectedHeight = 1;
+  let isDrawing = false;
+  let lastPaintKey = null;
+  let pendingSnapshot = null;
+  let strokeErase = false;
+  let eraseModeActive = false;
+  let unlockedExtraHints = 0;
+  let attempts = 0;
+  let stageSolved = false;
+
+  function storageGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+  }
+  function storageSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  let bestScores = storageGet("arch_mock_scores", {});
+  let playerNick = storageGet("arch_mock_nick", "내 기록");
+  let importedRivals = storageGet("arch_mock_rivals", []);
+  const MAX_TRUST = 5;
+  let trust = MAX_TRUST;
+  let peekUsed = false;
+  let peekTimer = null;
+  let gridState = createEmptyGrid();
+  let undoStack = [];
+
+  const stageSelect = document.getElementById("stageSelect");
+  const planGridEl = document.getElementById("planGrid");
+  const hintListEl = document.getElementById("hintList");
+  const typologyPillEl = document.getElementById("typologyPill");
+  const clientNameEl = document.getElementById("clientName");
+  const clientCommentEl = document.getElementById("clientComment");
+  const praiseBadgesEl = document.getElementById("praiseBadges");
+  const moodChipEl = document.getElementById("moodChip");
+  const characterFrameEl = document.getElementById("characterFrame");
+  const clientSvgEl = document.getElementById("clientSvg");
+  const currentScoreEl = document.getElementById("currentScore");
+  const scorePillEl = document.getElementById("scorePill");
+  const attemptCountEl = document.getElementById("attemptCount");
+  const stageClearedBadgeEl = document.getElementById("stageClearedBadge");
+  const undoBtn = document.getElementById("undoBtn");
+
+  // 진급 및 별 계산
+  const RANKS = [[0, "인턴"], [4, "사원"], [8, "주임"], [13, "대리"], [18, "과장"], [22, "건축사(소장)"]];
+  function starsFor(score) {
+    if (!score || score < 80) return 0;
+    if (score >= 95) return 3;
+    if (score >= 88) return 2;
+    return 1;
+  }
+  function totalStars() {
+    const validIds = new Set(STAGES.map((stage) => stage.id));
+    return Object.entries(bestScores).reduce((sum, [id, score]) =>
+      sum + (validIds.has(id) ? starsFor(score) : 0), 0);
+  }
+  function avgBestScore() {
+    const validIds = new Set(STAGES.map((stage) => stage.id));
+    const vals = Object.entries(bestScores)
+      .filter(([id, value]) => validIds.has(id) && value >= 80)
+      .map(([, value]) => value);
+    if (vals.length === 0) return 0;
+    return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+  }
+  function rankFor(stars) {
+    let name = RANKS[0][1];
+    RANKS.forEach(([min, r]) => { if (stars >= min) name = r; });
+    return name;
+  }
+  function updateRank() {
+    const t = totalStars();
+    document.getElementById("rankLabel").textContent = rankFor(t);
+    document.getElementById("starTotal").textContent = `★${t}`;
+  }
+
+  // 순위표 렌더링 (기본 라이벌 없이 내 기록 + 친구 코드로 등록한 기록만 표시)
+  function renderLeaderboard() {
+    document.getElementById("playerNickInput").value = playerNick;
+    const myStars = totalStars();
+    const myAvg = avgBestScore();
+    const entries = [
+      ...importedRivals.map((r, idx) => ({ ...r, isMe: false, rivalIdx: idx })),
+      { name: `${playerNick} (나)`, stars: myStars, avg: myAvg, isMe: true, rivalIdx: -1 }
+    ];
+
+    entries.sort((a, b) => (b.stars - a.stars) || (b.avg - a.avg));
+
+    const tbody = document.getElementById("lbTableBody");
+    tbody.innerHTML = entries.map((e, i) => `
+      <tr class="${e.isMe ? "lb-row-me" : ""}">
+        <td>${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
+        <td>${escapeHtml(e.name)}</td>
+        <td>${rankFor(e.stars)}</td>
+        <td>★ ${e.stars}</td>
+        <td>${e.avg > 0 ? e.avg + "%" : "-"}</td>
+        <td>${!e.isMe ? `<button type="button" class="lb-del-btn" data-del-idx="${e.rivalIdx}" title="기록 삭제">×</button>` : ""}</td>
+      </tr>
+    `).join("");
+
+    tbody.querySelectorAll(".lb-del-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.delIdx);
+        if (!Number.isNaN(idx) && idx >= 0) {
+          importedRivals.splice(idx, 1);
+          storageSet("arch_mock_rivals", importedRivals);
+          renderLeaderboard();
+          showToast("등록된 기록을 삭제했습니다.");
+        }
+      });
+    });
+
+    const emptyNote = document.getElementById("lbEmptyNote");
+    emptyNote.textContent = importedRivals.length === 0
+      ? "아직 등록된 친구 기록이 없습니다. 아래에서 내 기록 코드를 복사해 공유하거나 친구 코드를 등록해 보세요."
+      : `총 ${entries.length}명의 기록이 비교되고 있습니다.`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function buildShareToken() {
+    const payload = { n: playerNick, s: totalStars(), a: avgBestScore() };
+    const json = JSON.stringify(payload);
+    return "ARCH-" + btoa(unescape(encodeURIComponent(json)));
+  }
+
+  function importShareToken(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("ARCH-")) return false;
+    try {
+      const b64 = trimmed.slice(5);
+      const json = decodeURIComponent(escape(atob(b64)));
+      const data = JSON.parse(json);
+      if (typeof data.n !== "string" || typeof data.s !== "number") return false;
+      const cleanName = data.n.slice(0, 14);
+      const existingIdx = importedRivals.findIndex((r) => r.name === cleanName);
+      const record = { name: cleanName, stars: Math.max(0, Math.min(999, data.s)), avg: Number(data.a) || 0 };
+      if (existingIdx >= 0) importedRivals[existingIdx] = record;
+      else importedRivals.push(record);
+      storageSet("arch_mock_rivals", importedRivals);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function pushUndoSnapshot(snapshot) {
+    undoStack.push(snapshot || cloneGrid(gridState));
+    if (undoStack.length > 30) undoStack.shift();
+    undoBtn.disabled = undoStack.length === 0;
+  }
+
+  function performUndo() {
+    if (undoStack.length === 0) return;
+    gridState = undoStack.pop();
+    undoBtn.disabled = undoStack.length === 0;
+    sfxErase();
+    updateAreaStats();
+    renderGrid();
+    draw3DMass();
+  }
+
+  function updateAreaStats() {
+    let footprint = 0, grossFloors = 0, maxFloor = 0;
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cell = gridState[y][x];
+        const h = getCellHeight(cell);
+        if (h > 0) {
+          footprint++;
+          if (h > maxFloor) maxFloor = h;
+        }
+        cell.floors.forEach((f) => { if (f) grossFloors++; });
+      }
+    }
+    document.getElementById("statFootprint").textContent = footprint;
+    document.getElementById("statGross").textContent = grossFloors;
+    document.getElementById("statMaxFloor").textContent = maxFloor > 0 ? `${maxFloor}F` : "-";
+  }
+
+  function renderCharacter(mood = "idle") {
+    const cfg = CHARACTER_STYLES[currentStageIdx % CHARACTER_STYLES.length];
+    moodChipEl.className = "mood-chip";
+    if (mood === "happy") { moodChipEl.textContent = "계획 승인!"; moodChipEl.classList.add("happy"); }
+    else if (mood === "thinking") { moodChipEl.textContent = "보완 필요"; moodChipEl.classList.add("thinking"); }
+    else if (mood === "hint") { moodChipEl.textContent = "지문 보충"; }
+    else { moodChipEl.textContent = "검토 대기"; }
+
+    const eyesSvg = mood === "happy"
+      ? `<path d="M26 39 Q30 34 34 39" stroke="#1e2229" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M46 39 Q50 34 54 39" stroke="#1e2229" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+      : mood === "thinking"
+      ? `<line x1="25" y1="36" x2="34" y2="39" stroke="#1e2229" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="40" r="2.3" fill="#1e2229"/><line x1="55" y1="36" x2="46" y2="39" stroke="#1e2229" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="40" r="2.3" fill="#1e2229"/>`
+      : `<circle cx="30" cy="39" r="2.6" fill="#1e2229"/><circle cx="50" cy="39" r="2.6" fill="#1e2229"/>`;
+
+    const mouthSvg = mood === "happy"
+      ? `<path d="M32 49 Q40 58 48 49 Z" fill="#c85a32" stroke="#1e2229" stroke-width="1.8"/>`
+      : mood === "thinking"
+      ? `<path d="M34 52 Q40 48 46 52" stroke="#1e2229" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      : mood === "hint"
+      ? `<circle cx="40" cy="51" r="3.2" fill="#e89b3c" stroke="#1e2229" stroke-width="1.6"/>`
+      : `<path d="M34 50 Q40 55 46 50" stroke="#1e2229" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+    const glassesSvg = cfg.glasses
+      ? `<rect x="23" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1e2229" stroke-width="2"/><rect x="43" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1e2229" stroke-width="2"/><line x1="37" y1="39" x2="43" y2="39" stroke="#1e2229" stroke-width="2"/>`
+      : "";
+
+    const bunSvg = cfg.style === "bun"
+      ? `<circle cx="40" cy="11" r="7" fill="${cfg.hair}" stroke="#1e2229" stroke-width="2"/>`
+      : "";
+
+    clientSvgEl.innerHTML = `
+      ${bunSvg}
+      <path d="M16 84 C16 67, 26 62, 40 62 C54 62, 64 67, 64 84 Z" fill="${cfg.shirt}" stroke="#1e2229" stroke-width="2.2"/>
+      <polygon points="37,63 43,63 40,76" fill="#fffdf9" stroke="#1e2229" stroke-width="1.5"/>
+      <rect x="22" y="22" width="36" height="36" rx="15" fill="#f7d5b8" stroke="#1e2229" stroke-width="2.2"/>
+      <path d="M21 35 C21 17, 59 17, 59 35 C56 27, 46 25, 40 27 C33 25, 24 27, 21 35 Z" fill="${cfg.hair}" stroke="#1e2229" stroke-width="2"/>
+      ${eyesSvg}${glassesSvg}${mouthSvg}
+    `;
+
+    characterFrameEl.classList.remove("bob");
+    void characterFrameEl.offsetWidth;
+    characterFrameEl.classList.add("bob");
+  }
+
+  function initStageSelect() {
+    stageSelect.innerHTML = "";
+    STAGES.forEach((st, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      const stars = starsFor(bestScores[st.id]);
+      opt.textContent = st.title + (stars ? " " + "★".repeat(stars) : "");
+      stageSelect.appendChild(opt);
+    });
+    updateRank();
+  }
+
+  function renderTrust() {
+    document.getElementById("trustHearts").innerHTML = Array.from({ length: MAX_TRUST }, (_, i) =>
+      i < trust ? "♥" : `<span class="lost">♥</span>`
+    ).join("");
+  }
+
+  function loadStage(idx) {
+    currentStageIdx = idx;
+    stageSelect.value = idx;
+    gridState = createEmptyGrid();
+    undoStack = [];
+    undoBtn.disabled = true;
+    unlockedExtraHints = 0;
+    attempts = 0;
+    stageSolved = false;
+    trust = MAX_TRUST;
+    peekUsed = false;
+    clearTimeout(peekTimer);
+    Array.from(planGridEl.children).forEach((c) => c.classList.remove("peek"));
+    renderTrust();
+    updatePeekButton();
+    document.getElementById("feedbackList").innerHTML = "";
+
+    const st = STAGES[idx];
+    typologyPillEl.textContent = st.typology;
+    clientNameEl.textContent = st.client;
+    clientCommentEl.textContent = "설계 지문을 검토하고 대지 위에 조닝·층별 매스를 계획해 주세요!";
+    praiseBadgesEl.innerHTML = "";
+    currentScoreEl.textContent = "0%";
+    scorePillEl.classList.remove("cleared");
+    attemptCountEl.textContent = "0";
+    document.getElementById("scoreBreakdown").style.display = "none";
+
+    updateClearedBadge();
+    updateAreaStats();
+    renderCharacter("idle");
+    renderGrid();
+    renderHints();
+    updateHintButtons();
+    draw3DMass();
+  }
+
+  function updateClearedBadge() {
+    const st = STAGES[currentStageIdx];
+    const best = bestScores[st.id];
+    stageClearedBadgeEl.textContent = best >= 80 ? `최고 기록 ${best}% (채택됨)` : best ? `최고 기록 ${best}%` : "";
+  }
+
+  function buildGridDOM() {
+    planGridEl.innerHTML = "";
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cell = document.createElement("div");
+        cell.className = "grid-cell";
+        cell.dataset.y = y;
+        cell.dataset.x = x;
+        cell.dataset.zone = "empty";
+        planGridEl.appendChild(cell);
+      }
+    }
+
+    planGridEl.addEventListener("pointerdown", (e) => {
+      const cell = e.target.closest(".grid-cell");
+      if (!cell) return;
+      e.preventDefault();
+      isDrawing = true;
+      lastPaintKey = null;
+      pendingSnapshot = cloneGrid(gridState);
+      strokeErase = e.button === 2;
+      applyCellPaint(Number(cell.dataset.y), Number(cell.dataset.x));
+    });
+
+    planGridEl.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest(".grid-cell");
+      if (cell) applyCellPaint(Number(cell.dataset.y), Number(cell.dataset.x));
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDrawing = false;
+      pendingSnapshot = null;
+      lastPaintKey = null;
+    });
+
+    planGridEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+
+  function applyCellPaint(y, x) {
+    const key = y * GRID_SIZE + x;
+    if (key === lastPaintKey) return;
+    lastPaintKey = key;
+
+    const cell = gridState[y][x];
+    const before = JSON.stringify(cell);
+    const erasing = strokeErase || eraseModeActive || selectedHeight === 0;
+
+    if (erasing) {
+      const topIdx = getTopFloorIndex(cell);
+      if (topIdx >= 0) cell.floors[topIdx] = null;
+      else cell.garden = false;
+    } else if (selectedZone === "garden") {
+      cell.floors = [null, null, null];
+      cell.garden = true;
+    } else {
+      const floorIdx = selectedHeight - 1;
+      for (let f = 0; f <= floorIdx; f++) {
+        if (f === floorIdx || !cell.floors[f]) cell.floors[f] = selectedZone;
+      }
+      cell.garden = false;
+    }
+
+    if (JSON.stringify(cell) === before) return;
+    if (erasing) sfxErase();
+    else sfxPlace(selectedZone === "garden" ? 0 : selectedHeight);
+
+    if (pendingSnapshot) {
+      pushUndoSnapshot(pendingSnapshot);
+      pendingSnapshot = null;
+    }
+
+    updateAreaStats();
+    renderGrid();
+    if (!erasing) replayAnim(planGridEl.children[key], "placed");
+    draw3DMass();
+  }
+
+  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", garden: "중정" };
+
+  function renderGrid() {
+    const cells = planGridEl.children;
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cellEl = cells[y * GRID_SIZE + x];
+        const data = gridState[y][x];
+        const zone = getCellPrimaryZone(data);
+        const h = getCellHeight(data);
+
+        cellEl.dataset.zone = zone;
+        const topIdx = getTopFloorIndex(data);
+        let dotsHtml = "";
+        const underZones = [];
+        for (let f = 0; f < topIdx; f++) if (data.floors[f]) underZones.push(data.floors[f]);
+        if (underZones.length > 0) {
+          dotsHtml = `<span class="under-dots">${underZones
+            .map((z) => `<span class="under-dot" style="background:${DOT_COLORS[z] || "#fff"}"></span>`)
+            .join("")}</span>`;
+        }
+
+        if (zone === "empty") cellEl.innerHTML = "";
+        else if (zone === "garden") cellEl.innerHTML = `<span class="cell-tag">정원</span>`;
+        else cellEl.innerHTML = `${dotsHtml}<span class="cell-floor">${h}F</span><span class="cell-tag">${ZONE_SHORT[zone]}</span>`;
+      }
+    }
+  }
+
+  function renderHints() {
+    const st = STAGES[currentStageIdx];
+    hintListEl.innerHTML = "";
+    st.baseHints.forEach((txt, i) => {
+      const li = document.createElement("li");
+      li.className = "hint-item";
+      li.innerHTML = `<span class="hint-badge">설계 조건 ${i + 1}</span>${txt}`;
+      hintListEl.appendChild(li);
+    });
+    for (let i = 0; i < unlockedExtraHints; i++) {
+      const li = document.createElement("li");
+      li.className = "hint-item bonus";
+      li.innerHTML = `<span class="hint-badge">추가 보충 지문 ${i + 1}</span>${st.extraHints[i]}`;
+      hintListEl.appendChild(li);
+    }
+  }
+
+  function updateHintButtons() {
+    const st = STAGES[currentStageIdx];
+    const remain = st.extraHints.length - unlockedExtraHints;
+    const pcBtn = document.getElementById("pcHintBtn");
+    const mobBtn = document.getElementById("mobileHintBtn");
+
+    if (remain > 0) {
+      pcBtn.disabled = false;
+      mobBtn.disabled = false;
+      pcBtn.textContent = `추가 지문 (${remain}개 남음)`;
+      mobBtn.textContent = `추가 지문 (${remain})`;
+    } else {
+      pcBtn.disabled = true;
+      mobBtn.disabled = true;
+      pcBtn.textContent = "지문 모두 공개됨";
+      mobBtn.textContent = "지문 소진";
+    }
+  }
+
+  function requestExtraHint() {
+    const st = STAGES[currentStageIdx];
+    if (unlockedExtraHints < st.extraHints.length) {
+      unlockedExtraHints++;
+      sfxHint();
+      renderHints();
+      updateHintButtons();
+      renderCharacter("hint");
+      clientCommentEl.textContent = `보충 조건을 안내합니다: "${st.extraHints[unlockedExtraHints - 1]}"`;
+      switchTab("client");
+    }
+  }
+
+  function updatePeekButton() {
+    const b = document.getElementById("peekBtn");
+    b.disabled = peekUsed;
+    b.textContent = peekUsed ? "엿보기 사용함" : "배치도 엿보기 (-3)";
+  }
+
+  function targetCellsFor(st) {
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
+    const out = [];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) out.push({ zone: charMap[st.target[y][x]], height: st.heights[y][x] });
+    }
+    return out;
+  }
+
+  function startPeek() {
+    if (peekUsed) return;
+    peekUsed = true;
+    updatePeekButton();
+    switchTab("plan");
+    sfxHint();
+    const cells = targetCellsFor(STAGES[currentStageIdx]);
+    Array.from(planGridEl.children).forEach((c, i) => c.classList.toggle("peek", cells[i].height > 0));
+    showToast("기준 배치 윤곽을 2.5초간 엿봅니다 (보너스 -3)");
+    peekTimer = setTimeout(() => {
+      Array.from(planGridEl.children).forEach((c) => c.classList.remove("peek"));
+    }, 2500);
+  }
+
+  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", garden: "중정/외부공간이" };
+
+  function buildExamFeedback(st, zoneReport, pBuild, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry) {
+    const tips = [];
+    if (!entryConnectedToMain) {
+      tips.push("[동선 검토] 진입/로비가 메인 공간(또는 연결 동선)과 인접해 있지 않습니다.");
+    }
+    if (st.ruleType === "separation" && !subSeparatedFromEntry) {
+      tips.push("[동선 분리] 관리·지원(서브) 영역이 주출입구(로비)와 직접 맞닿아 보차·관리 동선이 혼재되었습니다.");
+    }
+    zoneReport.filter((r) => r.type === "missing").forEach((r) =>
+      tips.push(`[조닝 누락] ${ZONE_SUBJ[r.z]} 계획안에 반영되지 않았습니다.`)
+    );
+    zoneReport
+      .filter((r) => r.type === "offset" && r.dist >= 1.3)
+      .sort((a, b) => b.dist - a.dist)
+      .slice(0, 1)
+      .forEach((r) => {
+        const ns = r.dy <= -0.8 ? "북" : r.dy >= 0.8 ? "남" : "";
+        const ew = r.dx <= -0.8 ? "서" : r.dx >= 0.8 ? "동" : "";
+        if (ns || ew) tips.push(`[방위 조정] ${ZONE_SUBJ[r.z]} 지문 조건 대비 조금 더 ${ns}${ew}측에 배치되어야 합니다.`);
+      });
+    const ratio = pBuild / tBuild;
+    if (ratio < 0.75) tips.push("[건폐/규모] 전체 건축면적이 기준 규모보다 작습니다.");
+    else if (ratio > 1.33) tips.push("[건폐/규모] 건물이 대지를 과도하게 점유해 외부 여백이 부족합니다.");
+    if (pAvgH - tAvgH > 0.35) tips.push("[단면/층수] 평균 층고가 지문 의도보다 높게 계획되었습니다.");
+    else if (tAvgH - pAvgH > 0.35) tips.push("[단면/층수] 주요 볼륨의 층수를 한 층 더 높여 입체 위계를 잡아보세요.");
+    return tips.slice(0, 3);
+  }
+
+  function evaluateDesign() {
+    if (stageSolved || trust <= 0) return;
+    const st = STAGES[currentStageIdx];
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
+
+    const targetGrid = Array.from({ length: GRID_SIZE }, (_, y) =>
+      Array.from({ length: GRID_SIZE }, (_, x) => ({
+        zone: charMap[st.target[y][x]],
+        height: st.heights[y][x]
+      }))
+    );
+
+    let pBuild = 0, tBuild = 0, pHeightSum = 0, tHeightSum = 0;
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const pH = getCellHeight(gridState[y][x]);
+        if (pH > 0) { pBuild++; pHeightSum += pH; }
+        if (targetGrid[y][x].height > 0) { tBuild++; tHeightSum += targetGrid[y][x].height; }
+      }
+    }
+
+    if (pBuild === 0) {
+      renderCharacter("thinking");
+      clientCommentEl.textContent = "대지 위에 계획된 매스가 없습니다. 조닝·평면 탭에서 먼저 배치해 주세요.";
+      switchTab("client");
+      return;
+    }
+
+    attempts++;
+    attemptCountEl.textContent = attempts;
+
+    const areaScore = (Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild)) * 13;
+    const pAvgH = pHeightSum / pBuild;
+    const tAvgH = tHeightSum / tBuild;
+    const heightScore = Math.max(0, 10 - Math.abs(pAvgH - tAvgH) * 6);
+
+    let bestIoU = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        let inter = 0, union = 0;
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            const pHas = getCellHeight(gridState[y][x]) > 0;
+            const ty = y + dy, tx = x + dx;
+            const tHas = ty >= 0 && ty < GRID_SIZE && tx >= 0 && tx < GRID_SIZE && targetGrid[ty][tx].height > 0;
+            if (pHas && tHas) inter++;
+            if (pHas || tHas) union++;
+          }
+        }
+        if (union > 0) bestIoU = Math.max(bestIoU, inter / union);
+      }
+    }
+    const massTotal = Math.round(areaScore + heightScore + bestIoU * 12);
+
+    const zones = ["entry", "main", "sub", "garden"];
+    let zonePresenceScore = 0;
+    let centroidScore = 0;
+    const zoneReport = [];
+
+    zones.forEach((z) => {
+      const pCoords = [], tCoords = [];
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (cellHasZone(gridState[y][x], z)) pCoords.push([y, x]);
+          if (targetGrid[y][x].zone === z) tCoords.push([y, x]);
+        }
+      }
+      if (tCoords.length > 0 && pCoords.length > 0) {
+        zonePresenceScore += 4.5;
+        const pCy = pCoords.reduce((s, c) => s + c[0], 0) / pCoords.length;
+        const pCx = pCoords.reduce((s, c) => s + c[1], 0) / pCoords.length;
+        const tCy = tCoords.reduce((s, c) => s + c[0], 0) / tCoords.length;
+        const tCx = tCoords.reduce((s, c) => s + c[1], 0) / tCoords.length;
+        const dist = Math.hypot(pCy - tCy, pCx - tCx);
+        centroidScore += Math.max(0, 3.5 - dist * 0.8);
+        zoneReport.push({ z, type: "offset", dist, dy: tCy - pCy, dx: tCx - pCx });
+      } else if (tCoords.length > 0) {
+        zoneReport.push({ z, type: "missing" });
+      }
+    });
+
+    // 건축계획 동선 인접성 및 분리 검증
+    let entryConnectedToMain = false;
+    let entryConnectedToSub = false;
+    let subSeparatedFromEntry = true;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (cellHasZone(gridState[y][x], "entry")) {
+          dirs.forEach(([dy, dx]) => {
+            const ny = y + dy, nx = x + dx;
+            if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
+              const neighbor = gridState[ny][nx];
+              if (cellHasZone(neighbor, "main")) entryConnectedToMain = true;
+              if (cellHasZone(neighbor, "sub")) {
+                entryConnectedToSub = true;
+                subSeparatedFromEntry = false;
+              }
+            }
+          });
+        }
+      }
+    }
+    const adjacencyBonus = entryConnectedToMain ? 3 : 0;
+    const zoneTotal = Math.min(35, Math.round(zonePresenceScore + centroidScore + adjacencyBonus));
+
+    const ruleTotal = Math.min(20, Math.round(evaluateStageRule(st, gridState)));
+    const bonusTotal = Math.max(0, Math.round(10 - unlockedExtraHints * 2.5 - Math.max(0, attempts - 1) * 1 - (peekUsed ? 3 : 0)));
+    const finalScore = Math.min(100, massTotal + zoneTotal + ruleTotal + bonusTotal);
+
+    currentScoreEl.textContent = `${finalScore}%`;
+    document.getElementById("scoreBreakdown").style.display = "flex";
+    document.getElementById("scoreMass").textContent = `${massTotal} / 35`;
+    document.getElementById("scoreZone").textContent = `${zoneTotal} / 35`;
+    document.getElementById("scoreRule").textContent = `${ruleTotal} / 20`;
+    document.getElementById("scoreBonus").textContent = `${bonusTotal} / 10`;
+    requestAnimationFrame(() => {
+      document.getElementById("barMass").style.width = `${(massTotal / 35) * 100}%`;
+      document.getElementById("barZone").style.width = `${(zoneTotal / 35) * 100}%`;
+      document.getElementById("barRule").style.width = `${(ruleTotal / 20) * 100}%`;
+      document.getElementById("barBonus").style.width = `${(bonusTotal / 10) * 100}%`;
+    });
+
+    const praises = [];
+    if (massTotal >= 24) praises.push("✓ 매스·건폐 비율 적정");
+    if (zoneTotal >= 24) praises.push("✓ 조닝·동선 연결 양호");
+    if (ruleTotal >= 14) praises.push("✓ 공간 논리 충족");
+    praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
+
+    const feedbackEl = document.getElementById("feedbackList");
+
+    if (finalScore >= 80) {
+      stageSolved = true;
+      feedbackEl.innerHTML = "";
+      sfxSubmit(true);
+      scorePillEl.classList.add("cleared");
+      renderCharacter("happy");
+      const stars = starsFor(finalScore);
+      clientCommentEl.textContent = `계획안이 채택되었습니다! ${"★".repeat(stars)} 계약서에 책임 건축가 서명을 진행해 주세요. (유사도 ${finalScore}%)`;
+      if (!bestScores[st.id] || finalScore > bestScores[st.id]) {
+        const prevRank = rankFor(totalStars());
+        bestScores[st.id] = finalScore;
+        storageSet("arch_mock_scores", bestScores);
+        initStageSelect();
+        stageSelect.value = currentStageIdx;
+        updateClearedBadge();
+        const newRank = rankFor(totalStars());
+        if (newRank !== prevRank) setTimeout(() => showToast(`🎉 직급 승진! ${prevRank} → ${newRank}`), 900);
+      }
+      launchConfetti();
+      openContractModal(st, finalScore);
+    } else {
+      scorePillEl.classList.remove("cleared");
+      sfxSubmit(false);
+      renderCharacter("thinking");
+      trust = Math.max(0, trust - 1);
+      renderTrust();
+      replayAnim(document.getElementById("trustPill"), "shake");
+      replayAnim(characterFrameEl, "shake");
+
+      clientCommentEl.textContent = trust > 0
+        ? `유사도 ${finalScore}%입니다. 아래 계획 검토 의견을 반영해 보완해 보세요. (신뢰도 ♥${trust} 남음)`
+        : `유사도 ${finalScore}%… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
+
+      const tips = buildExamFeedback(st, zoneReport, pBuild, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry);
+      feedbackEl.innerHTML = tips.map((t) => `<li class="feedback-item">${t}</li>`).join("");
+
+      if (trust === 0) {
+        setTimeout(() => {
+          openInfoModal({
+            tag: "과제 재도전",
+            title: "신뢰도 소진 — 대지 및 지문 초기화",
+            body: "제출 기회를 모두 사용했습니다. 지문의 조닝 조건과 동선 관계를 다시 정리해 새로 도전해 보세요.",
+            actions: [{ label: "다시 설계하기", primary: true, onClick: () => loadStage(currentStageIdx) }]
+          });
+        }, 850);
+      }
+    }
+
+    switchTab("client");
+  }
+
+  // 계약서 서명 패드
+  const signCanvas = document.getElementById("signCanvas");
+  const sCtx = signCanvas.getContext("2d");
+  const stampBadgeEl = document.getElementById("stampBadge");
+  const nextStageBtn = document.getElementById("nextStageBtn");
+  const signStatusTextEl = document.getElementById("signStatusText");
+  let isSigning = false;
+  let signStrokeCount = 0;
+  let lastSignPt = null;
+
+  function resizeSignCanvas() {
+    const rect = signCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    signCanvas.width = Math.max(240, rect.width) * dpr;
+    signCanvas.height = 106 * dpr;
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sCtx.strokeStyle = "#1e2229";
+    sCtx.lineWidth = 2.4;
+    sCtx.lineCap = "round";
+    sCtx.lineJoin = "round";
+  }
+
+  function resetSignaturePad() {
+    resizeSignCanvas();
+    sCtx.clearRect(0, 0, signCanvas.width, 106);
+    signStrokeCount = 0;
+    lastSignPt = null;
+    stampBadgeEl.classList.remove("stamped");
+    nextStageBtn.disabled = true;
+    signStatusTextEl.textContent = "서명을 입력하면 다음 과제 버튼이 활성화됩니다.";
+  }
+
+  function getSignPos(e) {
+    const rect = signCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function confirmSignature() {
+    if (!nextStageBtn.disabled) return;
+    nextStageBtn.disabled = false;
+    stampBadgeEl.classList.add("stamped");
+    signStatusTextEl.textContent = "서명 확인됨 — 계획 승인 도장이 날인되었습니다.";
+    sfxStamp();
+  }
+
+  signCanvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    isSigning = true;
+    signStrokeCount = 0;
+    lastSignPt = getSignPos(e);
+    signCanvas.setPointerCapture?.(e.pointerId);
+    sCtx.beginPath();
+    sCtx.arc(lastSignPt.x, lastSignPt.y, 1.2, 0, Math.PI * 2);
+    sCtx.fill();
+    sCtx.beginPath();
+    sCtx.moveTo(lastSignPt.x, lastSignPt.y);
+    // 짧은 서명이나 점 형태의 서명도 입력으로 인정한다.
+    confirmSignature();
+  });
+
+  signCanvas.addEventListener("pointermove", (e) => {
+    if (!isSigning || !lastSignPt) return;
+    e.preventDefault();
+    const pt = getSignPos(e);
+    sCtx.lineTo(pt.x, pt.y);
+    sCtx.stroke();
+    lastSignPt = pt;
+    signStrokeCount++;
+  });
+
+  const endSigning = () => { isSigning = false; lastSignPt = null; };
+  signCanvas.addEventListener("pointerup", endSigning);
+  signCanvas.addEventListener("pointercancel", endSigning);
+  document.getElementById("clearSignBtn").addEventListener("click", resetSignaturePad);
+
+  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+  function miniGridHTML(cells) {
+    return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone]}">${c.height > 0 ? c.height : ""}</div>`).join("");
+  }
+
+  function openContractModal(st, score) {
+    document.getElementById("winTitle").textContent = st.title;
+    document.getElementById("winDesc").textContent = st.revealSummary;
+    document.getElementById("winScoreSummary").innerHTML =
+      `과제 유형: <strong>${st.typology}</strong><br />평가 유사도: <strong>${score}%</strong> (제출 ${attempts}회 · 추가 지문 ${unlockedExtraHints}회)<br />` +
+      `<span style="color: var(--ink-muted);">★ 80% · ★★ 88% · ★★★ 95%</span>`;
+    const stars = starsFor(score);
+    document.getElementById("winStars").innerHTML = [0, 1, 2]
+      .map((i) => `<span class="${i < stars ? "" : "off"}">★</span>`)
+      .join("");
+    const mine = gridState.flat().map((c) => ({ zone: getCellPrimaryZone(c), height: getCellHeight(c) }));
+    document.getElementById("miniMine").innerHTML = miniGridHTML(mine);
+    document.getElementById("miniTarget").innerHTML = miniGridHTML(targetCellsFor(st));
+    document.getElementById("winModal").classList.add("open");
+    setTimeout(resetSignaturePad, 30);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+    document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === `panel-${tabName}`));
+    if (tabName === "mass") { resizeCanvas(); draw3DMass(); }
+  }
+
+  // 3D 모형 스터디
+  const canvas = document.getElementById("massCanvas");
+  const ctx = canvas.getContext("2d");
+  let camYaw = Math.PI / 4, camPitch = 0.62, camZoom = 1.0;
+  let isOrbiting = false, lastPointer = { x: 0, y: 0 }, pinchDist = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function project3D(x, y, z, cx, cy, scale) {
+    const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+    const rx = x * cosY - y * sinY;
+    const ry = x * sinY + y * cosY;
+    return { x: cx + rx * scale, y: cy + ry * scale * Math.sin(camPitch) - z * scale * Math.cos(camPitch), depth: ry };
+  }
+
+  const ZONE_COLORS = {
+    entry: { top: "#f4b45e", left: "#d98929", right: "#b86f18", win: "#fff3d6" },
+    main: { top: "#558bc6", left: "#38689e", right: "#29507a", win: "#dceeff" },
+    sub: { top: "#8a92a0", left: "#666e7a", right: "#4e5560", win: "#eef1f5" },
+    garden: { top: "#68ba84", left: "#4c9a68", right: "#3c8054", win: "#e8f8ee" }
+  };
+
+  function draw3DMass() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0) return;
+    if (canvas.width === 0) resizeCanvas();
+
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2, cy = h * 0.56;
+    const scale = Math.min(w, h) * 0.088 * camZoom;
+    const half = GRID_SIZE / 2;
+
+    const g00 = project3D(-half - 0.15, -half - 0.15, -0.04, cx, cy, scale);
+    const g10 = project3D(half + 0.15, -half - 0.15, -0.04, cx, cy, scale);
+    const g11 = project3D(half + 0.15, half + 0.15, -0.04, cx, cy, scale);
+    const g01 = project3D(-half - 0.15, half + 0.15, -0.04, cx, cy, scale);
+    drawPoly([g00, g10, g11, g01], "#f3efe6", "#8c8476");
+
+    ctx.strokeStyle = "#d4cec0";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= GRID_SIZE; i++) {
+      const p1 = project3D(i - half, -half, 0, cx, cy, scale);
+      const p2 = project3D(i - half, half, 0, cx, cy, scale);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      const p3 = project3D(-half, i - half, 0, cx, cy, scale);
+      const p4 = project3D(half, i - half, 0, cx, cy, scale);
+      ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+    }
+
+    const northPos = project3D(0, -half - 0.68, 0, cx, cy, scale);
+    ctx.fillStyle = "#48505c";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("▲ N (북측)", northPos.x, northPos.y);
+
+    const blocks = [];
+    for (let gy = 0; gy < GRID_SIZE; gy++) {
+      for (let gx = 0; gx < GRID_SIZE; gx++) {
+        const cell = gridState[gy][gx];
+        const zone = getCellPrimaryZone(cell);
+        const height = getCellHeight(cell);
+        if (zone === "empty") continue;
+        const wx = gx - half + 0.5, wy = gy - half + 0.5;
+        blocks.push({ wx, wy, zone, height, floors: cell.floors, depth: project3D(wx, wy, 0, cx, cy, scale).depth });
+      }
+    }
+    blocks.sort((a, b) => a.depth - b.depth);
+
+    blocks.forEach(({ wx, wy, zone, height, floors }) => {
+      const s = 0.48;
+      const colors = ZONE_COLORS[zone];
+      const shShiftX = zone === "garden" ? 0.06 : 0.14 + height * 0.12;
+      const shShiftY = zone === "garden" ? 0.06 : 0.12 + height * 0.1;
+      drawPoly([
+        project3D(wx - s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
+        project3D(wx + s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
+        project3D(wx + s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale),
+        project3D(wx - s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale)
+      ], "rgba(30, 34, 41, 0.14)", "transparent");
+
+      if (zone === "garden") {
+        const hVal = 0.07;
+        const b00 = project3D(wx - s, wy - s, 0, cx, cy, scale), b10 = project3D(wx + s, wy - s, 0, cx, cy, scale);
+        const b11 = project3D(wx + s, wy + s, 0, cx, cy, scale), b01 = project3D(wx - s, wy + s, 0, cx, cy, scale);
+        const t00 = project3D(wx - s, wy - s, hVal, cx, cy, scale), t10 = project3D(wx + s, wy - s, hVal, cx, cy, scale);
+        const t11 = project3D(wx + s, wy + s, hVal, cx, cy, scale), t01 = project3D(wx - s, wy + s, hVal, cx, cy, scale);
+        drawPoly([b01, b11, t11, t01], colors.left, "#2c3038");
+        drawPoly([b10, b11, t11, t10], colors.right, "#2c3038");
+        drawPoly([t00, t10, t11, t01], colors.top, "#2c3038");
+
+        const trunkTop = project3D(wx, wy, 0.34, cx, cy, scale), trunkBot = project3D(wx, wy, 0.07, cx, cy, scale);
+        ctx.strokeStyle = "#5c3d28";
+        ctx.lineWidth = Math.max(1.5, scale * 0.08);
+        ctx.beginPath(); ctx.moveTo(trunkBot.x, trunkBot.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
+
+        const crownCenter = project3D(wx, wy, 0.48, cx, cy, scale);
+        ctx.fillStyle = "#3b8c58"; ctx.strokeStyle = "#1e2229"; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(crownCenter.x, crownCenter.y, Math.max(3, scale * 0.22), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        return;
+      }
+
+      const floorUnit = 0.66;
+      const corner = (sx, sy, z) => project3D(wx + sx * s, wy + sy * s, z, cx, cy, scale);
+      const sides = [
+        { a: [-1, 1], b: [1, 1], nx: 0, ny: 1, shade: "left", dir: "front" },
+        { a: [1, -1], b: [1, 1], nx: 1, ny: 0, shade: "right", dir: "right" },
+        { a: [-1, -1], b: [-1, 1], nx: -1, ny: 0, shade: "left", dir: "left" },
+        { a: [-1, -1], b: [1, -1], nx: 0, ny: -1, shade: "right", dir: "back" }
+      ].filter((f) => f.nx * Math.sin(camYaw) + f.ny * Math.cos(camYaw) > -0.05);
+
+      const makeWallPt = (dir, u, zCoord) => {
+        if (dir === "front") return project3D(wx + u, wy + s + 0.005, zCoord, cx, cy, scale);
+        if (dir === "back") return project3D(wx + u, wy - s - 0.005, zCoord, cx, cy, scale);
+        if (dir === "right") return project3D(wx + s + 0.005, wy + u, zCoord, cx, cy, scale);
+        return project3D(wx - s - 0.005, wy + u, zCoord, cx, cy, scale);
+      };
+
+      for (let fl = 1; fl <= height; fl++) {
+        const fz = floors[fl - 1] || zone;
+        const fc = ZONE_COLORS[fz];
+        const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
+        sides.forEach((f) => {
+          drawPoly([corner(f.a[0], f.a[1], z0), corner(f.b[0], f.b[1], z0), corner(f.b[0], f.b[1], z1), corner(f.a[0], f.a[1], z1)], fc[f.shade], "#2c3038");
+          const isEntryDoor = fz === "entry" && fl === 1;
+          const wBot = isEntryDoor ? 0.02 : z0 + 0.16;
+          const wTop = isEntryDoor ? z1 - 0.18 : z1 - 0.12;
+          drawPoly([makeWallPt(f.dir, -0.22, wBot), makeWallPt(f.dir, 0.22, wBot), makeWallPt(f.dir, 0.22, wTop), makeWallPt(f.dir, -0.22, wTop)], isEntryDoor ? "#2c241d" : fc.win, "rgba(30,34,41,0.45)");
+        });
+      }
+      const topZ = height * floorUnit;
+      drawPoly([corner(-1, -1, topZ), corner(1, -1, topZ), corner(1, 1, topZ), corner(-1, 1, topZ)], colors.top, "#2c3038");
+    });
+  }
+
+  function drawPoly(pts, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke !== "transparent") { ctx.strokeStyle = stroke; ctx.lineWidth = 0.85; ctx.stroke(); }
+  }
+
+  const confettiCanvas = document.getElementById("confettiCanvas");
+  const cCtx = confettiCanvas.getContext("2d");
+  let particles = [], confettiAnimId = null;
+  function launchConfetti() {
+    confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#8c4a6b"];
+    particles = Array.from({ length: 70 }, () => ({
+      x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 120,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
+      vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI * 2, vRot: -0.1 + Math.random() * 0.2,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    }));
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    const tick = () => {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+        cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color; cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cCtx.restore();
+      });
+      particles = particles.filter((p) => p.y < confettiCanvas.height + 20);
+      if (particles.length > 0) confettiAnimId = requestAnimationFrame(tick);
+      else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    };
+    tick();
+  }
+
+  function replayAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function openInfoModal({ tag, title, body, actions }) {
+    document.getElementById("infoTag").textContent = tag;
+    document.getElementById("infoTitle").textContent = title;
+    document.getElementById("infoBody").innerHTML = body;
+    const wrap = document.getElementById("infoActions");
+    wrap.innerHTML = "";
+    wrap.style.gridTemplateColumns = actions.length > 1 ? "1fr 1.3fr" : "1fr";
+    actions.forEach((a) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = a.primary ? "btn-submit" : "btn-ghost";
+      b.style.padding = "10px";
+      b.textContent = a.label;
+      b.addEventListener("click", () => {
+        document.getElementById("infoModal").classList.remove("open");
+        if (a.onClick) a.onClick();
+      });
+      wrap.appendChild(b);
+    });
+    document.getElementById("infoModal").classList.add("open");
+  }
+
+  // 이벤트 바인딩
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") return;
+    isOrbiting = true;
+    lastPointer = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!isOrbiting) return;
+    camYaw += (e.clientX - lastPointer.x) * 0.012;
+    camPitch = Math.max(0.25, Math.min(1.25, camPitch + (e.clientY - lastPointer.y) * 0.008));
+    lastPointer = { x: e.clientX, y: e.clientY };
+    draw3DMass();
+  });
+  window.addEventListener("pointerup", () => { isOrbiting = false; });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); camZoom = Math.max(0.6, Math.min(1.8, camZoom - e.deltaY * 0.001)); draw3DMass(); }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) { camZoom = Math.max(0.6, Math.min(1.8, camZoom * (d / pinchDist))); draw3DMass(); }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchend", () => { pinchDist = 0; });
+
+  document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+    soundEnabled = !soundEnabled;
+    e.currentTarget.textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
+    if (soundEnabled) playTone(520, 0.08, "sine", 0.07);
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  document.querySelectorAll(".zone-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".zone-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedZone = btn.dataset.zone;
+      eraseModeActive = false;
+      if (selectedHeight === 0) {
+        selectedHeight = 1;
+        document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", b.dataset.height === "1"));
+      }
+    });
+  });
+
+  document.querySelectorAll(".height-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".height-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedHeight = Number(btn.dataset.height);
+      eraseModeActive = selectedHeight === 0;
+    });
+  });
+
+  undoBtn.addEventListener("click", performUndo);
+  document.getElementById("resetGridBtn").addEventListener("click", () => {
+    pushUndoSnapshot();
+    gridState = createEmptyGrid();
+    sfxErase();
+    updateAreaStats();
+    renderGrid();
+    draw3DMass();
+  });
+  document.getElementById("resetViewBtn").addEventListener("click", () => {
+    camYaw = Math.PI / 4; camPitch = 0.62; camZoom = 1.0; draw3DMass();
+  });
+
+  document.getElementById("pcHintBtn").addEventListener("click", requestExtraHint);
+  document.getElementById("mobileHintBtn").addEventListener("click", requestExtraHint);
+  document.getElementById("pcSubmitBtn").addEventListener("click", evaluateDesign);
+  document.getElementById("mobileSubmitBtn").addEventListener("click", evaluateDesign);
+  document.getElementById("newRandomBtn").addEventListener("click", generateRandomExamStage);
+  document.getElementById("peekBtn").addEventListener("click", startPeek);
+
+  stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
+  document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("winModal").classList.remove("open"));
+
+  nextStageBtn.addEventListener("click", () => {
+    if (nextStageBtn.disabled) return;
+    document.getElementById("winModal").classList.remove("open");
+    if (currentStageIdx === STAGES.length - 1) {
+      openInfoModal({
+        tag: "과제 완료",
+        title: `현재 직급: ${rankFor(totalStars())} (누적 ★${totalStars()})`,
+        body: "준비된 창작 모의과제를 완료했습니다! 상단의 <strong>[+ 새 창작 모의과제]</strong> 버튼으로 변형 문제를 계속 연습하거나 <strong>[🏆 순위표]</strong>에서 기록을 경쟁해 보세요.",
+        actions: [
+          { label: "순위표 보기", onClick: () => { renderLeaderboard(); document.getElementById("leaderboardModal").classList.add("open"); } },
+          { label: "새 창작 모의과제 생성", primary: true, onClick: generateRandomExamStage }
+        ]
+      });
+      return;
+    }
+    loadStage(currentStageIdx + 1);
+  });
+
+  // 순위표 모달 제어
+  document.getElementById("leaderboardBtn").addEventListener("click", () => {
+    renderLeaderboard();
+    document.getElementById("leaderboardModal").classList.add("open");
+  });
+  document.getElementById("closeLbBtn").addEventListener("click", () => {
+    document.getElementById("leaderboardModal").classList.remove("open");
+  });
+  document.getElementById("saveNickBtn").addEventListener("click", () => {
+    const val = document.getElementById("playerNickInput").value.trim();
+    if (val) {
+      playerNick = val;
+      storageSet("arch_mock_nick", playerNick);
+      renderLeaderboard();
+      showToast("닉네임이 저장되었습니다.");
+    }
+  });
+  document.getElementById("copyShareCodeBtn").addEventListener("click", () => {
+    const code = buildShareToken();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast("내 기록 코드가 클립보드에 복사되었습니다!"));
+    } else {
+      prompt("아래 코드를 복사해 공유하세요:", code);
+    }
+  });
+  document.getElementById("importCodeBtn").addEventListener("click", () => {
+    const input = document.getElementById("importCodeInput");
+    if (importShareToken(input.value)) {
+      input.value = "";
+      renderLeaderboard();
+      showToast("상대방 기록이 순위표에 등록되었습니다!");
+    } else {
+      showToast("올바른 기록 코드(ARCH-...)가 아닙니다.");
+    }
+  });
+
+  document.getElementById("helpBtn").addEventListener("click", () => {
+    openInfoModal({
+      tag: "트레이너 안내",
+      title: "건축계획 조닝·매스 창작 모의 트레이너",
+      body: `<ol style="padding-left:18px; margin:6px 0;">
+        <li><strong>8개 창작 모의과제</strong>: 중정형, 분절·브릿지형, 경사 스텝형, L자 코너형, 코어 확장형, 동선 분리형, 저층 개방·상부 확장형, 이중 외부공간형 등 건축계획 핵심 논리를 재구성한 문제들입니다.</li>
+        <li><strong>동선 및 인접성 검증</strong>: 주출입구(로비)와 메인 공간의 연결, 관리·반입 동선 분리, 외부공간과 매스의 관계를 함께 평가합니다.</li>
+        <li><strong>무한 창작 변형</strong>: 상단 <b>[+ 새 창작 모의과제]</b>를 누르면 좌우 반전·대지 조건이 변형된 새 모의과제가 계속 생성됩니다.</li>
+        <li><strong>순위표 경쟁</strong>: <b>[🏆 순위표]</b>에서 내 기록 코드를 복사해 공유하거나 친구 코드를 등록해 랭킹 경쟁을 할 수 있습니다.</li>
+      </ol>`,
+      actions: [{ label: "확인", primary: true }]
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (document.querySelector(".modal-backdrop.open") || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); performUndo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "garden" };
+    const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3", KeyR: "0" };
+    if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
+    else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
+    else if (e.code === "KeyH") requestExtraHint();
+    else if (e.code === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); evaluateDesign(); }
+  });
+
+  window.addEventListener("resize", () => {
+    resizeCanvas(); draw3DMass();
+    confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+    if (document.getElementById("winModal").classList.contains("open")) resizeSignCanvas();
+  });
+
+  initStageSelect();
+  buildGridDOM();
+  loadStage(0);
+  resizeCanvas();
+  draw3DMass();
+</script>
+</body>
+</html>
