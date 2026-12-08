@@ -104,7 +104,6 @@
     .grid-cell[data-zone="entry"] { background: rgba(232, 155, 60, 0.85); color: #1e2229; }
     .grid-cell[data-zone="main"] { background: rgba(59, 110, 165, 0.85); color: #ffffff; }
     .grid-cell[data-zone="sub"] { background: rgba(107, 114, 128, 0.85); color: #ffffff; }
-    .grid-cell[data-zone="corridor"] { background: rgba(139, 92, 246, 0.85); color: #ffffff; }
     .grid-cell[data-zone="garden"] { background: rgba(104, 186, 132, 0.85); color: #1e2229; }
     .grid-cell.restricted { background-image: repeating-linear-gradient(45deg, rgba(200,90,50,0.16) 0, rgba(200,90,50,0.16) 4px, transparent 4px, transparent 8px); }
     .grid-cell.violated { outline: 2px solid var(--danger); outline-offset: -2px; }
@@ -319,13 +318,12 @@
 
     <section>
       <div class="card">
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">공간 조닝 (1~5)</div>
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">공간 조닝 (1~4)</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
           <button type="button" class="zone-btn selected" data-zone="entry">1. 진입/로비</button>
           <button type="button" class="zone-btn" data-zone="main">2. 메인</button>
           <button type="button" class="zone-btn" data-zone="sub">3. 서브/코어</button>
-          <button type="button" class="zone-btn" data-zone="corridor">4. 연결통로</button>
-          <button type="button" class="zone-btn" data-zone="garden">5. 정원/중정</button>
+          <button type="button" class="zone-btn" data-zone="garden">4. 정원/중정</button>
         </div>
 
         <div style="font-size:12px; font-weight:700; margin-bottom:6px;">층수 / 지우개 (Q, W, E, R)</div>
@@ -349,7 +347,7 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-          <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선·연결선 ON</button>
+          <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선선 ON</button>
           <button type="button" id="toggleRuleOverlayBtn" class="active-toggle">법규·단절경고 ON</button>
         </div>
 
@@ -597,7 +595,6 @@
       restrictedCoords: [],
       protectedTrees: [],
       pondCoords: [],
-      corridorAxis: null,
       baseHints: [
         "[1교시·법규] 남측 최하단 1열은 건축금지 구역으로 비워두고, 건축면적은 16칸 이내로 계획합니다.",
         "[2교시·배치] 남측에 진입 로비(E)와 전면 정원(G)을 두고, 북측에 메인 북카페(M)를 배치해 진입과 실을 연결합니다.",
@@ -641,7 +638,6 @@
       restrictedCoords: [],
       protectedTrees: [[2, 3]],
       pondCoords: [],
-      corridorAxis: null,
       baseHints: [
         "[1교시·현장] 중앙 보호수목(🌳)과 남측 최하단 1열을 침범하지 않고, 건축면적 18칸 이내로 계획합니다.",
         "[2교시·중정] 보호수목 주변을 정원(G)으로 감싸 ㄷ자 또는 ㅁ자 매스로 둘러싸인 내부 중정을 만듭니다.",
@@ -685,7 +681,6 @@
       restrictedCoords: [],
       protectedTrees: [],
       pondCoords: [],
-      corridorAxis: null,
       baseHints: [
         "[1교시·법규] 남측 최하단 1열은 완충 정원으로 비워두고, 건축면적은 16칸 이내로 계획합니다.",
         "[2교시·동선] 중앙에 로비·코어를 집중 배치하고 남측 전면 정원과 자연스럽게 연결합니다.",
@@ -729,7 +724,6 @@
       restrictedCoords: [],
       protectedTrees: [],
       pondCoords: [[5, 1], [5, 2]],
-      corridorAxis: null,
       baseHints: [
         "[1교시·법규] 남측 보행전용도로 변 공개공지(하단 2열)와 연못(💧)을 보존하며, 최대 건축면적 24칸 이내로 계획합니다.",
         "[2교시·동선] 방문객 주진입(로비)은 남측 전면도로변에, 물품 반입·관리(서브)는 북측 배면도로변에 완전 분리 배치하고 사이에 완충 정원을 둡니다.",
@@ -764,29 +758,28 @@
     },
     {
       id: "stage_05_pilotis",
-      typology: "5단계 상급 · 저층개방·동서연결통로 브릿지",
+      typology: "5단계 상급 · 저층개방·상부조망형 복합설계",
       title: "5. [상급] 수변 복합커뮤니티센터",
-      client: "단계별 과제 05 · 남측 수변 조망 및 양익 브릿지 대지",
-      lawNote: "남측 수변 경관지구 건축한계선(하단 2열 건축금지) · 동서 연결통로 / 최대 건축면적 18칸",
+      client: "단계별 과제 05 · 남측 수변 조망 및 양익 매스 대지",
+      lawNote: "남측 수변 경관지구 건축한계선(하단 2열 건축금지) / 최대 건축면적 18칸",
       maxFootprint: 18,
       restrictedRows: [6, 7],
       restrictedCoords: [],
       protectedTrees: [],
       pondCoords: [],
-      corridorAxis: "ew",
       baseHints: [
         "[1교시·법규] 남측 수변 경관지구 건축한계선(하단 2열)을 준수하고, 건축면적은 18칸 이하로 제한합니다.",
-        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 연결통로(🔗)가 동·서 양익 매스를 연결하도록 배치합니다.",
+        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 중앙 진입 로비(E)가 동·서 양익 매스를 연결하도록 배치합니다.",
         "[3교시·설계] 설비·계단·관리(서브)는 북측 배면 중앙에 3층 수직 코어로 집약하고, 3층 대강당·북카페(메인)는 동·서 양익 상부로 뻗어 조망을 극대화합니다."
       ],
       extraHints: [
-        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 연결통로, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
-        "[2교시·동선] 중앙 연결통로는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 동·서 양익을 끊김 없이 이어줍니다."
+        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
+        "[2교시·동선] 중앙 진입 로비는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 동·서 양익을 끊김 없이 이어줍니다."
       ],
-      revealSummary: "5단계 핵심: [1교시] 수변 건축한계선 준수 + [2교시] 전면 수변광장·동서 연결통로 + [3교시] 배면 3F 수직코어 집약 및 양익 조망 확장.",
+      revealSummary: "5단계 핵심: [1교시] 수변 건축한계선 준수 + [2교시] 전면 수변광장·중앙 로비 연계 + [3교시] 배면 3F 수직코어 집약 및 양익 조망 확장.",
       target: [
         ".MMSSMM.",
-        ".MMCCMM.",
+        ".MMEEMM.",
         ".MM..MM.",
         ".GGGGGG.",
         ".GGGGGG.",
@@ -811,16 +804,15 @@
       typology: "6단계 실전종합 · 이중중정·단차순응형 복합설계",
       title: "6. [실전종합] 경사지 소규모 재활·복지관",
       client: "단계별 과제 06 · 완경사지 이중 외부공간 및 3단 단면",
-      lawNote: "남측 전면도로 후퇴선(하단 2열 건축금지) · 남북 연결통로 / 최대 건축면적 22칸",
+      lawNote: "남측 전면도로 후퇴선(하단 2열 건축금지) / 최대 건축면적 22칸",
       maxFootprint: 22,
       restrictedRows: [6, 7],
       restrictedCoords: [],
       protectedTrees: [],
       pondCoords: [],
-      corridorAxis: "ns",
       baseHints: [
         "[1교시·법규] 남측 전면도로 건축후퇴선(하단 2열) 내 건축을 금지하며, 최대 건축면적 22칸 이내로 계획합니다.",
-        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 내부 치유 중정(정원)의 이중 외부공간을 두고, 남북 연결통로(🔗)로 매스를 이어지게 합니다.",
+        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 내부 치유 중정(정원)의 이중 외부공간을 두고, 중앙 진입 로비(E)가 양익 매스를 잇도록 배치합니다.",
         "[3교시·단면] 남측 1층 진입 로비 → 좌우 2층 상담·프로그램실(메인) → 북측 3층 재활실(메인)·의무지원(서브) 순으로 단차에 맞춰 상승합니다."
       ],
       extraHints: [
@@ -860,7 +852,7 @@
     Array.isArray(st.heights) && typeof st.ruleType === "string" &&
     st.target.length === GRID_SIZE &&
     st.heights.length === GRID_SIZE &&
-    st.target.every((row) => typeof row === "string" && row.length === GRID_SIZE) &&
+    st.target.every((row) => typeof row === "string" && row.length === GRID_SIZE && !row.includes("C")) &&
     st.heights.every((row) => Array.isArray(row) && row.length === GRID_SIZE);
   let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
   let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
@@ -871,8 +863,8 @@
   let stageSnapshots = storageGet("arch_mock_snapshots", {});
 
   function getWeakAreaLabel(areaKey) {
-    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·연결통로", section: "3교시 층별·단면" };
-    const mapNonMajor = { law: "땅 조건·면적", flow: "배치·연결길", section: "층 높이·모양" };
+    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·동선", section: "3교시 층별·단면" };
+    const mapNonMajor = { law: "땅 조건·면적", flow: "배치·동선", section: "층 높이·모양" };
     return (trackMode === "nonmajor" ? mapNonMajor : mapMajor)[areaKey] || areaKey;
   }
 
@@ -907,10 +899,9 @@
     return set;
   }
 
-  function analyzeConnectivity(grid, axis) {
+  function analyzeConnectivity(grid) {
     const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
     const builtCells = [];
-    const corridorCells = [];
     const entryCells = [];
     const mainCells = [];
     const gardenCells = [];
@@ -919,7 +910,6 @@
       for (let x = 0; x < GRID_SIZE; x++) {
         const c = grid[y][x];
         if (getCellHeight(c) > 0) builtCells.push([y, x]);
-        if (cellHasZone(c, "corridor")) corridorCells.push([y, x]);
         if (cellHasZone(c, "entry")) entryCells.push([y, x]);
         if (cellHasZone(c, "main")) mainCells.push([y, x]);
         if (cellHasZone(c, "garden")) gardenCells.push([y, x]);
@@ -945,8 +935,7 @@
             const nFloors = grid[ny][nx].floors;
             const sameFloorTouch = [0, 1, 2].some((f) => curFloors[f] && nFloors[f]);
             const verticalHub = cellHasZone(grid[cy][cx], "sub") || cellHasZone(grid[ny][nx], "sub") ||
-                                cellHasZone(grid[cy][cx], "entry") || cellHasZone(grid[ny][nx], "entry") ||
-                                cellHasZone(grid[cy][cx], "corridor") || cellHasZone(grid[ny][nx], "corridor");
+                                cellHasZone(grid[cy][cx], "entry") || cellHasZone(grid[ny][nx], "entry");
             if (getCellHeight(grid[ny][nx]) > 0 && (sameFloorTouch || verticalHub)) {
               visited.add(nkey);
               q.push([ny, nx]);
@@ -965,30 +954,6 @@
       }
     }
 
-    let axisConnected = true;
-    if (axis) {
-      axisConnected = false;
-      if (builtCells.length >= 2) {
-        let minV = Infinity, maxV = -Infinity;
-        builtCells.forEach(([y, x]) => {
-          const val = axis === "ns" ? y : x;
-          if (val < minV) minV = val;
-          if (val > maxV) maxV = val;
-        });
-        if (maxV - minV >= 2) {
-          axisConnected = components.some((comp) => {
-            let cMin = Infinity, cMax = -Infinity;
-            comp.forEach(([y, x]) => {
-              const v = axis === "ns" ? y : x;
-              if (v < cMin) cMin = v;
-              if (v > cMax) cMax = v;
-            });
-            return cMin === minV && cMax === maxV;
-          });
-        }
-      }
-    }
-
     const centroid = (arr) => {
       if (!arr.length) return null;
       return {
@@ -999,19 +964,14 @@
 
     const routePoints = [];
     const cEntry = centroid(entryCells);
-    const cCorridor = centroid(corridorCells);
     const cMain = centroid(mainCells);
     const cGarden = centroid(gardenCells);
 
     if (cEntry) routePoints.push({ ...cEntry, label: "진입" });
-    if (cCorridor) routePoints.push({ ...cCorridor, label: "통로" });
     if (cMain) routePoints.push({ ...cMain, label: "메인" });
     if (cGarden && cMain) routePoints.push({ ...cGarden, label: "조망/정원" });
 
     return {
-      required: !!axis,
-      connected: axisConnected,
-      corridorCount: corridorCells.length,
       disconnectedSet,
       routePoints
     };
@@ -1025,8 +985,8 @@
       const topAreas = getTopWeakAreas();
       const areaRuleMap = {
         law: ["core", "separation", "lshape"],
-        flow: ["courtyard", "bridge", "separation", "dual_court"],
-        section: ["stepped", "pilotis", "core", "dual_court"]
+        flow: ["courtyard", "separation", "dual_court"],
+        section: ["pilotis", "core", "dual_court"]
       };
 
       const candidateIndices = new Set();
@@ -1152,16 +1112,6 @@
       }
     }
 
-    let corridorAxis = base.corridorAxis || null;
-    if (!corridorAxis && Math.random() < 0.65) {
-      corridorAxis = Math.random() < 0.5 ? "ns" : "ew";
-    }
-    const corridorNote = corridorAxis === "ns"
-      ? "[2교시·관통] 남측과 북측 매스가 단절되지 않도록 연결통로(🔗)를 직접 배치해 연속 연결해야 합니다."
-      : corridorAxis === "ew"
-      ? "[2교시·관통] 동측과 서측 매스가 끊김 없이 이어지도록 연결통로(🔗)를 직접 배치해 연결해야 합니다."
-      : null;
-
     const projectNames = [
       "근린생활·공유오피스", "지역아동센터·작은도서관", "창작레지던시·갤러리",
       "노인주간보호·커뮤니티센터", "친환경 패시브 연구소", "도심형 다세대·공유주택",
@@ -1197,19 +1147,14 @@
     if (featureNotes.length > 0) {
       finalBaseHints[0] = `${finalBaseHints[0]} 또한 ${featureNotes[0].replace(/^\[[^\]]+\]\s*/, "")}`;
     }
-    if (corridorNote && !finalBaseHints[1].includes("연결통로")) {
-      finalBaseHints[1] = `${finalBaseHints[1]} ${corridorNote.replace(/^\[[^\]]+\]\s*/, "")}`;
-    }
 
     const finalExtraHints = base.extraHints.map(transformText);
     if (featureNotes.length > 0) finalExtraHints.unshift(featureNotes[0]);
-    if (corridorNote) finalExtraHints.push(corridorNote);
 
     const topWeakList = preferWeakness ? getTopWeakAreas() : [];
     const badgeTags = [];
     if (protectedTrees.length > 0) badgeTags.push("보호수목");
     if (pondCoords.length > 0) badgeTags.push("연못");
-    if (corridorAxis) badgeTags.push(corridorAxis === "ns" ? "남북통로" : "동서통로");
 
     const newStage = {
       id: `gen_${Date.now()}_${generatedCounter}`,
@@ -1224,7 +1169,6 @@
       restrictedCoords: newRestrictedCoords,
       protectedTrees,
       pondCoords,
-      corridorAxis,
       baseHints: finalBaseHints,
       extraHints: finalExtraHints,
       revealSummary: `[복합 모범안] ${transformText(base.revealSummary)}${badgeTags.length ? ` (현장조건: ${badgeTags.join(", ")})` : ""}`,
@@ -1268,7 +1212,7 @@
       3: { text: "3F 조건: 3층은 과도한 적층을 피하고(0칸) 1F/2F 위계와 전면 완충정원(G)을 유지합니다.", check: (g) => countBuiltOnFloor(g, 2) === 0 }
     },
     stage_05_pilotis: {
-      1: { text: "1F 조건: 1층 중앙부에 진입/연결통로(E/C)를 두어 저층 개방성과 동·서 연결을 확보합니다.", check: (g) => hasZoneOnFloor(g, 0, "corridor") || hasZoneOnFloor(g, 0, "entry") },
+      1: { text: "1F 조건: 1층 중앙부에 진입 로비(E)를 두어 저층 개방성과 동·서 연계를 확보합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") },
       2: { text: "2F 조건: 2층 양익 매스 또는 코어 연결부를 4칸 이상 이어 상부 매스를 지지합니다.", check: (g) => countBuiltOnFloor(g, 1) >= 4 },
       3: { text: "3F 조건: 3층에 북측 코어(S)와 동·서 메인(M)을 6칸 이상 배치해 수변 조망 매스를 완성합니다.", check: (g) => countZoneOnFloor(g, 2, "main") >= 6 && hasZoneOnFloor(g, 2, "sub") }
     },
@@ -1350,8 +1294,8 @@
     }
     if (floorNum === 2) {
       return {
-        text: "2F 조건: 2층에 메인(M) 또는 연결통로(C)를 2칸 이상 배치해 중간층 기능을 만듭니다.",
-        check: (g) => (countZoneOnFloor(g, 1, "main") + countZoneOnFloor(g, 1, "corridor")) >= 2
+        text: "2F 조건: 2층에 메인(M)을 2칸 이상 배치해 중간층 주 기능을 만듭니다.",
+        check: (g) => countZoneOnFloor(g, 1, "main") >= 2
       };
     }
     return {
@@ -1377,7 +1321,6 @@
     const items = [1, 2, 3].map((fNum) => {
       const rule = getFloorRuleForStage(st, fNum);
       const checked = evalResults ? evalResults.find((r) => r.floor === fNum) : null;
-      const statusClass = checked ? (checked.passed ? "ok" : "fail") : "";
       const statusIcon = checked ? (checked.passed ? "✓" : "✕") : "•";
       const isSelected = activeFloor === fNum;
       return `<div style="flex:1; min-width:170px; padding:5px 7px; border-radius:6px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
@@ -1409,40 +1352,6 @@
       }
       return enclosed >= 1 ? 15 : 4;
     }
-    if (st.ruleType === "bridge") {
-      let mainCnt = 0, subCnt = 0, corridorCnt = 0, gardenCnt = 0;
-      for (let y = 0; y < GRID_SIZE; y++) {
-        for (let x = 0; x < GRID_SIZE; x++) {
-          const cell = grid[y][x];
-          if (cellHasZone(cell, "main")) mainCnt++;
-          if (cellHasZone(cell, "sub")) subCnt++;
-          if (cellHasZone(cell, "corridor") || cellHasZone(cell, "entry")) corridorCnt++;
-          if (cellHasZone(cell, "garden")) gardenCnt++;
-        }
-      }
-      let pts = 0;
-      if (mainCnt >= 4 && subCnt >= 3) pts += 6;
-      if (corridorCnt >= 1 && corridorCnt <= 4) pts += 5;
-      if (gardenCnt >= 4) pts += 4;
-      return pts;
-    }
-    if (st.ruleType === "stepped") {
-      let northSum = 0, northCnt = 0, southSum = 0, southCnt = 0;
-      for (let y = 0; y < GRID_SIZE; y++) {
-        for (let x = 0; x < GRID_SIZE; x++) {
-          const h = getCellHeight(grid[y][x]);
-          if (h > 0) {
-            if (y <= 3) { northSum += h; northCnt++; }
-            else { southSum += h; southCnt++; }
-          }
-        }
-      }
-      const nAvg = northCnt ? northSum / northCnt : 0;
-      const sAvg = southCnt ? southSum / southCnt : 0;
-      if (nAvg > 0 && sAvg > 0 && Math.abs(nAvg - sAvg) >= 0.7) return 15;
-      if (nAvg > 0 || sAvg > 0) return 8;
-      return 3;
-    }
     if (st.ruleType === "lshape") {
       let buildEdge = 0, gardenCnt = 0, mainAdjGarden = 0;
       for (let y = 0; y < GRID_SIZE; y++) {
@@ -1472,7 +1381,7 @@
         for (let x = 0; x < GRID_SIZE; x++) {
           const c = grid[y][x];
           if (Array.isArray(c.floors) && c.floors[2] === "main") h3Main++;
-          if (cellHasZone(c, "entry") || cellHasZone(c, "sub") || cellHasZone(c, "corridor")) coreCnt++;
+          if (cellHasZone(c, "entry") || cellHasZone(c, "sub")) coreCnt++;
         }
       }
       let pts = 0;
@@ -1616,7 +1525,6 @@
     const st = STAGES[currentStageIdx];
     const bar = document.getElementById("siteFeatureBar");
     if (!bar) return;
-    const conn = analyzeConnectivity(gridState, st.corridorAxis);
     const chips = [];
 
     if ((st.protectedTrees || []).length > 0) {
@@ -1624,13 +1532,6 @@
     }
     if ((st.pondCoords || []).length > 0) {
       chips.push(`<span class="feature-chip pond">💧 기존 연못 ${st.pondCoords.length}칸 보존</span>`);
-    }
-    if (st.corridorAxis === "ns") {
-      chips.push(`<span class="feature-chip corridor ${conn.connected ? "ok" : "warn"}">↕ 남·북 연결통로 ${conn.connected ? "연결됨 ✓" : "미연결"}</span>`);
-    } else if (st.corridorAxis === "ew") {
-      chips.push(`<span class="feature-chip corridor ${conn.connected ? "ok" : "warn"}">↔ 동·서 연결통로 ${conn.connected ? "연결됨 ✓" : "미연결"}</span>`);
-    } else if (conn.corridorCount > 0) {
-      chips.push(`<span class="feature-chip corridor">🔗 배치된 연결통로 ${conn.corridorCount}칸</span>`);
     }
 
     if (chips.length > 0) {
@@ -1649,8 +1550,8 @@
     if (!bodyEl || !checksEl) return;
 
     const labels = trackMode === "nonmajor"
-      ? ["1교시 땅조건", "2교시 배치·길", "3교시 층높이"]
-      : ["1교시 법규", "2교시 동선", "3교시 단면"];
+      ? ["1교시 땅조건", "2교시 배치·동선", "3교시 층높이"]
+      : ["1교시 법규", "2교시 배치·동선", "3교시 단면"];
 
     checksEl.innerHTML = labels.map((lbl, i) => {
       let cls = "q-chip";
@@ -1661,18 +1562,6 @@
     }).join("");
 
     const lines = st.baseHints.map((txt) => `<div>• ${formatHintByMode(txt)}</div>`);
-    const fEvalNow = evaluateFloorConditions(st, gridState);
-    fEvalNow.results.forEach((fr) => {
-      const li = document.createElement("li");
-      li.className = "hint-item";
-      let statusBadge = "";
-      if (lastHintChecks) {
-        statusBadge = `<span class="check-pill ${fr.passed ? "ok" : "fail"}">${fr.passed ? "✓ 충족" : "✕ 미충족"}</span>`;
-        li.classList.add(fr.passed ? "ok" : "fail");
-      }
-      li.innerHTML = `<div class="hint-top"><span class="hint-badge">3교시 · ${fr.floor}F 개별 조건</span>${statusBadge}</div><div>${formatHintByMode(fr.text.replace(/^\dF 조건:\s*/, ""))}</div>`;
-      hintListEl.appendChild(li);
-    });
     for (let i = 0; i < unlockedExtraHints; i++) {
       lines.push(`<div style="color:var(--accent-dark); font-weight:700;">• [보충] ${formatHintByMode(st.extraHints[i])}</div>`);
     }
@@ -1738,7 +1627,6 @@
       entry: "#e89b3c",
       main: "#3b6ea5",
       sub: "#6b7280",
-      corridor: "#8b5cf6",
       garden: "#68ba84"
     };
 
@@ -1818,7 +1706,7 @@
 
     const resA = drawSingleSection(sectionCanvasA, secCtxA, wrapA, sectionIndexA);
     const lineLabelA = sectionAxis === "row" ? `A-A'(행 ${sectionIndexA})` : `A-A'(열 ${sectionIndexA})`;
-    const zNames = { entry: "로비", main: "메인", sub: "서브", corridor: "통로", garden: "정원" };
+    const zNames = { entry: "로비", main: "메인", sub: "서브", garden: "정원" };
     const zonesTextA = resA.zoneSet.size > 0 ? Array.from(resA.zoneSet).map((z) => zNames[z] || z).join("·") : "없음";
 
     if (dualSectionMode) {
@@ -1837,32 +1725,16 @@
       svg.innerHTML = "";
       return;
     }
-    const st = STAGES[currentStageIdx];
-    const conn = analyzeConnectivity(gridState, st.corridorAxis);
+    const conn = analyzeConnectivity(gridState);
     const pts = conn.routePoints;
     let html = "";
-
-    const dirs = [[1,0],[0,1]];
-    for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        if (!cellHasZone(gridState[y][x], "corridor")) continue;
-        const cx = x * 100 + 50, cy = y * 100 + 50;
-        dirs.forEach(([dy, dx]) => {
-          const ny = y + dy, nx = x + dx;
-          if (ny < GRID_SIZE && nx < GRID_SIZE && getCellHeight(gridState[ny][nx]) > 0) {
-            const nxC = nx * 100 + 50, nyC = ny * 100 + 50;
-            html += `<line x1="${cx}" y1="${cy}" x2="${nxC}" y2="${nyC}" stroke="#ffffff" stroke-width="6" stroke-dasharray="10 6" stroke-linecap="round" opacity="0.92"/>`;
-          }
-        });
-      }
-    }
 
     if (pts.length >= 2) {
       const polyPts = pts.map((p) => `${p.x * 100 + 50},${p.y * 100 + 50}`).join(" ");
       html += `<polyline points="${polyPts}" fill="none" stroke="#1e2229" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>`;
       pts.forEach((p, idx) => {
         const px = p.x * 100 + 50, py = p.y * 100 + 50;
-        const fill = idx === 0 ? "#e89b3c" : idx === pts.length - 1 ? "#2a7b5c" : "#8b5cf6";
+        const fill = idx === 0 ? "#e89b3c" : idx === pts.length - 1 ? "#2a7b5c" : "#3b6ea5";
         html += `<circle cx="${px}" cy="${py}" r="14" fill="${fill}" stroke="#ffffff" stroke-width="3"/>`;
       });
     }
@@ -2132,8 +2004,6 @@
         if (hasBuildingMass) {
           if (restrictedSet.has(key)) lawViolations++;
           if (treeSet.has(key) || pondSet.has(key)) natureViolations++;
-        } else if (cell.garden && (treeSet.has(key) || pondSet.has(key))) {
-          // 조경(외부공간)으로 수목·연못을 감싸 보존하는 것은 허용
         }
       }
     }
@@ -2271,8 +2141,8 @@
     clientNameEl.textContent = st.client;
     document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(st.lawNote)}`;
     clientCommentEl.textContent = trackMode === "nonmajor"
-      ? "빗금·보호수목·연못을 피하고, 각 층(1F~3F)과 연결통로를 직접 배치해 제출해 보세요!"
-      : "1교시 법규·현장 보존, 2교시 배치·연결통로, 3교시 층별 매스·단면 조건을 종합해 계획해 주세요!";
+      ? "빗금·보호수목·연못을 피하고, 각 층(1F~3F)과 외부공간을 배치해 제출해 보세요!"
+      : "1교시 법규·현장 보존, 2교시 배치·동선, 3교시 층별 매스·단면 조건을 종합해 계획해 주세요!";
     praiseBadgesEl.innerHTML = "";
     currentScoreEl.textContent = "0%";
     scorePillEl.classList.remove("cleared");
@@ -2341,7 +2211,7 @@
     planGridEl.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
-  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", corridor: "#8b5cf6", garden: "#4c9a68" };
+  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
 
   function applyCellPaint(y, x) {
     const key = y * GRID_SIZE + x;
@@ -2395,14 +2265,14 @@
     drawSectionView();
   }
 
-  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", corridor: "통로", garden: "중정" };
+  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", garden: "중정" };
 
   function renderGrid() {
     const st = STAGES[currentStageIdx];
     const restrictedSet = getStageRestrictedSet(st);
     const treeSet = getStageTreeSet(st);
     const pondSet = getStagePondSet(st);
-    const conn = showRuleOverlay ? analyzeConnectivity(gridState, st.corridorAxis) : { disconnectedSet: new Set() };
+    const conn = showRuleOverlay ? analyzeConnectivity(gridState) : { disconnectedSet: new Set() };
     const cells = planGridEl.children;
 
     for (let y = 0; y < GRID_SIZE; y++) {
@@ -2483,8 +2353,8 @@
     const st = STAGES[currentStageIdx];
     hintListEl.innerHTML = "";
     const labels = trackMode === "nonmajor"
-      ? ["땅 조건·보존구역", "배치·연결길·마당", "층 높이·모양 구성"]
-      : ["1교시 · 법규·현장보존", "2교시 · 배치·연결통로·조경", "3교시 · 매스·층별·단면"];
+      ? ["땅 조건·보존구역", "배치·동선·마당", "층 높이·모양 구성"]
+      : ["1교시 · 법규·현장보존", "2교시 · 배치·동선·조경", "3교시 · 매스·층별·단면"];
     st.baseHints.forEach((txt, i) => {
       const li = document.createElement("li");
       li.className = "hint-item";
@@ -2495,6 +2365,18 @@
         statusBadge = `<span class="check-pill ${passed ? "ok" : "fail"}">${passed ? "✓ 충족" : "✕ 보완필요"}</span>`;
       }
       li.innerHTML = `<div class="hint-top"><span class="hint-badge">${labels[i] || `설계 조건 ${i + 1}`}</span>${statusBadge}</div><div>${formatHintByMode(txt)}</div>`;
+      hintListEl.appendChild(li);
+    });
+    const fEvalNow = evaluateFloorConditions(st, gridState);
+    fEvalNow.results.forEach((fr) => {
+      const li = document.createElement("li");
+      li.className = "hint-item";
+      let statusBadge = "";
+      if (lastHintChecks) {
+        statusBadge = `<span class="check-pill ${fr.passed ? "ok" : "fail"}">${fr.passed ? "✓ 충족" : "✕ 미충족"}</span>`;
+        li.classList.add(fr.passed ? "ok" : "fail");
+      }
+      li.innerHTML = `<div class="hint-top"><span class="hint-badge">3교시 · ${fr.floor}F 개별 조건</span>${statusBadge}</div><div>${formatHintByMode(fr.text.replace(/^\dF 조건:\s*/, ""))}</div>`;
       hintListEl.appendChild(li);
     });
     for (let i = 0; i < unlockedExtraHints; i++) {
@@ -2547,10 +2429,10 @@
   }
 
   function targetCellsFor(st) {
-    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", C: "corridor", G: "garden" };
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
     const out = [];
     for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) out.push({ zone: charMap[st.target[y][x]], height: st.heights[y][x] });
+      for (let x = 0; x < GRID_SIZE; x++) out.push({ zone: charMap[st.target[y][x]] || "empty", height: st.heights[y][x] });
     }
     return out;
   }
@@ -2559,7 +2441,6 @@
     if (peekUsed) return;
     peekUsed = true;
     updatePeekButton();
-    switchTab("plan");
     sfxHint();
     const cells = targetCellsFor(STAGES[currentStageIdx]);
     Array.from(planGridEl.children).forEach((c, i) => c.classList.toggle("peek", cells[i].height > 0));
@@ -2569,9 +2450,9 @@
     }, 2500);
   }
 
-  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", corridor: "연결통로가", garden: "중정/외부공간이" };
+  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", garden: "중정/외부공간이" };
 
-  function buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry, corridorStatus) {
+  function buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry) {
     const tips = [];
     if (natureViolations > 0) {
       tips.push(formatFeedbackByMode(`[1교시 보존위반] 대지 내 보호수목·기존 연못 구역에 매스 ${natureViolations}칸이 침범했습니다.`));
@@ -2582,12 +2463,8 @@
     if (pBuild > maxFp) {
       tips.push(formatFeedbackByMode(`[1교시 건폐초과] 건축면적이 최대 허용치(${maxFp}칸)를 ${pBuild - maxFp}칸 초과했습니다.`));
     }
-    if (corridorStatus.required && !corridorStatus.connected) {
-      const dirTxt = st.corridorAxis === "ns" ? "남측과 북측" : "동측과 서측";
-      tips.push(formatFeedbackByMode(`[2교시 연결통로] ${dirTxt} 매스가 단절되어 있습니다. 연결통로(🔗)를 배치해 연속 연결해 주세요.`));
-    }
     if (!entryConnectedToMain) {
-      tips.push(formatFeedbackByMode("[2교시 동선] 진입/로비가 메인 공간 또는 연결통로와 직접 연결되지 않았습니다."));
+      tips.push(formatFeedbackByMode("[2교시 동선] 진입/로비가 메인 공간과 직접 맞닿아 연결되지 않았습니다."));
     }
     if (st.ruleType === "separation" && !subSeparatedFromEntry) {
       tips.push(formatFeedbackByMode("[2교시 동선분리] 관리·지원(서브) 영역이 주진입 로비와 직접 맞닿아 동선이 혼재되었습니다."));
@@ -2620,11 +2497,11 @@
     if (stageSolved || trust <= 0) return;
     const st = STAGES[currentStageIdx];
     const passLine = getPassThreshold();
-    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", C: "corridor", G: "garden" };
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
 
     const targetGrid = Array.from({ length: GRID_SIZE }, (_, y) =>
       Array.from({ length: GRID_SIZE }, (_, x) => ({
-        zone: charMap[st.target[y][x]],
+        zone: charMap[st.target[y][x]] || "empty",
         height: st.heights[y][x]
       }))
     );
@@ -2654,7 +2531,17 @@
     const areaRatioScore = (Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild)) * 10;
     const session1Score = Math.max(0, Math.round(20 - lawViolations * 6 - natureViolations * 7 - overFp * 3 + areaRatioScore));
 
-    const zones = ["entry", "main", "sub", "corridor", "garden"];
+    // 2교시(30점): 4개 조닝(진입·메인·서브·정원) 존재/방위 적합도(최대 24점) + 진입·분리 동선(6점)
+    const zones = ["entry", "main", "sub", "garden"];
+    const activeTargetZones = zones.filter((z) => {
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (targetGrid[y][x].zone === z) return true;
+        }
+      }
+      return false;
+    });
+    const perZoneMax = activeTargetZones.length > 0 ? 24 / activeTargetZones.length : 6;
     let zonePresenceScore = 0;
     let centroidScore = 0;
     const zoneReport = [];
@@ -2668,18 +2555,16 @@
         }
       }
       if (tCoords.length > 0 && pCoords.length > 0) {
-        zonePresenceScore += 2.6;
+        zonePresenceScore += perZoneMax * 0.52;
         const pCy = pCoords.reduce((s, c) => s + c[0], 0) / pCoords.length;
         const pCx = pCoords.reduce((s, c) => s + c[1], 0) / pCoords.length;
         const tCy = tCoords.reduce((s, c) => s + c[0], 0) / tCoords.length;
         const tCx = tCoords.reduce((s, c) => s + c[1], 0) / tCoords.length;
         const dist = Math.hypot(pCy - tCy, pCx - tCx);
-        centroidScore += Math.max(0, 2.4 - dist * 0.55);
+        centroidScore += Math.max(0, perZoneMax * 0.48 * (1 - dist * 0.22));
         zoneReport.push({ z, type: "offset", dist, dy: tCy - pCy, dx: tCx - pCx });
       } else if (tCoords.length > 0) {
         zoneReport.push({ z, type: "missing" });
-      } else if (z === "corridor" && pCoords.length > 0) {
-        zonePresenceScore += 1.0;
       }
     });
 
@@ -2693,16 +2578,14 @@
             const ny = y + dy, nx = x + dx;
             if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
               const neighbor = gridState[ny][nx];
-              if (cellHasZone(neighbor, "main") || cellHasZone(neighbor, "corridor")) entryConnectedToMain = true;
+              if (cellHasZone(neighbor, "main")) entryConnectedToMain = true;
               if (cellHasZone(neighbor, "sub")) subSeparatedFromEntry = false;
             }
           });
         }
       }
     }
-    const corridorStatus = analyzeConnectivity(gridState, st.corridorAxis);
-    const corridorPts = !corridorStatus.required ? 2.5 : (corridorStatus.connected ? 2.5 : 0);
-    const flowPts = (entryConnectedToMain ? 2.0 : 0) + (st.ruleType === "separation" ? (subSeparatedFromEntry ? 1.5 : 0) : 1.5) + corridorPts;
+    const flowPts = (entryConnectedToMain ? 3.5 : 0) + (st.ruleType === "separation" ? (subSeparatedFromEntry ? 2.5 : 0) : 2.5);
     const session2Score = Math.min(30, Math.round(zonePresenceScore + centroidScore + flowPts));
 
     const pAvgH = pHeightSum / pBuild;
@@ -2728,7 +2611,6 @@
     const ruleScore = evaluateStageRule(st, gridState);
     const floorEval = evaluateFloorConditions(st, gridState);
     renderFloorConditionBar(floorEval.results);
-    // 3교시(30점): 층별 개별 조건(12점) + 층수/형상 적합도(18점)
     const session3Score = Math.min(30, Math.round(floorEval.score + heightScore * 0.7 + bestIoU * 5 + ruleScore * 0.5));
 
     const timePenalty = (stageTimeLimit > 0 && remainingSeconds < 0) ? Math.min(3, Math.ceil(Math.abs(remainingSeconds) / 60)) : 0;
@@ -2737,7 +2619,7 @@
 
     lastHintChecks = [
       session1Score >= 21 && lawViolations === 0 && natureViolations === 0 && overFp === 0,
-      session2Score >= 21 && entryConnectedToMain && corridorStatus.connected,
+      session2Score >= 21 && entryConnectedToMain,
       session3Score >= 21
     ];
     renderHints();
@@ -2757,7 +2639,7 @@
 
     const praises = [];
     if (session1Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 땅·보존 조건 양호" : "✓ 1교시 법규·현장 충족");
-    if (session2Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 배치·연결통로 양호" : "✓ 2교시 배치·연결통로 양호");
+    if (session2Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 배치·동선 양호" : "✓ 2교시 배치·동선 양호");
     if (session3Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 층 높이·형태 양호" : "✓ 3교시 매스·단면 충족");
     praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
 
@@ -2792,7 +2674,7 @@
       if (session1Score < 21 || lawViolations > 0 || natureViolations > 0 || overFp > 0) {
         areaWeakness.law = (areaWeakness.law || 0) + 1;
       }
-      if (session2Score < 21 || !entryConnectedToMain || !corridorStatus.connected || (st.ruleType === "separation" && !subSeparatedFromEntry)) {
+      if (session2Score < 21 || !entryConnectedToMain || (st.ruleType === "separation" && !subSeparatedFromEntry)) {
         areaWeakness.flow = (areaWeakness.flow || 0) + 1;
       }
       if (session3Score < 21) {
@@ -2812,7 +2694,7 @@
         ? `종합 ${finalScore}% (합격선 ${passLine}%). 아래 검토 의견을 반영해 보완해 보세요. (신뢰도 ♥${trust} 남음)`
         : `종합 ${finalScore}%… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
 
-      const tips = buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry, corridorStatus);
+      const tips = buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry);
       feedbackEl.innerHTML = tips.map((t) => `<li class="feedback-item">${t}</li>`).join("");
 
       if (trust === 0) {
@@ -2820,7 +2702,7 @@
           openInfoModal({
             tag: "과제 재도전",
             title: "신뢰도 소진 — 대지 및 지문 초기화",
-            body: "제출 기회를 모두 사용했습니다. 제한 구역과 층별 공간·연결통로 조건을 다시 정리해 도전해 보세요.",
+            body: "제출 기회를 모두 사용했습니다. 제한 구역과 층별 공간 조건을 다시 정리해 도전해 보세요.",
             actions: [{ label: "다시 설계하기", primary: true, onClick: () => loadStage(currentStageIdx) }]
           });
         }, 850);
@@ -2899,9 +2781,9 @@
   signCanvas.addEventListener("pointercancel", endSigning);
   document.getElementById("clearSignBtn").addEventListener("click", resetSignaturePad);
 
-  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", corridor: "#8b5cf6", garden: "#4c9a68" };
+  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
   function miniGridHTML(cells) {
-    return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone]}">${c.height > 0 ? c.height : ""}</div>`).join("");
+    return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone] || "transparent"}">${c.height > 0 ? c.height : ""}</div>`).join("");
   }
 
   function openContractModal(st, score, s1, s2, s3) {
@@ -2925,7 +2807,13 @@
   function switchTab(tabName) {
     document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
     document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === `panel-${tabName}`));
-    if (tabName === "mass") { resizeCanvas(); draw3DMass(); drawSectionView(); }
+    if (tabName === "mass") {
+      requestAnimationFrame(() => {
+        resizeCanvas();
+        draw3DMass();
+        drawSectionView();
+      });
+    }
   }
 
   const canvas = document.getElementById("massCanvas");
@@ -2934,11 +2822,14 @@
   let isOrbiting = false, lastPointer = { x: 0, y: 0 }, pinchDist = 0;
 
   function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const fallbackRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 };
+    const w = rect.width || fallbackRect.width;
+    const h = rect.height || 280;
+    if (w <= 0 || h <= 0) return;
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(100, rect.width) * dpr;
-    canvas.height = Math.max(80, rect.height) * dpr;
+    canvas.width = Math.max(100, Math.round(w * dpr));
+    canvas.height = Math.max(80, Math.round(h * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
@@ -2953,19 +2844,24 @@
     entry: { top: "#f4b45e", left: "#d98929", right: "#b86f18", win: "#fff3d6" },
     main: { top: "#558bc6", left: "#38689e", right: "#29507a", win: "#dceeff" },
     sub: { top: "#8a92a0", left: "#666e7a", right: "#4e5560", win: "#eef1f5" },
-    corridor: { top: "#a78bfa", left: "#7c3aed", right: "#5b21b6", win: "#ede9fe" },
     garden: { top: "#68ba84", left: "#4c9a68", right: "#3c8054", win: "#e8f8ee" }
   };
 
   function draw3DMass() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    if (canvas.width === 0) resizeCanvas();
+    const rect = canvas.getBoundingClientRect();
+    const parentRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 };
+    const w = rect.width || parentRect.width;
+    const h = rect.height || 280;
+    if (w <= 0 || h <= 0) return;
 
-    const w = rect.width, h = rect.height;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      resizeCanvas();
+    }
+
     ctx.clearRect(0, 0, w, h);
 
-    const cx = w / 2, cy = h * 0.56;
+    const cx = w / 2, cy = h * 0.58;
     const scale = Math.min(w, h) * 0.088 * camZoom;
     const half = GRID_SIZE / 2;
 
@@ -2981,7 +2877,7 @@
     const pondSet = getStagePondSet(st);
 
     for (let gy = 0; gy < GRID_SIZE; gy++) {
-      for (let gx = 0; x < GRID_SIZE; gx++) {
+      for (let gx = 0; gx < GRID_SIZE; gx++) {
         const key = `${gy},${gx}`;
         const wx = gx - half + 0.5, wy = gy - half + 0.5, s = 0.48;
         if (restrictedSet.has(key)) {
@@ -3024,12 +2920,21 @@
     for (let gy = 0; gy < GRID_SIZE; gy++) {
       for (let gx = 0; gx < GRID_SIZE; gx++) {
         const cell = gridState[gy][gx];
+        if (!cell) continue;
         const zone = getCellPrimaryZone(cell);
         const height = getCellHeight(cell);
         const isProtectedTree = treeSet.has(`${gy},${gx}`);
         if (zone === "empty" && !isProtectedTree) continue;
         const wx = gx - half + 0.5, wy = gy - half + 0.5;
-        blocks.push({ wx, wy, zone, height, floors: cell.floors, isProtectedTree, depth: project3D(wx, wy, 0, cx, cy, scale).depth });
+        blocks.push({
+          wx,
+          wy,
+          zone,
+          height,
+          floors: Array.isArray(cell.floors) ? cell.floors : [null, null, null],
+          isProtectedTree,
+          depth: project3D(wx, wy, 0, cx, cy, scale).depth
+        });
       }
     }
     blocks.sort((a, b) => a.depth - b.depth);
@@ -3055,7 +2960,7 @@
         return;
       }
 
-      const colors = ZONE_COLORS[zone];
+      const colors = ZONE_COLORS[zone] || ZONE_COLORS.main;
       const shShiftX = zone === "garden" ? 0.06 : 0.14 + height * 0.12;
       const shShiftY = zone === "garden" ? 0.06 : 0.12 + height * 0.1;
       drawPoly([
@@ -3105,7 +3010,7 @@
       for (let fl = 1; fl <= 3; fl++) {
         const fz = floors[fl - 1];
         if (!fz) continue;
-        const fc = ZONE_COLORS[fz];
+        const fc = ZONE_COLORS[fz] || ZONE_COLORS.main;
         const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
 
         if (fl > 1 && !floors[fl - 2]) {
@@ -3133,7 +3038,7 @@
     });
 
     if (show3DFlow) {
-      const conn = analyzeConnectivity(gridState, st.corridorAxis);
+      const conn = analyzeConnectivity(gridState);
       if (conn.routePoints.length >= 2) {
         const projPts = conn.routePoints.map((p) =>
           project3D(p.x - half + 0.5, p.y - half + 0.5, 0.9, cx, cy, scale)
@@ -3176,7 +3081,7 @@
   let particles = [], confettiAnimId = null;
   function launchConfetti() {
     confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
-    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#8b5cf6"];
+    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#6b7280"];
     particles = Array.from({ length: 70 }, () => ({
       x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 120,
       w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
@@ -3321,7 +3226,7 @@
 
   document.getElementById("toggleFlowOverlayBtn").addEventListener("click", (e) => {
     showFlowOverlay = !showFlowOverlay;
-    e.currentTarget.textContent = showFlowOverlay ? "동선·연결선 ON" : "동선·연결선 OFF";
+    e.currentTarget.textContent = showFlowOverlay ? "동선선 ON" : "동선선 OFF";
     e.currentTarget.classList.toggle("active-toggle", showFlowOverlay);
     renderFlowOverlay();
   });
@@ -3519,9 +3424,9 @@
       tag: "트레이너 안내",
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
-        <li><strong>층별 개별 계획</strong>: '선택 층만 개별 배치' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 1층을 비우고 2·3층만 배치하면 공중 브릿지·필로티 매스가 만들어집니다.</li>
-        <li><strong>연결통로 직접 배치</strong>: 팔레트의 <strong>연결통로</strong>를 선택해 원하는 위치·층에 실내 복도나 브릿지를 직접 계획해 양측 매스를 연결하세요.</li>
-        <li><strong>실시간 오버레이 & 다중 단면</strong>: 동선 연결선, 법규·단절 경고, A-A' / B-B' 단면 비교, 층별 평면 필터(1F만/2F만/3F만)를 활용할 수 있습니다.</li>
+        <li><strong>층별 개별 계획</strong>: '선택 층만 개별 배치' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 1층을 비우고 2·3층만 배치하면 공중 필로티·캔틸레버 매스가 만들어집니다.</li>
+        <li><strong>건축면적 vs 외부공간</strong>: 정원/중정(조경)은 건축면적에서 제외되어 외부공간 칸수로 별도 집계됩니다.</li>
+        <li><strong>실시간 오버레이 & 다중 단면</strong>: 동선선, 법규·단절 경고, A-A' / B-B' 단면 비교, 층별 평면 필터(1F만/2F만/3F만)를 활용할 수 있습니다.</li>
         <li><strong>복기 노트 & 스냅샷</strong>: 과제별 설계 의도 메모와 도면 스냅샷을 저장해 복습하고, '도면 더 다듬기'로 고득점 재제출이 가능합니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
@@ -3532,21 +3437,21 @@
     if (document.querySelector(".modal-backdrop.open") || e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); performUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "corridor", Digit5: "garden" };
+    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "garden" };
     const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3", KeyR: "0" };
     if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
     else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
     else if (e.code === "KeyH") requestExtraHint();
     else if (e.code === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); evaluateDesign(); }
   });
-
-  function handleViewportChange() {
-    resizeCanvas();
-    draw3DMass();
-    drawSectionView();
-    confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
-    if (document.getElementById("winModal").classList.contains("open")) resizeSignCanvas();
+  if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
+    const ro = new ResizeObserver(() => {
+      if (document.getElementById("panel-mass")?.classList.contains("active")) {
+        resizeCanvas();
+        draw3DMass();
+      }
+    });
+    ro.observe(canvas.parentElement);
   }
 
   window.addEventListener("resize", handleViewportChange);
