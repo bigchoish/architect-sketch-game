@@ -1057,13 +1057,17 @@
 <header>
   <div class="brand">
     <span class="brand-badge">1·2·3교시 복합 STUDIO</span>
+    <select id="trackModeSelect" class="stage-select" aria-label="전공자·비전공자 모드 선택" style="max-width: 124px;">
+      <option value="major">전공자 모드</option>
+      <option value="nonmajor">비전공자 모드</option>
+    </select>
     <select id="stageSelect" class="stage-select" aria-label="복합 모의과제 선택"></select>
     <button class="btn-gen" id="newRandomBtn" type="button">+ 새 복합과제</button>
     <button class="btn-gen weak-btn" id="weakRandomBtn" type="button">🎯 약점 집중</button>
   </div>
   <div class="hud-stats">
     <div class="stat-pill" id="timerPill" title="실전 타이머(클릭 시 10:00 리셋)" style="cursor:pointer;">⏱ <strong id="timerText">10:00</strong></div>
-    <div class="stat-pill" id="scorePill">종합 <strong id="currentScore">0%</strong> / 80%</div>
+    <div class="stat-pill" id="scorePill">종합 <strong id="currentScore">0%</strong> / <span id="passTargetText">80%</span></div>
     <div class="stat-pill" id="trustPill" title="검토 신뢰도">신뢰도 <span class="trust-hearts" id="trustHearts"></span></div>
     <div class="stat-pill">제출 <strong id="attemptCount">0</strong>회</div>
     <div class="stat-pill rank" id="rankPill">직급 <strong id="rankLabel">인턴</strong> <span id="starTotal">★0</span></div>
@@ -1391,6 +1395,66 @@
   }
   function storageSet(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  let trackMode = storageGet("arch_mock_track_mode", "major");
+  const NONMAJOR_GLOSS = [
+    ["가각정리", "교차로 모서리 시야 확보를 위해 비워두는 구역"],
+    ["공개공지", "보행자가 쉬거나 지나갈 수 있게 열어두는 마당"],
+    ["이격", "옆 건물이나 도로·경계에서 일정 거리 떨어지는 것"],
+    ["건축면적", "건물을 위에서 내려다볼 때 차지하는 바닥 면적"],
+    ["단면 위계", "건물을 옆에서 잘랐을 때 층수와 높이의 높낮이 구성"]
+  ];
+
+  function getPassThreshold() {
+    return trackMode === "nonmajor" ? 70 : 80;
+  }
+
+  function formatHintByMode(hintText) {
+    if (trackMode === "major") return hintText;
+    let converted = hintText
+      .replace("[1교시·법규]", "[법규·땅 조건]")
+      .replace("[2교시·배치]", "[배치·위치]")
+      .replace("[2교시·분절]", "[건물 나누기]")
+      .replace("[2교시·동선]", "[사람·짐 이동길]")
+      .replace("[2교시·조경]", "[마당·정원]")
+      .replace("[3교시·설계]", "[공간 구성]")
+      .replace("[3교시·단면]", "[옆모습·층 높이]")
+      .replace("[3교시·매스]", "[건물 덩어리]")
+      .replace("[3교시·연결]", "[통로·연계]")
+      .replace("[3교시·위계]", "[층수 차이]")
+      .replace("[3교시·코어]", "[계단·설비 중심부]");
+
+    NONMAJOR_GLOSS.forEach(([term, desc]) => {
+      if (converted.includes(term) && !converted.includes(desc)) {
+        converted = converted.replace(term, `${term}(${desc})`);
+      }
+    });
+    return converted;
+  }
+
+  function formatFeedbackByMode(tipText) {
+    if (trackMode === "major") return tipText;
+    let out = tipText
+      .replace("[1교시 법규위반]", "[땅 조건 위반]")
+      .replace("[1교시 건폐초과]", "[바닥 면적 초과]")
+      .replace("[2교시 동선]", "[이동 연결]")
+      .replace("[2교시 동선분리]", "[공간 분리]")
+      .replace("[2교시 조닝누락]", "[영역 빠짐]")
+      .replace("[2교시 방위]", "[위치 방향]")
+      .replace("[3교시 단면·층수]", "[층 높이 구성]");
+    NONMAJOR_GLOSS.forEach(([term, desc]) => {
+      if (out.includes(term) && !out.includes(desc)) {
+        out = out.replace(term, `${term}(${desc})`);
+      }
+    });
+    return out;
+  }
+
+  function updatePassTargetUI() {
+    const passLine = getPassThreshold();
+    const el = document.getElementById("passTargetText");
+    if (el) el.textContent = `${passLine}%`;
   }
 
   const BASE_STAGES = [
@@ -2114,7 +2178,6 @@
     const stepW = (w - padX * 2) / GRID_SIZE;
     const floorH = 22;
 
-    // 지면선
     secCtx.strokeStyle = "#1e2229";
     secCtx.lineWidth = 1.5;
     secCtx.beginPath();
@@ -2182,7 +2245,8 @@
 
   const RANKS = [[0, "인턴"], [4, "사원"], [8, "주임"], [13, "대리"], [18, "과장"], [22, "건축사(소장)"]];
   function starsFor(score) {
-    if (!score || score < 80) return 0;
+    const passLine = getPassThreshold();
+    if (!score || score < passLine) return 0;
     if (score >= 95) return 3;
     if (score >= 88) return 2;
     return 1;
@@ -2193,9 +2257,10 @@
       sum + (validIds.has(id) ? starsFor(score) : 0), 0);
   }
   function avgBestScore() {
+    const passLine = getPassThreshold();
     const validIds = new Set(STAGES.map((stage) => stage.id));
     const vals = Object.entries(bestScores)
-      .filter(([id, value]) => validIds.has(id) && value >= 80)
+      .filter(([id, value]) => validIds.has(id) && value >= passLine)
       .map(([, value]) => value);
     if (vals.length === 0) return 0;
     return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
@@ -2504,13 +2569,16 @@
     Array.from(planGridEl.children).forEach((c) => c.classList.remove("peek"));
     renderTrust();
     updatePeekButton();
+    updatePassTargetUI();
     document.getElementById("feedbackList").innerHTML = "";
 
     const st = STAGES[idx];
     typologyPillEl.textContent = st.typology;
     clientNameEl.textContent = st.client;
-    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${st.lawNote}`;
-    clientCommentEl.textContent = "1교시 법규 제한, 2교시 배치·동선, 3교시 매스·단면 조건을 종합해 계획해 주세요!";
+    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(st.lawNote)}`;
+    clientCommentEl.textContent = trackMode === "nonmajor"
+      ? "빗금 구역을 피하고, 공간 배치와 층 높이를 자유롭게 구성해 제출해 보세요!"
+      : "1교시 법규 제한, 2교시 배치·동선, 3교시 매스·단면 조건을 종합해 계획해 주세요!";
     praiseBadgesEl.innerHTML = "";
     currentScoreEl.textContent = "0%";
     scorePillEl.classList.remove("cleared");
@@ -2530,8 +2598,9 @@
 
   function updateClearedBadge() {
     const st = STAGES[currentStageIdx];
+    const passLine = getPassThreshold();
     const best = bestScores[st.id];
-    stageClearedBadgeEl.textContent = best >= 80 ? `최고 기록 ${best}% (합격)` : best ? `최고 기록 ${best}%` : "";
+    stageClearedBadgeEl.textContent = best >= passLine ? `최고 기록 ${best}% (합격)` : best ? `최고 기록 ${best}%` : "";
   }
 
   function buildGridDOM() {
@@ -2656,7 +2725,9 @@
   function renderHints() {
     const st = STAGES[currentStageIdx];
     hintListEl.innerHTML = "";
-    const labels = ["1교시 · 법규·대지조건", "2교시 · 배치·동선·조경", "3교시 · 매스·층별·단면"];
+    const labels = trackMode === "nonmajor"
+      ? ["땅 조건·여유공간", "배치·이동·마당", "층 높이·모양 구성"]
+      : ["1교시 · 법규·대지조건", "2교시 · 배치·동선·조경", "3교시 · 매스·층별·단면"];
     st.baseHints.forEach((txt, i) => {
       const li = document.createElement("li");
       li.className = "hint-item";
@@ -2666,13 +2737,13 @@
         li.classList.add(passed ? "ok" : "fail");
         statusBadge = `<span class="check-pill ${passed ? "ok" : "fail"}">${passed ? "✓ 충족" : "✕ 보완필요"}</span>`;
       }
-      li.innerHTML = `<div class="hint-top"><span class="hint-badge">${labels[i] || `설계 조건 ${i + 1}`}</span>${statusBadge}</div><div>${txt}</div>`;
+      li.innerHTML = `<div class="hint-top"><span class="hint-badge">${labels[i] || `설계 조건 ${i + 1}`}</span>${statusBadge}</div><div>${formatHintByMode(txt)}</div>`;
       hintListEl.appendChild(li);
     });
     for (let i = 0; i < unlockedExtraHints; i++) {
       const li = document.createElement("li");
       li.className = "hint-item bonus";
-      li.innerHTML = `<div class="hint-top"><span class="hint-badge">추가 보충 지문 ${i + 1}</span></div><div>${st.extraHints[i]}</div>`;
+      li.innerHTML = `<div class="hint-top"><span class="hint-badge">추가 보충 지문 ${i + 1}</span></div><div>${formatHintByMode(st.extraHints[i])}</div>`;
       hintListEl.appendChild(li);
     }
   }
@@ -2704,7 +2775,7 @@
       renderHints();
       updateHintButtons();
       renderCharacter("hint");
-      clientCommentEl.textContent = `보충 조건을 안내합니다: "${st.extraHints[unlockedExtraHints - 1]}"`;
+      clientCommentEl.textContent = `보충 조건을 안내합니다: "${formatHintByMode(st.extraHints[unlockedExtraHints - 1])}"`;
       switchTab("client");
     }
   }
@@ -2743,19 +2814,19 @@
   function buildExamFeedback(st, violations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry) {
     const tips = [];
     if (violations > 0) {
-      tips.push(`[1교시 법규위반] 대지 빗금 제한구역(이격·가각·공지)에 매스 ${violations}칸이 침범했습니다.`);
+      tips.push(formatFeedbackByMode(`[1교시 법규위반] 대지 빗금 제한구역(이격·가각·공지)에 매스 ${violations}칸이 침범했습니다.`));
     }
     if (pBuild > maxFp) {
-      tips.push(`[1교시 건폐초과] 건축면적이 최대 허용치(${maxFp}칸)를 ${pBuild - maxFp}칸 초과했습니다.`);
+      tips.push(formatFeedbackByMode(`[1교시 건폐초과] 건축면적이 최대 허용치(${maxFp}칸)를 ${pBuild - maxFp}칸 초과했습니다.`));
     }
     if (!entryConnectedToMain) {
-      tips.push("[2교시 동선] 진입/로비가 메인 공간과 직접 연결되지 않았습니다.");
+      tips.push(formatFeedbackByMode("[2교시 동선] 진입/로비가 메인 공간과 직접 연결되지 않았습니다."));
     }
     if (st.ruleType === "separation" && !subSeparatedFromEntry) {
-      tips.push("[2교시 동선분리] 관리·지원(서브) 영역이 주진입 로비와 직접 맞닿아 동선이 혼재되었습니다.");
+      tips.push(formatFeedbackByMode("[2교시 동선분리] 관리·지원(서브) 영역이 주진입 로비와 직접 맞닿아 동선이 혼재되었습니다."));
     }
     zoneReport.filter((r) => r.type === "missing").forEach((r) =>
-      tips.push(`[2교시 조닝누락] ${ZONE_SUBJ[r.z]} 계획안에 반영되지 않았습니다.`)
+      tips.push(formatFeedbackByMode(`[2교시 조닝누락] ${ZONE_SUBJ[r.z]} 계획안에 반영되지 않았습니다.`))
     );
     zoneReport
       .filter((r) => r.type === "offset" && r.dist >= 1.3)
@@ -2764,16 +2835,17 @@
       .forEach((r) => {
         const ns = r.dy <= -0.8 ? "북" : r.dy >= 0.8 ? "남" : "";
         const ew = r.dx <= -0.8 ? "서" : r.dx >= 0.8 ? "동" : "";
-        if (ns || ew) tips.push(`[2교시 방위] ${ZONE_SUBJ[r.z]} 지문 조건 대비 조금 더 ${ns}${ew}측에 배치되어야 합니다.`);
+        if (ns || ew) tips.push(formatFeedbackByMode(`[2교시 방위] ${ZONE_SUBJ[r.z]} 지문 조건 대비 조금 더 ${ns}${ew}측에 배치되어야 합니다.`));
       });
-    if (pAvgH - tAvgH > 0.35) tips.push("[3교시 단면·층수] 평균 층고가 지문 의도보다 높게 계획되었습니다.");
-    else if (tAvgH - pAvgH > 0.35) tips.push("[3교시 단면·층수] 주요 볼륨의 층수를 한 층 더 높여 입체 위계를 잡아보세요.");
+    if (pAvgH - tAvgH > 0.35) tips.push(formatFeedbackByMode("[3교시 단면·층수] 평균 층고가 지문 의도보다 높게 계획되었습니다."));
+    else if (tAvgH - pAvgH > 0.35) tips.push(formatFeedbackByMode("[3교시 단면·층수] 주요 볼륨의 층수를 한 층 더 높여 입체 위계를 잡아보세요."));
     return tips.slice(0, 4);
   }
 
   function evaluateDesign() {
     if (stageSolved || trust <= 0) return;
     const st = STAGES[currentStageIdx];
+    const passLine = getPassThreshold();
     const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
 
     const targetGrid = Array.from({ length: GRID_SIZE }, (_, y) =>
@@ -2818,684 +2890,4 @@
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
           if (cellHasZone(gridState[y][x], z)) pCoords.push([y, x]);
-          if (targetGrid[y][x].zone === z) tCoords.push([y, x]);
-        }
-      }
-      if (tCoords.length > 0 && pCoords.length > 0) {
-        zonePresenceScore += 3.5;
-        const pCy = pCoords.reduce((s, c) => s + c[0], 0) / pCoords.length;
-        const pCx = pCoords.reduce((s, c) => s + c[1], 0) / pCoords.length;
-        const tCy = tCoords.reduce((s, c) => s + c[0], 0) / tCoords.length;
-        const tCx = tCoords.reduce((s, c) => s + c[1], 0) / tCoords.length;
-        const dist = Math.hypot(pCy - tCy, pCx - tCx);
-        centroidScore += Math.max(0, 3.0 - dist * 0.7);
-        zoneReport.push({ z, type: "offset", dist, dy: tCy - pCy, dx: tCx - pCx });
-      } else if (tCoords.length > 0) {
-        zoneReport.push({ z, type: "missing" });
-      }
-    });
-
-    let entryConnectedToMain = false;
-    let subSeparatedFromEntry = true;
-    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
-    for (let y = 0; y < GRID_SIZE; y++) {
-      for (let x = 0; x < GRID_SIZE; x++) {
-        if (cellHasZone(gridState[y][x], "entry")) {
-          dirs.forEach(([dy, dx]) => {
-            const ny = y + dy, nx = x + dx;
-            if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
-              const neighbor = gridState[ny][nx];
-              if (cellHasZone(neighbor, "main")) entryConnectedToMain = true;
-              if (cellHasZone(neighbor, "sub")) subSeparatedFromEntry = false;
-            }
-          });
-        }
-      }
-    }
-    const flowPts = (entryConnectedToMain ? 2.5 : 0) + (st.ruleType === "separation" ? (subSeparatedFromEntry ? 1.5 : 0) : 1.5);
-    const session2Score = Math.min(30, Math.round(zonePresenceScore + centroidScore + flowPts));
-
-    const pAvgH = pHeightSum / pBuild;
-    const tAvgH = tHeightSum / tBuild;
-    const heightScore = Math.max(0, 7 - Math.abs(pAvgH - tAvgH) * 5);
-
-    let bestIoU = 0;
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        let inter = 0, union = 0;
-        for (let y = 0; y < GRID_SIZE; y++) {
-          for (let x = 0; x < GRID_SIZE; x++) {
-            const pHas = getCellHeight(gridState[y][x]) > 0;
-            const ty = y + dy, tx = x + dx;
-            const tHas = ty >= 0 && ty < GRID_SIZE && tx >= 0 && tx < GRID_SIZE && targetGrid[ty][tx].height > 0;
-            if (pHas && tHas) inter++;
-            if (pHas || tHas) union++;
-          }
-        }
-        if (union > 0) bestIoU = Math.max(bestIoU, inter / union);
-      }
-    }
-    const ruleScore = evaluateStageRule(st, gridState);
-    const session3Score = Math.min(30, Math.round(heightScore + bestIoU * 8 + ruleScore));
-
-    const timePenalty = remainingSeconds < 0 ? Math.min(3, Math.ceil(Math.abs(remainingSeconds) / 60)) : 0;
-    const bonusTotal = Math.max(0, Math.round(10 - unlockedExtraHints * 2.5 - Math.max(0, attempts - 1) * 1 - (peekUsed ? 3 : 0) - timePenalty));
-    const finalScore = Math.min(100, session1Score + session2Score + session3Score + bonusTotal);
-
-    lastHintChecks = [
-      session1Score >= 21 && violations === 0 && overFp === 0,
-      session2Score >= 21 && entryConnectedToMain,
-      session3Score >= 21
-    ];
-    renderHints();
-
-    currentScoreEl.textContent = `${finalScore}%`;
-    document.getElementById("scoreBreakdown").style.display = "flex";
-    document.getElementById("scoreSession1").textContent = `${session1Score} / 30`;
-    document.getElementById("scoreSession2").textContent = `${session2Score} / 30`;
-    document.getElementById("scoreSession3").textContent = `${session3Score} / 30`;
-    document.getElementById("scoreBonus").textContent = `${bonusTotal} / 10`;
-    requestAnimationFrame(() => {
-      document.getElementById("barSession1").style.width = `${(session1Score / 30) * 100}%`;
-      document.getElementById("barSession2").style.width = `${(session2Score / 30) * 100}%`;
-      document.getElementById("barSession3").style.width = `${(session3Score / 30) * 100}%`;
-      document.getElementById("barBonus").style.width = `${(bonusTotal / 10) * 100}%`;
-    });
-
-    const praises = [];
-    if (session1Score >= 22) praises.push("✓ 1교시 법규·건폐 충족");
-    if (session2Score >= 22) praises.push("✓ 2교시 배치·동선 양호");
-    if (session3Score >= 22) praises.push("✓ 3교시 매스·단면 충족");
-    praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
-
-    const feedbackEl = document.getElementById("feedbackList");
-
-    if (finalScore >= 80) {
-      stageSolved = true;
-      clearInterval(timerInterval);
-      feedbackEl.innerHTML = "";
-      sfxSubmit(true);
-      scorePillEl.classList.add("cleared");
-      renderCharacter("happy");
-      const stars = starsFor(finalScore);
-      clientCommentEl.textContent = `1·2·3교시 복합 계획안이 합격 기준(80%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
-      if (!bestScores[st.id] || finalScore > bestScores[st.id]) {
-        const prevRank = rankFor(totalStars());
-        bestScores[st.id] = finalScore;
-        storageSet("arch_mock_scores", bestScores);
-        saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
-        initStageSelect();
-        stageSelect.value = currentStageIdx;
-        updateClearedBadge();
-        const newRank = rankFor(totalStars());
-        if (newRank !== prevRank) setTimeout(() => showToast(`🎉 직급 승진! ${prevRank} → ${newRank}`), 900);
-      }
-      launchConfetti();
-      openContractModal(st, finalScore, session1Score, session2Score, session3Score);
-    } else {
-      weaknessStats[st.ruleType] = (weaknessStats[st.ruleType] || 0) + 1;
-      storageSet("arch_mock_weakness", weaknessStats);
-
-      scorePillEl.classList.remove("cleared");
-      sfxSubmit(false);
-      renderCharacter("thinking");
-      trust = Math.max(0, trust - 1);
-      renderTrust();
-      replayAnim(document.getElementById("trustPill"), "shake");
-      replayAnim(characterFrameEl, "shake");
-
-      clientCommentEl.textContent = trust > 0
-        ? `종합 ${finalScore}%입니다. 아래 교시별 검토 의견을 반영해 보완해 보세요. (신뢰도 ♥${trust} 남음)`
-        : `종합 ${finalScore}%… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
-
-      const tips = buildExamFeedback(st, violations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry);
-      feedbackEl.innerHTML = tips.map((t) => `<li class="feedback-item">${t}</li>`).join("");
-
-      if (trust === 0) {
-        setTimeout(() => {
-          openInfoModal({
-            tag: "과제 재도전",
-            title: "신뢰도 소진 — 대지 및 지문 초기화",
-            body: "제출 기회를 모두 사용했습니다. 1교시 법규 제한, 2교시 배치·동선, 3교시 매스 위계를 다시 정리해 도전해 보세요.",
-            actions: [{ label: "다시 설계하기", primary: true, onClick: () => loadStage(currentStageIdx) }]
-          });
-        }, 850);
-      }
-    }
-
-    switchTab("client");
-  }
-
-  const signCanvas = document.getElementById("signCanvas");
-  const sCtx = signCanvas.getContext("2d");
-  const stampBadgeEl = document.getElementById("stampBadge");
-  const nextStageBtn = document.getElementById("nextStageBtn");
-  const signStatusTextEl = document.getElementById("signStatusText");
-  let isSigning = false;
-  let lastSignPt = null;
-
-  function resizeSignCanvas() {
-    const rect = signCanvas.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    signCanvas.width = Math.max(240, rect.width) * dpr;
-    signCanvas.height = 106 * dpr;
-    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sCtx.strokeStyle = "#1e2229";
-    sCtx.lineWidth = 2.4;
-    sCtx.lineCap = "round";
-    sCtx.lineJoin = "round";
-  }
-
-  function resetSignaturePad() {
-    resizeSignCanvas();
-    sCtx.clearRect(0, 0, signCanvas.width, 106);
-    lastSignPt = null;
-    stampBadgeEl.classList.remove("stamped");
-    nextStageBtn.disabled = true;
-    signStatusTextEl.textContent = "서명을 입력하면 다음 과제 버튼이 활성화됩니다.";
-  }
-
-  function getSignPos(e) {
-    const rect = signCanvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-
-  function confirmSignature() {
-    if (!nextStageBtn.disabled) return;
-    nextStageBtn.disabled = false;
-    stampBadgeEl.classList.add("stamped");
-    signStatusTextEl.textContent = "서명 확인됨 — 복합 계획 합격 도장이 날인되었습니다.";
-    sfxStamp();
-  }
-
-  signCanvas.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    isSigning = true;
-    lastSignPt = getSignPos(e);
-    signCanvas.setPointerCapture?.(e.pointerId);
-    sCtx.beginPath();
-    sCtx.arc(lastSignPt.x, lastSignPt.y, 1.2, 0, Math.PI * 2);
-    sCtx.fill();
-    sCtx.beginPath();
-    sCtx.moveTo(lastSignPt.x, lastSignPt.y);
-    confirmSignature();
-  });
-
-  signCanvas.addEventListener("pointermove", (e) => {
-    if (!isSigning || !lastSignPt) return;
-    e.preventDefault();
-    const pt = getSignPos(e);
-    sCtx.lineTo(pt.x, pt.y);
-    sCtx.stroke();
-    lastSignPt = pt;
-  });
-
-  const endSigning = () => { isSigning = false; lastSignPt = null; };
-  signCanvas.addEventListener("pointerup", endSigning);
-  signCanvas.addEventListener("pointercancel", endSigning);
-  document.getElementById("clearSignBtn").addEventListener("click", resetSignaturePad);
-
-  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
-  function miniGridHTML(cells) {
-    return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone]}">${c.height > 0 ? c.height : ""}</div>`).join("");
-  }
-
-  function openContractModal(st, score, s1, s2, s3) {
-    document.getElementById("winTitle").textContent = st.title;
-    document.getElementById("winDesc").textContent = st.revealSummary;
-    document.getElementById("winScoreSummary").innerHTML =
-      `종합 점수: <strong>${score}%</strong> (1교시 ${s1}/30 · 2교시 ${s2}/30 · 3교시 ${s3}/30)<br />` +
-      `제출 ${attempts}회 · 잔여시간 ${formatTime(remainingSeconds)} · <span style="color: var(--ink-muted);">★ 80% · ★★ 88% · ★★★ 95%</span>`;
-    const stars = starsFor(score);
-    document.getElementById("winStars").innerHTML = [0, 1, 2]
-      .map((i) => `<span class="${i < stars ? "" : "off"}">★</span>`)
-      .join("");
-    const mine = gridState.flat().map((c) => ({ zone: getCellPrimaryZone(c), height: getCellHeight(c) }));
-    document.getElementById("miniMine").innerHTML = miniGridHTML(mine);
-    document.getElementById("miniTarget").innerHTML = miniGridHTML(targetCellsFor(st));
-    document.getElementById("winModal").classList.add("open");
-    setTimeout(resetSignaturePad, 30);
-  }
-
-  function switchTab(tabName) {
-    document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
-    document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === `panel-${tabName}`));
-    if (tabName === "mass") { resizeCanvas(); draw3DMass(); drawSectionView(); }
-  }
-
-  const canvas = document.getElementById("massCanvas");
-  const ctx = canvas.getContext("2d");
-  let camYaw = Math.PI / 4, camPitch = 0.62, camZoom = 1.0;
-  let isOrbiting = false, lastPointer = { x: 0, y: 0 }, pinchDist = 0;
-
-  function resizeCanvas() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(100, rect.width) * dpr;
-    canvas.height = Math.max(100, rect.height) * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function project3D(x, y, z, cx, cy, scale) {
-    const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-    const rx = x * cosY - y * sinY;
-    const ry = x * sinY + y * cosY;
-    return { x: cx + rx * scale, y: cy + ry * scale * Math.sin(camPitch) - z * scale * Math.cos(camPitch), depth: ry };
-  }
-
-  const ZONE_COLORS = {
-    entry: { top: "#f4b45e", left: "#d98929", right: "#b86f18", win: "#fff3d6" },
-    main: { top: "#558bc6", left: "#38689e", right: "#29507a", win: "#dceeff" },
-    sub: { top: "#8a92a0", left: "#666e7a", right: "#4e5560", win: "#eef1f5" },
-    garden: { top: "#68ba84", left: "#4c9a68", right: "#3c8054", win: "#e8f8ee" }
-  };
-
-  function draw3DMass() {
-    const rect = canvas.parentElement.getBoundingClientRect();
-    if (rect.width === 0) return;
-    if (canvas.width === 0) resizeCanvas();
-
-    const w = rect.width, h = rect.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const cx = w / 2, cy = h * 0.56;
-    const scale = Math.min(w, h) * 0.088 * camZoom;
-    const half = GRID_SIZE / 2;
-
-    const g00 = project3D(-half - 0.15, -half - 0.15, -0.04, cx, cy, scale);
-    const g10 = project3D(half + 0.15, -half - 0.15, -0.04, cx, cy, scale);
-    const g11 = project3D(half + 0.15, half + 0.15, -0.04, cx, cy, scale);
-    const g01 = project3D(-half - 0.15, half + 0.15, -0.04, cx, cy, scale);
-    drawPoly([g00, g10, g11, g01], "#f3efe6", "#8c8476");
-
-    const restrictedSet = getStageRestrictedSet(STAGES[currentStageIdx]);
-    for (let gy = 0; gy < GRID_SIZE; gy++) {
-      for (let gx = 0; gx < GRID_SIZE; gx++) {
-        if (restrictedSet.has(`${gy},${gx}`)) {
-          const wx = gx - half + 0.5, wy = gy - half + 0.5, s = 0.48;
-          drawPoly([
-            project3D(wx - s, wy - s, 0.002, cx, cy, scale),
-            project3D(wx + s, wy - s, 0.002, cx, cy, scale),
-            project3D(wx + s, wy + s, 0.002, cx, cy, scale),
-            project3D(wx - s, wy + s, 0.002, cx, cy, scale)
-          ], "rgba(200, 90, 50, 0.16)", "rgba(200, 90, 50, 0.45)");
-        }
-      }
-    }
-
-    ctx.strokeStyle = "#d4cec0";
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= GRID_SIZE; i++) {
-      const p1 = project3D(i - half, -half, 0, cx, cy, scale);
-      const p2 = project3D(i - half, half, 0, cx, cy, scale);
-      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-      const p3 = project3D(-half, i - half, 0, cx, cy, scale);
-      const p4 = project3D(half, i - half, 0, cx, cy, scale);
-      ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
-    }
-
-    const northPos = project3D(0, -half - 0.68, 0, cx, cy, scale);
-    ctx.fillStyle = "#48505c";
-    ctx.font = "bold 11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("▲ N (북측)", northPos.x, northPos.y);
-
-    const blocks = [];
-    for (let gy = 0; gy < GRID_SIZE; gy++) {
-      for (let gx = 0; gx < GRID_SIZE; gx++) {
-        const cell = gridState[gy][gx];
-        const zone = getCellPrimaryZone(cell);
-        const height = getCellHeight(cell);
-        if (zone === "empty") continue;
-        const wx = gx - half + 0.5, wy = gy - half + 0.5;
-        blocks.push({ wx, wy, zone, height, floors: cell.floors, depth: project3D(wx, wy, 0, cx, cy, scale).depth });
-      }
-    }
-    blocks.sort((a, b) => a.depth - b.depth);
-
-    blocks.forEach(({ wx, wy, zone, height, floors }) => {
-      const s = 0.48;
-      const colors = ZONE_COLORS[zone];
-      const shShiftX = zone === "garden" ? 0.06 : 0.14 + height * 0.12;
-      const shShiftY = zone === "garden" ? 0.06 : 0.12 + height * 0.1;
-      drawPoly([
-        project3D(wx - s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
-        project3D(wx + s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
-        project3D(wx + s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale),
-        project3D(wx - s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale)
-      ], "rgba(30, 34, 41, 0.14)", "transparent");
-
-      if (zone === "garden") {
-        const hVal = 0.07;
-        const b00 = project3D(wx - s, wy - s, 0, cx, cy, scale), b10 = project3D(wx + s, wy - s, 0, cx, cy, scale);
-        const b11 = project3D(wx + s, wy + s, 0, cx, cy, scale), b01 = project3D(wx - s, wy + s, 0, cx, cy, scale);
-        const t00 = project3D(wx - s, wy - s, hVal, cx, cy, scale), t10 = project3D(wx + s, wy - s, hVal, cx, cy, scale);
-        const t11 = project3D(wx + s, wy + s, hVal, cx, cy, scale), t01 = project3D(wx - s, wy + s, hVal, cx, cy, scale);
-        drawPoly([b01, b11, t11, t01], colors.left, "#2c3038");
-        drawPoly([b10, b11, t11, t10], colors.right, "#2c3038");
-        drawPoly([t00, t10, t11, t01], colors.top, "#2c3038");
-
-        const trunkTop = project3D(wx, wy, 0.34, cx, cy, scale), trunkBot = project3D(wx, wy, 0.07, cx, cy, scale);
-        ctx.strokeStyle = "#5c3d28";
-        ctx.lineWidth = Math.max(1.5, scale * 0.08);
-        ctx.beginPath(); ctx.moveTo(trunkBot.x, trunkBot.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
-
-        const crownCenter = project3D(wx, wy, 0.48, cx, cy, scale);
-        ctx.fillStyle = "#3b8c58"; ctx.strokeStyle = "#1e2229"; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.arc(crownCenter.x, crownCenter.y, Math.max(3, scale * 0.22), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        return;
-      }
-
-      const floorUnit = 0.66;
-      const corner = (sx, sy, z) => project3D(wx + sx * s, wy + sy * s, z, cx, cy, scale);
-      const sides = [
-        { a: [-1, 1], b: [1, 1], nx: 0, ny: 1, shade: "left", dir: "front" },
-        { a: [1, -1], b: [1, 1], nx: 1, ny: 0, shade: "right", dir: "right" },
-        { a: [-1, -1], b: [-1, 1], nx: -1, ny: 0, shade: "left", dir: "left" },
-        { a: [-1, -1], b: [1, -1], nx: 0, ny: -1, shade: "right", dir: "back" }
-      ].filter((f) => f.nx * Math.sin(camYaw) + f.ny * Math.cos(camYaw) > -0.05);
-
-      const makeWallPt = (dir, u, zCoord) => {
-        if (dir === "front") return project3D(wx + u, wy + s + 0.005, zCoord, cx, cy, scale);
-        if (dir === "back") return project3D(wx + u, wy - s - 0.005, zCoord, cx, cy, scale);
-        if (dir === "right") return project3D(wx + s + 0.005, wy + u, zCoord, cx, cy, scale);
-        return project3D(wx - s - 0.005, wy + u, zCoord, cx, cy, scale);
-      };
-
-      for (let fl = 1; fl <= height; fl++) {
-        const fz = floors[fl - 1] || zone;
-        const fc = ZONE_COLORS[fz];
-        const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
-        sides.forEach((f) => {
-          drawPoly([corner(f.a[0], f.a[1], z0), corner(f.b[0], f.b[1], z0), corner(f.b[0], f.b[1], z1), corner(f.a[0], f.a[1], z1)], fc[f.shade], "#2c3038");
-          const isEntryDoor = fz === "entry" && fl === 1;
-          const wBot = isEntryDoor ? 0.02 : z0 + 0.16;
-          const wTop = isEntryDoor ? z1 - 0.18 : z1 - 0.12;
-          drawPoly([makeWallPt(f.dir, -0.22, wBot), makeWallPt(f.dir, 0.22, wBot), makeWallPt(f.dir, 0.22, wTop), makeWallPt(f.dir, -0.22, wTop)], isEntryDoor ? "#2c241d" : fc.win, "rgba(30,34,41,0.45)");
-        });
-      }
-      const topZ = height * floorUnit;
-      drawPoly([corner(-1, -1, topZ), corner(1, -1, topZ), corner(1, 1, topZ), corner(-1, 1, topZ)], colors.top, "#2c3038");
-    });
-  }
-
-  function drawPoly(pts, fill, stroke) {
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-    if (stroke !== "transparent") { ctx.strokeStyle = stroke; ctx.lineWidth = 0.85; ctx.stroke(); }
-  }
-
-  const confettiCanvas = document.getElementById("confettiCanvas");
-  const cCtx = confettiCanvas.getContext("2d");
-  let particles = [], confettiAnimId = null;
-  function launchConfetti() {
-    confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
-    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#8c4a6b"];
-    particles = Array.from({ length: 70 }, () => ({
-      x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 120,
-      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
-      vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
-      rot: Math.random() * Math.PI * 2, vRot: -0.1 + Math.random() * 0.2,
-      color: palette[Math.floor(Math.random() * palette.length)]
-    }));
-    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-    const tick = () => {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      particles.forEach((p) => {
-        p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
-        cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot);
-        cCtx.fillStyle = p.color; cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cCtx.restore();
-      });
-      particles = particles.filter((p) => p.y < confettiCanvas.height + 20);
-      if (particles.length > 0) confettiAnimId = requestAnimationFrame(tick);
-      else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-    };
-    tick();
-  }
-
-  function replayAnim(el, cls) {
-    el.classList.remove(cls);
-    void el.offsetWidth;
-    el.classList.add(cls);
-  }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
-  }
-
-  function openInfoModal({ tag, title, body, actions }) {
-    document.getElementById("infoTag").textContent = tag;
-    document.getElementById("infoTitle").textContent = title;
-    document.getElementById("infoBody").innerHTML = body;
-    const wrap = document.getElementById("infoActions");
-    wrap.innerHTML = "";
-    wrap.style.gridTemplateColumns = actions.length > 1 ? "1fr 1.3fr" : "1fr";
-    actions.forEach((a) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = a.primary ? "btn-submit" : "btn-ghost";
-      b.style.padding = "10px";
-      b.textContent = a.label;
-      b.addEventListener("click", () => {
-        document.getElementById("infoModal").classList.remove("open");
-        if (a.onClick) a.onClick();
-      });
-      wrap.appendChild(b);
-    });
-    document.getElementById("infoModal").classList.add("open");
-  }
-
-  canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch") return;
-    isOrbiting = true;
-    lastPointer = { x: e.clientX, y: e.clientY };
-  });
-  window.addEventListener("pointermove", (e) => {
-    if (!isOrbiting) return;
-    camYaw += (e.clientX - lastPointer.x) * 0.012;
-    camPitch = Math.max(0.25, Math.min(1.25, camPitch + (e.clientY - lastPointer.y) * 0.008));
-    lastPointer = { x: e.clientX, y: e.clientY };
-    draw3DMass();
-  });
-  window.addEventListener("pointerup", () => { isOrbiting = false; });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); camZoom = Math.max(0.6, Math.min(1.8, camZoom - e.deltaY * 0.001)); draw3DMass(); }, { passive: false });
-  canvas.addEventListener("touchmove", (e) => {
-    if (e.touches.length === 2) {
-      e.preventDefault();
-      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      if (pinchDist > 0) { camZoom = Math.max(0.6, Math.min(1.8, camZoom * (d / pinchDist))); draw3DMass(); }
-      pinchDist = d;
-    }
-  }, { passive: false });
-  canvas.addEventListener("touchend", () => { pinchDist = 0; });
-
-  document.getElementById("sectionAxisSelect").addEventListener("change", (e) => {
-    sectionAxis = e.target.value;
-    initSectionControls();
-    renderGrid();
-    drawSectionView();
-  });
-
-  document.getElementById("sectionIndexSelect").addEventListener("change", (e) => {
-    sectionIndex = Number(e.target.value) || 0;
-    renderGrid();
-    drawSectionView();
-  });
-
-  document.getElementById("toggleSectionBtn").addEventListener("click", (e) => {
-    sectionVisible = !sectionVisible;
-    e.currentTarget.textContent = sectionVisible ? "단면 표시 ON" : "단면 표시 OFF";
-    e.currentTarget.classList.toggle("active-toggle", sectionVisible);
-    renderGrid();
-    drawSectionView();
-  });
-
-  document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
-    soundEnabled = !soundEnabled;
-    e.currentTarget.textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
-    if (soundEnabled) playTone(520, 0.08, "sine", 0.07);
-  });
-
-  document.getElementById("timerPill").addEventListener("click", () => {
-    startStageTimer();
-    showToast("실전 타이머가 10:00으로 리셋되었습니다.");
-  });
-
-  document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-  document.querySelectorAll(".zone-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".zone-btn").forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      selectedZone = btn.dataset.zone;
-      eraseModeActive = false;
-      if (selectedHeight === 0) {
-        selectedHeight = 1;
-        document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", b.dataset.height === "1"));
-      }
-    });
-  });
-
-  document.querySelectorAll(".height-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".height-btn").forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-      selectedHeight = Number(btn.dataset.height);
-      eraseModeActive = selectedHeight === 0;
-    });
-  });
-
-  undoBtn.addEventListener("click", performUndo);
-  document.getElementById("resetGridBtn").addEventListener("click", () => {
-    pushUndoSnapshot();
-    gridState = createEmptyGrid();
-    sfxErase();
-    updateAreaStats();
-    renderGrid();
-    draw3DMass();
-    drawSectionView();
-  });
-  document.getElementById("resetViewBtn").addEventListener("click", () => {
-    camYaw = Math.PI / 4; camPitch = 0.62; camZoom = 1.0; draw3DMass();
-  });
-
-  document.getElementById("pcHintBtn").addEventListener("click", requestExtraHint);
-  document.getElementById("mobileHintBtn").addEventListener("click", requestExtraHint);
-  document.getElementById("pcSubmitBtn").addEventListener("click", evaluateDesign);
-  document.getElementById("mobileSubmitBtn").addEventListener("click", evaluateDesign);
-  document.getElementById("newRandomBtn").addEventListener("click", () => generateRandomExamStage(false));
-  document.getElementById("weakRandomBtn").addEventListener("click", () => generateRandomExamStage(true));
-  document.getElementById("peekBtn").addEventListener("click", startPeek);
-
-  stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
-  document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("winModal").classList.remove("open"));
-
-  nextStageBtn.addEventListener("click", () => {
-    if (nextStageBtn.disabled) return;
-    document.getElementById("winModal").classList.remove("open");
-    if (currentStageIdx === STAGES.length - 1) {
-      openInfoModal({
-        tag: "과제 완료",
-        title: `현재 직급: ${rankFor(totalStars())} (누적 ★${totalStars()})`,
-        body: "준비된 복합 모의과제를 완료했습니다! 상단의 <strong>[+ 새 복합과제]</strong> 또는 <strong>[🎯 약점 집중]</strong>으로 변형 문제를 계속 훈련해 보세요.",
-        actions: [
-          { label: "순위표 보기", onClick: () => { renderLeaderboard(); document.getElementById("leaderboardModal").classList.add("open"); } },
-          { label: "새 복합과제 생성", primary: true, onClick: () => generateRandomExamStage(false) }
-        ]
-      });
-      return;
-    }
-    loadStage(currentStageIdx + 1);
-  });
-
-  document.getElementById("leaderboardBtn").addEventListener("click", () => {
-    renderLeaderboard();
-    document.getElementById("leaderboardModal").classList.add("open");
-    refreshOnlineLeaderboard();
-  });
-  document.getElementById("refreshOnlineBtn").addEventListener("click", () => refreshOnlineLeaderboard());
-  document.getElementById("closeLbBtn").addEventListener("click", () => {
-    document.getElementById("leaderboardModal").classList.remove("open");
-  });
-  document.getElementById("saveNickBtn").addEventListener("click", () => {
-    const val = document.getElementById("playerNickInput").value.trim();
-    if (val) {
-      playerNick = val;
-      storageSet("arch_mock_nick", playerNick);
-      renderLeaderboard();
-      saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
-      showToast("닉네임이 저장되었습니다.");
-    }
-  });
-  document.getElementById("copyShareCodeBtn").addEventListener("click", () => {
-    const code = buildShareToken();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(() => showToast("내 기록 코드가 클립보드에 복사되었습니다!"));
-    } else {
-      prompt("아래 코드를 복사해 공유하세요:", code);
-    }
-  });
-  document.getElementById("importCodeBtn").addEventListener("click", () => {
-    const input = document.getElementById("importCodeInput");
-    if (importShareToken(input.value)) {
-      input.value = "";
-      renderLeaderboard();
-      showToast("상대방 기록이 순위표에 등록되었습니다!");
-    } else {
-      showToast("올바른 기록 코드(ARCH-...)가 아닙니다.");
-    }
-  });
-
-  document.getElementById("helpBtn").addEventListener("click", () => {
-    openInfoModal({
-      tag: "트레이너 안내",
-      title: "건축사시험 1·2·3교시 복합 모의 트레이너",
-      body: `<ol style="padding-left:18px; margin:6px 0;">
-        <li><strong>1교시(법규·조건 준수)</strong>: 대지 위 빗금 제한구역(일조·가각·이격) 침범 금지 및 최대 건축면적 한도를 실시간 검증합니다.</li>
-        <li><strong>2교시(배치·동선·조경)</strong>: 주진입·보차/관리 동선 분리, 중정·외부공간 및 방위 조건을 채점합니다.</li>
-        <li><strong>3교시(매스·단면 위계)</strong>: 층고 위계, 단면도 뷰어, 수직 코어 집약을 3D 모형과 함께 검토합니다.</li>
-        <li><strong>약점 집중 & 실전 타이머</strong>: 감점 이력을 분석해 <b>[🎯 약점 집중]</b>으로 취약 유형 변형 문제를 출제하고 10분 타이머로 실전 감각을 훈련합니다.</li>
-      </ol>`,
-      actions: [{ label: "확인", primary: true }]
-    });
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (document.querySelector(".modal-backdrop.open") || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
-    if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); performUndo(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "garden" };
-    const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3", KeyR: "0" };
-    if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
-    else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
-    else if (e.code === "KeyH") requestExtraHint();
-    else if (e.code === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); evaluateDesign(); }
-  });
-
-  window.addEventListener("resize", () => {
-    resizeCanvas();
-    draw3DMass();
-    drawSectionView();
-    confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
-    if (document.getElementById("winModal").classList.contains("open")) resizeSignCanvas();
-  });
-
-  initSectionControls();
-  buildGridDOM();
-  initStageSelect();
-  loadStage(0);
-  resizeCanvas();
-  draw3DMass();
-  drawSectionView();
-</script>
-</body>
-</html>
+          if (targetGrid[y
