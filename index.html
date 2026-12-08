@@ -3487,8 +3487,15 @@
   document.getElementById("peekBtn").addEventListener("click", startPeek);
 
   stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
-  document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("winModal").classList.remove("open"));
-
+stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
+  document.getElementById("closeModalBtn").addEventListener("click", () => {
+    document.getElementById("winModal").classList.remove("open");
+    if (stageSolved && trust > 0) {
+      stageSolved = false;
+      startStageTimer();
+      showToast("재제출 가능 상태로 전환되었습니다. 도면을 다듬고 다시 제출해 보세요!");
+    }
+  });
   nextStageBtn.addEventListener("click", () => {
     if (nextStageBtn.disabled) return;
     document.getElementById("winModal").classList.remove("open");
