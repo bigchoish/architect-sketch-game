@@ -2,971 +2,4208 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-  />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0b1017" />
-  <link
-    rel="manifest"
-    href='data:application/manifest+json,{"name":"%EA%B1%B4%EC%B6%95%EC%82%AC%EC%8B%9C%ED%97%98%20%EA%B3%84%ED%9A%8D%20%EB%AA%A8%EC%9D%98%20%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%84%88","short_name":"%EA%B1%B4%EC%B6%95%EC%82%AC%ED%8A%B8%EB%A0%88%EC%9D%B4%EB%84%88","start_url":".","display":"fullscreen","orientation":"any","background_color":"#0b1017","theme_color":"#0b1017"}'
-  />
-  <title>건축사시험 계획 모의 트레이너</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ARCHITECT'S SKETCH — 건축사시험 1·2·3교시 복합 모의 트레이너</title>
   <style>
     :root {
-      --bg: #0b1017;
-      --panel: #131b26;
-      --panel-2: #192433;
-      --line: #27374d;
-      --text: #eef3f9;
-      --muted: #93a4bc;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
+      --bg: #efeae0;
+      --surface: #fffdf9;
+      --surface-sub: #e5dfd3;
+      --ink: #1e2229;
+      --ink-muted: #5b626e;
+      --border: #cfc7b8;
+      --accent: #c85a32;
+      --accent-dark: #a64623;
+      --success: #2a7b5c;
+
+      --zone-empty: #faf8f3;
+      --zone-entry: #e89b3c;
+      --zone-main: #3b6ea5;
+      --zone-sub: #6b7280;
+      --zone-garden: #4c9a68;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
-    html,
     body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
-      touch-action: none;
-    }
-
-    #app {
-      width: 100%;
-      height: 100dvh;
-      display: grid;
-      grid-template-rows: auto 1fr;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(120, 110, 95, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(120, 110, 95, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
+      overflow-x: hidden;
     }
 
-    .topbar {
+    header {
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      flex-wrap: wrap;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    select,
-    button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--line);
+    .brand-badge {
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.05em;
+    }
+
+    .stage-select {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 8px;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--ink);
+      max-width: 220px;
+    }
+
+    .btn-gen {
+      border: 1.5px solid var(--accent);
+      background: #fff6f2;
+      color: var(--accent-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
       cursor: pointer;
     }
 
-    button.active-mode {
-      border-color: var(--warn);
-      background: rgba(245, 158, 11, 0.2);
-      color: #fde68a;
+    .btn-gen.weak-btn {
+      border-color: var(--ink);
+      background: #f4f0e8;
+      color: var(--ink);
     }
 
-    button.primary {
-      background: var(--accent);
-      color: #06131e;
-      border-color: var(--accent);
-    }
-
-    button.success {
-      background: var(--ok);
-      color: #05190c;
-      border-color: var(--ok);
-    }
-
-    /* 세로모드 기본: 상단 캔버스, 하단 패널 */
-    .workspace {
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: 56% 44%;
-    }
-
-    /* 가로모드: 좌측 캔버스, 우측 패널 */
-    @media (orientation: landscape) {
-      .workspace {
-        grid-template-columns: 1.35fr 0.85fr;
-        grid-template-rows: 1fr;
-      }
-    }
-
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
-      background: #0d141e;
-    }
-
-    #site-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
-
-    .hud-pill {
-      position: absolute;
-      top: 10px;
-      left: 10px;
+    .hud-stats {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
       flex-wrap: wrap;
-      pointer-events: none;
     }
 
-    .pill {
-      background: rgba(11, 16, 23, 0.84);
-      border: 1px solid var(--line);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      backdrop-filter: blur(4px);
+    .stat-pill {
+      background: var(--surface-sub);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .side-panel {
+    .stat-pill strong {
+      color: var(--accent);
+      font-size: 12.5px;
+    }
+
+    .stat-pill.cleared {
+      background: #dff2ea;
+    }
+
+    .stat-pill.cleared strong {
+      color: var(--success);
+    }
+
+    .stat-pill.rank strong {
+      color: var(--ink);
+    }
+
+    .stat-pill.timer-warn {
+      background: #fde5e5;
+      color: #b42318;
+    }
+
+    .trust-hearts {
+      letter-spacing: 1px;
+      color: var(--accent);
+      font-size: 12.5px;
+    }
+
+    .trust-hearts .lost {
+      color: #c9c1b2;
+    }
+
+    .sound-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 모바일 세로모드 전용 탭 */
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+      background: #fff9f5;
+    }
+
+    /* 모바일 상단 접이식 지문 요약 카드 */
+    .quick-brief-card {
+      background: #fffaf2;
+      border: 1px solid #e3c89e;
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--panel);
-      border-top: 1px solid var(--line);
-      overflow-y: auto;
-      min-height: 0;
+      gap: 6px;
     }
 
-    @media (orientation: landscape) {
-      .side-panel {
-        border-top: none;
-        border-left: 1px solid var(--line);
-      }
+    .quick-brief-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
     }
 
-    .card {
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
+    .quick-brief-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7c4a12;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
-    .card-title {
+    .quick-checks {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .q-chip {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #efeae0;
+      color: var(--ink-muted);
+    }
+
+    .q-chip.ok {
+      background: #dff2ea;
+      color: var(--success);
+    }
+
+    .q-chip.fail {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .quick-brief-body {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      border-top: 1px dashed #e3c89e;
+      padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .quick-brief-card.collapsed .quick-brief-body {
+      display: none;
+    }
+
+    .quick-view-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .quick-view-btn {
+      border: 1px solid var(--border);
+      background: #faf8f3;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 8px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 6px;
+      cursor: pointer;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
-    .brief-text {
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text);
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 10px 12px calc(84px + env(safe-area-inset-bottom));
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 4px 14px rgba(30, 34, 41, 0.05);
+    }
+
+    .panel.active {
+      display: flex;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 1) 데스크톱 (980px 이상): 3단 스튜디오 */
+    @media (min-width: 980px) {
+      .mobile-tabs { display: none; }
+      .quick-brief-card, .quick-view-bar { display: none; }
+      main {
+        grid-template-columns: 1.05fr 1fr 1.1fr;
+        padding: 12px 14px 24px;
+      }
+      .panel { display: flex !important; padding: 14px; gap: 10px; }
+      .mobile-bottom-bar { display: none !important; }
+    }
+
+    /* 2) 모바일·태블릿 가로모드 (979px 이하 & landscape): 좌·우 2단 스플릿 */
+    @media (max-width: 979px) and (orientation: landscape) {
+      header { padding: 5px 10px; gap: 4px; }
+      .brand-badge { display: none; }
+      .stage-select { font-size: 11.5px; padding: 3px 6px; max-width: 155px; }
+      .btn-gen { font-size: 10.5px; padding: 3px 6px; }
+      .hud-stats { gap: 4px; font-size: 10.5px; }
+      .stat-pill { padding: 2px 7px; }
+      .stat-pill strong { font-size: 11px; }
+      .sound-toggle { padding: 3px 7px; font-size: 10.5px; }
+      .mobile-tabs { display: none !important; }
+      .quick-view-bar { display: none !important; }
+
+      main {
+        grid-template-columns: 1.02fr 0.98fr;
+        grid-template-rows: auto auto;
+        gap: 8px;
+        padding: 8px 10px calc(64px + env(safe-area-inset-bottom));
+        align-items: start;
+      }
+      #panel-plan { display: flex !important; grid-column: 1; grid-row: 1 / span 2; padding: 9px; gap: 6px; }
+      #panel-client { display: flex !important; grid-column: 2; grid-row: 1; padding: 9px; gap: 6px; }
+      #panel-mass { display: flex !important; grid-column: 2; grid-row: 2; padding: 9px; gap: 6px; }
+
+      .panel-title { font-size: 13px; }
+      .law-banner { padding: 4px 8px; font-size: 10.5px; }
+      .area-strip { padding: 4px 6px; font-size: 10.5px; }
+      .plan-grid { max-width: min(310px, 44vw); }
+      .cell-floor { font-size: 10.5px; }
+      .cell-tag { font-size: 8px; }
+      .zone-btn { padding: 5px 2px; font-size: 10.5px; gap: 2px; }
+      .zone-swatch { width: 14px; height: 14px; }
+      .height-btn { padding: 5px 2px; font-size: 11px; }
+      .canvas-box { max-height: 195px; }
+      .section-canvas-wrap { height: 96px; }
+      .client-stage-card { padding: 7px; gap: 8px; }
+      .character-frame { width: 52px; height: 58px; }
+      .client-comment { font-size: 11px; padding: 5px 7px; }
+      .hint-item { padding: 5px 7px; font-size: 11px; }
+      .mobile-bottom-bar { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+      .btn-hint, .btn-submit { padding: 7px 10px; font-size: 12.5px; }
+    }
+
+    /* 3) 모바일 세로모드 (979px 이하 & portrait) */
+    @media (max-width: 979px) and (orientation: portrait) {
+      header { padding: 7px 10px; gap: 5px; }
+      .brand-badge { font-size: 10px; padding: 3px 6px; }
+      .stage-select { font-size: 12px; padding: 4px 7px; max-width: 170px; }
+      .hud-stats { width: 100%; justify-content: space-between; gap: 4px; }
+      .stat-pill { padding: 3px 7px; font-size: 11px; }
+      .plan-grid { max-width: min(370px, calc(100vw - 48px)); }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--surface-sub);
+      padding-bottom: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
       margin: 0;
     }
 
-    .palette {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-top: 8px;
+    .header-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
-    .mass-btn {
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-ghost.active-toggle {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .law-banner {
+      background: #fff8ee;
+      border: 1px solid #e6c58e;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6d4714;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 현장 특수 제약 배지 (보호수목·연못·남북/동서 연결통로) */
+    .site-feature-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .feature-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .feature-chip.tree { background: #e3f5e8; color: #1e6638; border: 1px solid #a8d8b7; }
+    .feature-chip.pond { background: #e1f1fb; color: #1d5d8c; border: 1px solid #9ec9e6; }
+    .feature-chip.corridor { background: #f3e8ff; color: #5b21b6; border: 1px solid #cbb2f6; }
+
+    .area-strip {
+      display: flex;
+      justify-content: space-around;
+      background: var(--surface-sub);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .area-strip strong { color: var(--ink); }
+    .area-strip strong.over-limit { color: #c82d2d; }
+
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .zone-btn {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .zone-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+
+    .zone-btn.selected {
+      border-color: var(--ink);
+      background: #f4f0e8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .height-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .height-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .height-btn.selected {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .height-btn.eraser.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .grid-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .compass-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+      background: var(--zone-empty);
+      touch-action: none;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    .grid-cell {
+      border: 1px solid #dfd9cc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .grid-cell.restricted {
+      background-color: #f3ece1;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(180, 83, 9, 0.14),
+        rgba(180, 83, 9, 0.14) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    /* 보호수목 보존 구역 */
+    .grid-cell.site-tree {
+      background-color: #e4f5e9;
+      background-image: radial-gradient(circle, rgba(42, 123, 92, 0.22) 2px, transparent 2px);
+      background-size: 8px 8px;
+      color: #1e6638;
+    }
+
+    /* 연못(수공간) 구역 */
+    .grid-cell.site-pond {
+      background-color: #dff0fa;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(59, 110, 165, 0.18),
+        rgba(59, 110, 165, 0.18) 3px,
+        transparent 3px,
+        transparent 7px
+      );
+      color: #1d5d8c;
+    }
+
+    .site-marker {
+      font-size: 13px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .site-marker-sub {
+      font-size: 8px;
+      font-weight: 800;
+      margin-top: 1px;
+      pointer-events: none;
+    }
+
+    .grid-cell.violated {
+      outline: 2.5px solid #dc2626;
+      outline-offset: -2.5px;
+    }
+
+    .grid-cell.section-line-row {
+      box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
+    }
+
+    .grid-cell.section-line-col {
+      box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent);
+    }
+
+    .grid-cell[data-zone="entry"] { background: var(--zone-entry); color: #fff; }
+    .grid-cell[data-zone="main"] { background: var(--zone-main); color: #fff; }
+    .grid-cell[data-zone="sub"] { background: var(--zone-sub); color: #fff; }
+    .grid-cell[data-zone="garden"] {
+      background: repeating-linear-gradient(45deg, #4c9a68, #4c9a68 5px, #5db07b 5px, #5db07b 10px);
+      color: #fff;
+    }
+
+    .grid-cell.placed { animation: cellPlace 0.18s ease; }
+    @keyframes cellPlace { from { transform: scale(0.84); } to { transform: scale(1); } }
+
+    .grid-cell.peek::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 2px dashed var(--accent);
+      border-radius: 3px;
+      background: rgba(200, 90, 50, 0.2);
+      pointer-events: none;
+    }
+
+    .cell-floor {
+      font-size: 12px;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .cell-tag {
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .under-dots {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      display: flex;
       gap: 2px;
-      text-align: left;
-      padding: 8px;
     }
 
-    .mass-sub {
+    .under-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .shortcut-help {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      display: none;
+    }
+    @media (min-width: 980px) { .shortcut-help { display: block; } }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 290px;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #ebe5d8 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #massCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.88);
+      padding: 4px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .section-box {
+      background: #faf8f3;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .section-select {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .section-canvas-wrap {
+      width: 100%;
+      height: 132px;
+      background: #fffdf9;
+      border: 1px solid #dfd9cc;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    #sectionCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .section-summary {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .typology-pill {
+      display: inline-block;
+      background: #ece5d5;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .client-stage-card {
+      background: linear-gradient(135deg, #f6f2e9 0%, #ece5d5 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .character-frame {
+      width: 72px;
+      height: 80px;
+      flex-shrink: 0;
+      background: #fffdf9;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .character-frame.bob { animation: charBounce 0.6s ease; }
+    @keyframes charBounce {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+      70% { transform: translateY(-2px); }
+    }
+
+    .shake { animation: shake 0.42s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .client-speech-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .client-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .client-name {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .mood-chip {
       font-size: 10px;
-      color: var(--muted);
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+    }
+    .mood-chip.happy { background: var(--success); }
+    .mood-chip.thinking { background: var(--accent); }
+
+    .client-comment {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.84);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
     }
 
-    .check-list {
+    .praise-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .praise-badge {
+      background: #dff2ea;
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .feedback-list {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      font-size: 12px;
     }
 
-    .check-item {
+    .feedback-item {
+      font-size: 11.5px;
+      line-height: 1.4;
+      background: #fff6f2;
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .feedback-item::before { content: "✎ "; color: var(--accent); font-weight: 800; }
+
+    .hint-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-item {
+      background: #faf8f3;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ink);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .hint-item.ok { border-left-color: var(--success); }
+    .hint-item.fail { border-left-color: #dc2626; }
+
+    .hint-item.bonus {
+      border-left-color: var(--accent);
+      background: #fff6f2;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .hint-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: rgba(11, 16, 23, 0.55);
+      margin-bottom: 2px;
     }
 
-    .status-ok { color: var(--ok); font-weight: 700; }
-    .status-warn { color: var(--warn); font-weight: 700; }
-    .status-bad { color: var(--bad); font-weight: 700; }
-
-    .rank-list {
-      margin: 6px 0 0;
-      padding-left: 18px;
-      font-size: 12px;
-      color: var(--muted);
+    .hint-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
     }
 
-    #start-overlay {
+    .check-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .check-pill.ok { background: #dff2ea; color: var(--success); }
+    .check-pill.fail { background: #fee2e2; color: #b91c1c; }
+
+    .score-breakdown {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.5px;
+    }
+
+    .score-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 7px;
+      background: var(--surface-sub);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .pc-actions {
+      display: none;
+      gap: 8px;
+      margin-top: auto;
+    }
+    @media (min-width: 980px) {
+      .pc-actions { display: grid; grid-template-columns: 1fr 1.4fr; }
+    }
+
+    .mobile-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .btn-hint {
+      border: 1.5px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .btn-hint:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-submit {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .btn-submit:active:not(:disabled) { transform: translateY(1px); background: var(--accent-dark); }
+
+    .modal-backdrop {
       position: fixed;
       inset: 0;
+      background: rgba(20, 22, 26, 0.62);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14px;
       z-index: 50;
-      background: rgba(11, 16, 23, 0.94);
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .contract-card {
+      background: #fffdf8;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      max-width: 470px;
+      width: 100%;
+      margin: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      position: relative;
+      z-index: 52;
+    }
+
+    .contract-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+    }
+
+    .contract-tag {
+      background: var(--success);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .contract-card h2 { margin: 0; font-size: 18px; }
+    .contract-summary { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: 0; }
+    .contract-terms {
+      background: var(--surface-sub);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .star-row { font-size: 26px; letter-spacing: 4px; text-align: center; color: #e0a526; min-height: 32px; }
+    .star-row .off { color: #d8d0c2; }
+
+    .compare-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .compare-col { display: flex; flex-direction: column; gap: 4px; align-items: center; font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      background: var(--zone-empty);
+    }
+    .mini-cell {
+      border: 0.5px solid #e4ded2;
+      font-size: 8px;
+      font-weight: 800;
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
     }
 
-    #start-overlay.hidden {
-      display: none;
+    .sign-box-wrap {
+      position: relative;
+      border: 1.5px dashed var(--ink);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
     }
-
-    .start-box {
-      max-width: 430px;
+    .sign-label {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+    #signCanvas {
       width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
+      height: 106px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .stamp-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      border: 2.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transform: rotate(-10deg) scale(0.7);
+      opacity: 0;
+      background: rgba(255, 253, 248, 0.92);
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stamp-badge.stamped { opacity: 1; transform: rotate(-10deg) scale(1); }
+
+    .sign-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
     }
 
-    .start-box h1 {
-      margin: 0 0 8px;
-      font-size: 18px;
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 8px;
+      margin-top: 2px;
     }
 
-    .start-box p {
-      margin: 0 0 16px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .lb-table th, .lb-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .lb-table th {
+      background: var(--surface-sub);
+      font-weight: 800;
+      font-size: 11.5px;
+    }
+    .lb-row-me {
+      background: #fff6f2;
+      font-weight: 800;
+    }
+    .lb-del-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink-muted);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .lb-empty-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+    .lb-share-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-sub);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .lb-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .lb-input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 64px;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 51;
     }
   </style>
 </head>
 <body>
-  <div id="start-overlay">
-    <div class="start-box">
-      <div class="badge" style="display:inline-block; margin-bottom:8px;">1·2·3교시 계획 모의</div>
-      <h1>건축사시험 계획 트레이너</h1>
-      <p>
-        가로·세로 전체화면 및 회전 자동 재배치를 지원합니다.<br />
-        보호수목·연못 회피, 매스 배치, 연결통로 동선 연계를 완성해 보세요.
-      </p>
-      <button id="btn-enter-start" class="primary" type="button" style="width:100%; padding:12px; font-size:14px;">
-        전체화면으로 시작하기
+
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <div class="brand">
+    <span class="brand-badge">1·2·3교시 복합 STUDIO</span>
+    <select id="trackModeSelect" class="stage-select" aria-label="전공자·비전공자 모드 선택" style="max-width: 118px;">
+      <option value="major">전공자 모드</option>
+      <option value="nonmajor">비전공자 모드</option>
+    </select>
+    <select id="stageSelect" class="stage-select" aria-label="복합 모의과제 선택"></select>
+    <button class="btn-gen" id="newRandomBtn" type="button">+ 새 과제</button>
+    <button class="btn-gen weak-btn" id="weakRandomBtn" type="button">🎯 약점 집중</button>
+  </div>
+  <div class="hud-stats">
+    <div class="stat-pill" id="timerPill" title="실전 타이머(클릭 시 10:00 리셋)" style="cursor:pointer;">⏱ <strong id="timerText">10:00</strong></div>
+    <div class="stat-pill" id="scorePill">종합 <strong id="currentScore">0%</strong> / <span id="passTargetText">80%</span></div>
+    <div class="stat-pill" id="trustPill" title="검토 신뢰도">신뢰 <span class="trust-hearts" id="trustHearts"></span></div>
+    <div class="stat-pill">제출 <strong id="attemptCount">0</strong>회</div>
+    <div class="stat-pill rank" id="rankPill"><strong id="rankLabel">인턴</strong> <span id="starTotal">★0</span></div>
+    <button class="sound-toggle" id="leaderboardBtn" type="button">🏆 순위</button>
+    <button class="sound-toggle" id="helpBtn" type="button">❔ 도움</button>
+    <button class="sound-toggle" id="soundToggleBtn" type="button">🔊</button>
+  </div>
+</header>
+
+<nav class="mobile-tabs">
+  <button class="tab-btn active" data-tab="plan">1. 대지·조닝</button>
+  <button class="tab-btn" data-tab="mass">2. 3D 매스·단면</button>
+  <button class="tab-btn" data-tab="client">3. 복합지문·검토</button>
+</nav>
+
+<main>
+  <section class="panel active" id="panel-plan">
+    <div class="panel-header">
+      <h2 class="panel-title">배치·조닝·법규 계획 (8×8 대지)</h2>
+      <div class="header-btns">
+        <button class="btn-ghost" id="peekBtn">엿보기 (-3)</button>
+        <button class="btn-ghost" id="undoBtn" disabled>되돌리기</button>
+        <button class="btn-ghost" id="resetGridBtn">초기화</button>
+      </div>
+    </div>
+
+    <div class="quick-brief-card" id="quickBriefCard">
+      <div class="quick-brief-top" id="quickBriefToggle">
+        <span class="quick-brief-title">📋 설계 지문 요약 <span id="quickBriefArrow">▾</span></span>
+        <div class="quick-checks" id="quickChecks">
+          <span class="q-chip">1교시 법규</span>
+          <span class="q-chip">2교시 동선</span>
+          <span class="q-chip">3교시 단면</span>
+        </div>
+      </div>
+      <div class="quick-brief-body" id="quickBriefBody"></div>
+    </div>
+
+    <div class="law-banner" id="lawBanner">
+      <span>⚖️ 대지 법규·제한 조건</span>
+      <span id="lawViolationBadge" style="font-size:11px;">준수 중</span>
+    </div>
+
+    <!-- 보호수목 / 연못 / 남북·동서 연결통로 현장 제약 배지 -->
+    <div class="site-feature-bar" id="siteFeatureBar" style="display:none;"></div>
+
+    <div class="area-strip" id="areaStrip">
+      <span>건축면적 <strong id="statFootprint">0</strong>/<span id="statMaxFootprint">18</span>칸</span>
+      <span>연면적 <strong id="statGross">0</strong>칸·층</span>
+      <span>최고층 <strong id="statMaxFloor">-</strong></span>
+    </div>
+
+    <div class="palette-row" id="zonePalette">
+      <button class="zone-btn selected" data-zone="entry">
+        <span class="zone-swatch" style="background: var(--zone-entry);"></span>
+        진입/로비
+      </button>
+      <button class="zone-btn" data-zone="main">
+        <span class="zone-swatch" style="background: var(--zone-main);"></span>
+        메인 공간
+      </button>
+      <button class="zone-btn" data-zone="sub">
+        <span class="zone-swatch" style="background: var(--zone-sub);"></span>
+        서브/코어
+      </button>
+      <button class="zone-btn" data-zone="garden">
+        <span class="zone-swatch" style="background: var(--zone-garden);"></span>
+        중정/외부
       </button>
     </div>
-  </div>
 
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <span>건축사 계획 트레이너</span>
-        <span class="badge" id="orient-label">PORTRAIT</span>
+    <div class="height-row" id="heightPalette">
+      <button class="height-btn selected" data-height="1">1F (단층)</button>
+      <button class="height-btn" data-height="2">2F (2층)</button>
+      <button class="height-btn" data-height="3">3F (3층)</button>
+      <button class="height-btn eraser" data-height="0">지우개(상층순)</button>
+    </div>
+
+    <div class="grid-wrapper">
+      <div class="compass-label">▲ NORTH (북측 · 배면/일조기준)</div>
+      <div class="plan-grid" id="planGrid"></div>
+      <div class="compass-label">▼ SOUTH (남측 · 전면도로/채광)</div>
+    </div>
+
+    <div class="quick-view-bar">
+      <button class="quick-view-btn" type="button" data-jump="mass">🧊 3D 매스·단면 확인</button>
+      <button class="quick-view-btn" type="button" data-jump="client">📝 전체 지문·검토 결과</button>
+    </div>
+
+    <div class="shortcut-help">단축키 · 1~4 조닝 · Q/W/E 층수 · R 지우개 · Ctrl+Z 되돌리기 · H 지문 · Enter 제출</div>
+  </section>
+
+  <section class="panel" id="panel-mass">
+    <div class="panel-header">
+      <h2 class="panel-title">3D 매스·단면 위계 스터디</h2>
+      <button class="btn-ghost" id="resetViewBtn">시점 리셋</button>
+    </div>
+    <div class="canvas-box" id="canvasBox">
+      <canvas id="massCanvas"></canvas>
+      <div class="canvas-hint">드래그: 회전 · 핀치/휠: 줌 · 빗금/수목/연못: 보존·제한구역</div>
+    </div>
+
+    <div class="section-box" id="sectionBox">
+      <div class="section-controls">
+        <strong style="font-size:12px;">✂ 단면도 뷰어</strong>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <select id="sectionAxisSelect" class="section-select" aria-label="단면 절단 방향">
+            <option value="row">남-북 절단 (행)</option>
+            <option value="col">동-서 절단 (열)</option>
+          </select>
+          <select id="sectionIndexSelect" class="section-select" aria-label="단면 절단 라인 번호"></select>
+          <button class="btn-ghost active-toggle" id="toggleSectionBtn" type="button">단면 표시 ON</button>
+        </div>
       </div>
-      <div class="controls">
-        <select id="scenario-select" aria-label="과제 선택"></select>
-        <button id="btn-corridor-mode" type="button">연결통로: OFF</button>
-        <button id="btn-fullscreen" type="button">전체화면</button>
-        <button id="btn-clear" type="button">초기화</button>
-        <button id="btn-submit" class="success" type="button">제출·기록</button>
+      <div class="section-canvas-wrap" id="sectionCanvasWrap">
+        <canvas id="sectionCanvas"></canvas>
       </div>
-    </header>
+      <div class="section-summary" id="sectionSummary">절단선 기준 층고·기능 분포를 표시합니다.</div>
+    </div>
+  </section>
 
-    <main class="workspace">
-      <section class="stage-wrap">
-        <canvas id="site-canvas"></canvas>
-        <div class="hud-pill">
-          <div class="pill" id="hud-bcr">건폐율: 0% / 한도 0%</div>
-          <div class="pill" id="hud-corridor">연결통로: 0개</div>
-          <div class="pill" id="hud-score">적합도: 0점</div>
-        </div>
-      </section>
+  <section class="panel" id="panel-client">
+    <div class="panel-header">
+      <h2 class="panel-title">1·2·3교시 복합지문 & 검토</h2>
+      <span id="stageClearedBadge" style="font-size: 12px; font-weight: 800; color: var(--success);"></span>
+    </div>
 
-      <aside class="side-panel">
-        <div class="card">
-          <div class="card-title" id="brief-title">과제 조건</div>
-          <p class="brief-text" id="brief-desc"></p>
-          <div class="palette" id="mass-palette"></div>
-        </div>
+    <div class="typology-pill" id="typologyPill">유형 ① 중정형 · 1·2·3교시 복합</div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>실시간 법규·계획 검증</span>
-            <span id="corridor-hint" style="font-size:11px; color:var(--muted);"></span>
-          </div>
-          <ul class="check-list" id="check-list"></ul>
+    <div class="client-stage-card">
+      <div class="character-frame" id="characterFrame">
+        <svg id="clientSvg" viewBox="0 0 80 88" width="74" height="82" aria-label="복합 검토위원"></svg>
+      </div>
+      <div class="client-speech-box">
+        <div class="client-meta">
+          <span class="client-name" id="clientName">복합 출제위원</span>
+          <span class="mood-chip" id="moodChip">검토 대기</span>
         </div>
+        <div class="client-comment" id="clientComment">1교시 법규 제한, 2교시 배치·동선, 3교시 매스·단면 조건을 종합해 계획해 주세요!</div>
+      </div>
+    </div>
 
-        <div class="card">
-          <div class="card-title">기록 순위표</div>
-          <ol class="rank-list" id="rank-list"></ol>
-        </div>
-      </aside>
-    </main>
+    <div class="praise-badges" id="praiseBadges"></div>
+    <ul class="feedback-list" id="feedbackList"></ul>
+    <ul class="hint-list" id="hintList"></ul>
+
+    <div class="score-breakdown" id="scoreBreakdown" style="display: none;">
+      <div class="score-row">
+        <div class="score-row-top"><span>① 1교시 법규·대지/건폐 준수</span><span id="scoreSession1">0 / 30</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barSession1" style="width: 0%;"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-row-top"><span>② 2교시 배치·방위·동선·조경</span><span id="scoreSession2">0 / 30</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barSession2" style="width: 0%;"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-row-top"><span>③ 3교시 매스·층별위계·공간논리</span><span id="scoreSession3">0 / 30</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barSession3" style="width: 0%;"></div></div>
+      </div>
+      <div class="score-row">
+        <div class="score-row-top"><span>④ 실전 페이싱·효율 보너스</span><span id="scoreBonus">10 / 10</span></div>
+        <div class="bar-track"><div class="bar-fill" id="barBonus" style="width: 100%;"></div></div>
+      </div>
+    </div>
+
+    <div class="pc-actions">
+      <button class="btn-hint" id="pcHintBtn">추가 지문 (2개 남음)</button>
+      <button class="btn-submit" id="pcSubmitBtn">복합 계획안 제출</button>
+    </div>
+  </section>
+</main>
+
+<div class="mobile-bottom-bar">
+  <button class="btn-hint" id="mobileHintBtn">추가 지문 (2)</button>
+  <button class="btn-submit" id="mobileSubmitBtn">복합 계획안 제출</button>
+</div>
+
+<div class="modal-backdrop" id="winModal">
+  <div class="contract-card">
+    <div class="contract-header">
+      <span class="contract-tag">복합 계획 채택 · 설계 계약 체결</span>
+      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">1·2·3교시 통합</span>
+    </div>
+    <div class="star-row" id="winStars"></div>
+    <h2 id="winTitle">1. 도심지 중정형 복합주택</h2>
+    <p class="contract-summary" id="winDesc"></p>
+    <div class="contract-terms" id="winScoreSummary"></div>
+    <div class="compare-wrap">
+      <div class="compare-col">내 계획안<div class="mini-grid" id="miniMine"></div></div>
+      <div class="compare-col">기준 배치안<div class="mini-grid" id="miniTarget"></div></div>
+    </div>
+
+    <div class="sign-box-wrap">
+      <span class="sign-label">책임 건축가 서명란 (아래에 서명해 주세요)</span>
+      <canvas id="signCanvas"></canvas>
+      <div class="stamp-badge" id="stampBadge">복합 승인 완료 ✓</div>
+    </div>
+
+    <div class="sign-tools">
+      <span id="signStatusText">서명을 입력하면 다음 과제 버튼이 활성화됩니다.</span>
+      <button class="btn-ghost" id="clearSignBtn" type="button">서명 지우기</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" id="closeModalBtn" type="button" style="padding: 10px;">도면 더 다듬기</button>
+      <button class="btn-submit" id="nextStageBtn" type="button" style="padding: 10px;" disabled>계약 체결 및 다음 과제</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    const SCENARIOS = [
-      {
-        id: "1교시-보호수목·연못·연결통로",
-        title: "1교시 · 보호수목·연못 회피 & 연결통로 계획",
-        desc: "보호수목과 연못(건축 불가 자산)을 피하면서 주동·공용동을 배치하고, 연결통로로 매스 간 동선을 1개 이상 연결하세요. (건폐율 50% 이하)",
-        bcrLimit: 0.50,
-        roadSides: ["south", "east"],
-        cornerChamfer: true,
-        protectedTrees: [{ nx: 0.24, ny: 0.26, nr: 0.085, label: "보호수목(느티나무)" }],
-        ponds: [{ nx: 0.58, ny: 0.54, nw: 0.18, nh: 0.14, label: "생태연못" }],
-        masses: [
-          { id: "main", name: "주동 매스", role: "quiet", w: 0.30, h: 0.22, color: "#38bdf8", area: 0.20 },
-          { id: "public", name: "공용·근생동", role: "road", w: 0.26, h: 0.17, color: "#a78bfa", area: 0.14 },
-          { id: "court", name: "중정·조경", role: "buffer", w: 0.22, h: 0.18, color: "#22c55e", area: 0.08 },
-          { id: "service", name: "하역·설비코어", role: "service", w: 0.17, h: 0.15, color: "#f59e0b", area: 0.06 }
-        ]
-      },
-      {
-        id: "2교시-동선연계·수공간",
-        title: "2교시 · 관람·관리동선 분리 & 연결통로",
-        desc: "전면 도로 측 전시동과 후면 관리동을 배치한 뒤 연결통로로 연계하고, 보호수목과 연못 구역을 침범하지 마세요. (건폐율 45% 이하)",
-        bcrLimit: 0.45,
-        roadSides: ["south"],
-        cornerChamfer: false,
-        protectedTrees: [{ nx: 0.72, ny: 0.25, nr: 0.08, label: "보호수목(소나무)" }],
-        ponds: [{ nx: 0.22, ny: 0.56, nw: 0.20, nh: 0.14, label: "조경연못" }],
-        masses: [
-          { id: "exhibit", name: "전시·로비동", role: "road", w: 0.32, h: 0.18, color: "#38bdf8", area: 0.18 },
-          { id: "admin", name: "관리·연구동", role: "quiet", w: 0.28, h: 0.18, color: "#818cf8", area: 0.14 },
-          { id: "yard", name: "야외광장", role: "buffer", w: 0.24, h: 0.17, color: "#34d399", area: 0.08 },
-          { id: "mech", name: "기계·반입구", role: "service", w: 0.17, h: 0.15, color: "#fb923c", area: 0.05 }
-        ]
-      },
-      {
-        id: "3교시-단지통합계획",
-        title: "3교시 · 단지 조닝·생태자산·연결통로 종합",
-        desc: "남측 채광과 보호수목·연못·가각정리 완충을 지키면서 매스를 배치하고 연결통로로 주요 동선을 연결하세요. (건폐율 40% 이하)",
-        bcrLimit: 0.40,
-        roadSides: ["west", "south"],
-        cornerChamfer: true,
-        protectedTrees: [
-          { nx: 0.54, ny: 0.24, nr: 0.075, label: "보호수목 A" },
-          { nx: 0.25, ny: 0.68, nr: 0.07, label: "보호수목 B" }
-        ],
-        ponds: [{ nx: 0.56, ny: 0.56, nw: 0.17, nh: 0.13, label: "빗물·생태연못" }],
-        masses: [
-          { id: "tower", name: "주요 주동", role: "quiet", w: 0.28, h: 0.20, color: "#38bdf8", area: 0.16 },
-          { id: "community", name: "커뮤니티동", role: "road", w: 0.24, h: 0.17, color: "#c084fc", area: 0.10 },
-          { id: "park", name: "생태·완충녹지", role: "buffer", w: 0.24, h: 0.18, color: "#22c55e", area: 0.07 },
-          { id: "core", name: "주차·폐기물코어", role: "service", w: 0.17, h: 0.15, color: "#f59e0b", area: 0.05 }
-        ]
+<div class="modal-backdrop" id="leaderboardModal">
+  <div class="contract-card">
+    <div class="contract-header">
+      <span class="contract-tag" style="background: var(--ink);">계획 랭킹 · LEADERBOARD</span>
+      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">1·2·3교시 복합 STUDIO</span>
+    </div>
+    <h2>내 기록 & 전체 온라인 랭킹</h2>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 12px;">
+      <p id="lbOnlineStatus" aria-live="polite" style="font-size:11px; color:var(--ink-muted); margin:0;">온라인 랭킹 연결 준비 중...</p>
+      <button class="btn-ghost" id="refreshOnlineBtn" type="button" style="padding:7px 10px; white-space:nowrap;">↻ 순위 새로고침</button>
+    </div>
+    <div class="lb-input-row">
+      <input type="text" id="playerNickInput" class="lb-input" maxlength="12" placeholder="내 닉네임 입력" />
+      <button class="btn-ghost" id="saveNickBtn" type="button">닉네임 저장</button>
+    </div>
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>순위</th>
+          <th>건축가</th>
+          <th>직급</th>
+          <th>누적 별</th>
+          <th>평균 점수</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="lbTableBody"></tbody>
+    </table>
+    <p class="lb-empty-note" id="lbEmptyNote"></p>
+    <div class="lb-share-box">
+      <strong>기록 코드로 친구와 기록 경쟁하기 (선택 기능)</strong>
+      <div class="lb-input-row">
+        <button class="btn-ghost" id="copyShareCodeBtn" type="button" style="flex:1;">📋 내 기록 코드 복사</button>
+      </div>
+      <div class="lb-input-row">
+        <input type="text" id="importCodeInput" class="lb-input" placeholder="친구 기록 코드(ARCH-...) 붙여넣기..." />
+        <button class="btn-submit" id="importCodeBtn" type="button" style="padding: 6px 10px; font-size: 12px;">등록</button>
+      </div>
+    </div>
+    <div class="modal-actions" style="grid-template-columns: 1fr;">
+      <button class="btn-ghost" id="closeLbBtn" type="button" style="padding: 10px;">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="infoModal">
+  <div class="contract-card">
+    <div class="contract-header">
+      <span class="contract-tag" id="infoTag">안내</span>
+      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">1·2·3교시 STUDIO</span>
+    </div>
+    <h2 id="infoTitle"></h2>
+    <div id="infoBody" style="font-size: 13px; line-height: 1.6;"></div>
+    <div class="modal-actions" id="infoActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const GRID_SIZE = 8;
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.08, delay = 0) {
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+    const now = ctxAudio.currentTime + delay;
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctxAudio.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+  const sfxPlace = (fl = 1) => playTone(320 + fl * 70, 0.065, "triangle", 0.07);
+  const sfxErase = () => playTone(240, 0.06, "sine", 0.06);
+  const sfxHint = () => { playTone(523.25, 0.09, "sine", 0.07, 0); playTone(659.25, 0.12, "sine", 0.07, 0.08); };
+  const sfxSubmit = (ok) => ok
+    ? (playTone(523.25, 0.11, "triangle", 0.08, 0), playTone(659.25, 0.11, "triangle", 0.08, 0.1), playTone(783.99, 0.22, "triangle", 0.09, 0.2))
+    : (playTone(310, 0.11, "sawtooth", 0.04, 0), playTone(260, 0.14, "sawtooth", 0.04, 0.11));
+  const sfxStamp = () => { playTone(150, 0.14, "square", 0.06, 0); playTone(880, 0.12, "sine", 0.06, 0.07); };
+
+  const CHARACTER_STYLES = [
+    { hair: "#2b2d34", shirt: "#3b6ea5", glasses: true,  style: "bob" },
+    { hair: "#5a3d2b", shirt: "#2a7b5c", glasses: false, style: "side" },
+    { hair: "#1e2024", shirt: "#8c4a6b", glasses: true,  style: "bun" },
+    { hair: "#4a4e58", shirt: "#c85a32", glasses: false, style: "short" },
+    { hair: "#27374d", shirt: "#364f6b", glasses: true,  style: "spiky" }
+  ];
+
+  function createEmptyCell() {
+    return { floors: [null, null, null], garden: false };
+  }
+  function createEmptyGrid() {
+    return Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => createEmptyCell()));
+  }
+  function cloneGrid(grid) {
+    return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], garden: cell.garden })));
+  }
+  function getTopFloorIndex(cell) {
+    for (let f = 2; f >= 0; f--) if (cell.floors[f]) return f;
+    return -1;
+  }
+  function getCellHeight(cell) {
+    const idx = getTopFloorIndex(cell);
+    return idx >= 0 ? idx + 1 : 0;
+  }
+  function getCellPrimaryZone(cell) {
+    const idx = getTopFloorIndex(cell);
+    if (idx >= 0) return cell.floors[idx];
+    if (cell.garden) return "garden";
+    return "empty";
+  }
+  function cellHasZone(cell, zone) {
+    if (zone === "garden") return !!cell.garden && getCellHeight(cell) === 0;
+    return Array.isArray(cell.floors) && cell.floors.includes(zone);
+  }
+
+  function storageGet(key, fallback) {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+  }
+  function storageSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  let trackMode = storageGet("arch_mock_track_mode", "major");
+  const NONMAJOR_GLOSS = [
+    ["가각정리", "교차로 모서리 시야 확보를 위해 비워두는 구역"],
+    ["공개공지", "보행자가 쉬거나 지나갈 수 있게 열어두는 마당"],
+    ["이격", "옆 건물이나 도로·경계에서 일정 거리 떨어지는 것"],
+    ["건축면적", "건물을 위에서 내려다볼 때 차지하는 바닥 면적"],
+    ["단면 위계", "건물을 옆에서 잘랐을 때 층수와 높이의 높낮이 구성"],
+    ["보호수목", "베거나 훼손하지 않고 그대로 보존해야 하는 큰 나무"],
+    ["연결통로", "양쪽 공간 또는 건물 사이를 끊김 없이 이어주는 통로"]
+  ];
+
+  function getPassThreshold() {
+    return trackMode === "nonmajor" ? 70 : 80;
+  }
+
+  function formatHintByMode(hintText) {
+    if (trackMode === "major") return hintText;
+    let converted = hintText
+      .replace("[1교시·법규]", "[법규·땅 조건]")
+      .replace("[1교시·현장]", "[현장 보존 조건]")
+      .replace("[2교시·배치]", "[배치·위치]")
+      .replace("[2교시·분절]", "[건물 나누기]")
+      .replace("[2교시·동선]", "[사람·짐 이동길]")
+      .replace("[2교시·관통]", "[양방향 연결길]")
+      .replace("[2교시·조경]", "[마당·정원]")
+      .replace("[3교시·설계]", "[공간 구성]")
+      .replace("[3교시·단면]", "[옆모습·층 높이]")
+      .replace("[3교시·매스]", "[건물 덩어리]")
+      .replace("[3교시·연결]", "[통로·연계]")
+      .replace("[3교시·위계]", "[층수 차이]")
+      .replace("[3교시·코어]", "[계단·설비 중심부]");
+
+    NONMAJOR_GLOSS.forEach(([term, desc]) => {
+      if (converted.includes(term) && !converted.includes(desc)) {
+        converted = converted.replace(term, `${term}(${desc})`);
       }
-    ];
+    });
+    return converted;
+  }
 
-    const state = {
-      scenarioIndex: 0,
-      placed: [],
-      corridors: [], // [{ fromUid, toUid }]
-      corridorMode: false,
-      pendingCorridorFromUid: null,
-      draggingId: null,
-      dragOffset: { x: 0, y: 0 },
-      siteRect: { x: 0, y: 0, w: 0, h: 0 },
-      ranking: JSON.parse(localStorage.getItem("arch_trainer_rank_v2") || "[]")
+  function formatFeedbackByMode(tipText) {
+    if (trackMode === "major") return tipText;
+    let out = tipText
+      .replace("[1교시 법규위반]", "[땅 조건 위반]")
+      .replace("[1교시 보존위반]", "[나무·연못 침범]")
+      .replace("[1교시 건폐초과]", "[바닥 면적 초과]")
+      .replace("[2교시 동선]", "[이동 연결]")
+      .replace("[2교시 연결통로]", "[양쪽 연결길 부족]")
+      .replace("[2교시 동선분리]", "[공간 분리]")
+      .replace("[2교시 조닝누락]", "[영역 빠짐]")
+      .replace("[2교시 방위]", "[위치 방향]")
+      .replace("[3교시 단면·층수]", "[층 높이 구성]");
+    NONMAJOR_GLOSS.forEach(([term, desc]) => {
+      if (out.includes(term) && !out.includes(desc)) {
+        out = out.replace(term, `${term}(${desc})`);
+      }
+    });
+    return out;
+  }
+
+  function updatePassTargetUI() {
+    const passLine = getPassThreshold();
+    const el = document.getElementById("passTargetText");
+    if (el) el.textContent = `${passLine}%`;
+  }
+
+  const BASE_STAGES = [
+    {
+      id: "mock_01_courtyard",
+      typology: "유형 ① 중정형 · 보호수목·1·2·3교시",
+      title: "1. 도심지 중정형 복합주택",
+      client: "복합 모의과제 01 · 도심 내측 대지",
+      lawNote: "남측 일조·전면공지 이격(최하단 7행 건축금지) · 보호수목 1칸 보존 / 최대 건축면적 16칸",
+      maxFootprint: 16,
+      restrictedRows: [7],
+      restrictedCoords: [],
+      protectedTrees: [[5, 6]],
+      pondCoords: [],
+      corridorAxis: null,
+      baseHints: [
+        "[1교시·법규] 남측 최하단(7행) 일조·공지 제한선과 남동측 보호수목(🌳)을 준수하고, 건축면적은 16칸 이하로 계획합니다.",
+        "[2교시·배치] 북측 이면도로에서 진입하여 대지 내부에 중정을 두고, 3면 이상 매스로 중정을 감쌉니다.",
+        "[3교시·설계] 일조가 좋은 남·중정 면에 메인 공간을 배치하고, 서측에 서브·코어를 집약하되 서측 모서리 1칸은 2층으로 올립니다."
+      ],
+      extraHints: [
+        "[2교시·동선] 북측 중앙 로비 → 서측 서브·코어 → 남측 메인 공간이 중정을 감싸며 순환합니다.",
+        "[3교시·단면] 1층 위주의 저층 중정형 매스로 채광과 프라이버시를 동시에 확보하세요."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 남측 일조이격·보호수목 보존·건폐 16칸 준수 + [2교시] 북측 진입·중정 3면 포위 + [3교시] 남측 메인·서측 서브 및 2F 포인트 위계.",
+      target: [
+        "..EE....",
+        ".SMMG...",
+        ".SMGG...",
+        ".SMMM...",
+        "..MMM...",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,1,1,0,0,0,0],
+        [0,2,1,1,0,0,0,0],
+        [0,1,1,0,0,0,0,0],
+        [0,1,1,1,1,0,0,0],
+        [0,0,1,1,1,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "courtyard"
+    },
+    {
+      id: "mock_02_bridge",
+      typology: "유형 ② 분절·브릿지형 · 연못·동서연결통로",
+      title: "2. 수변공원 전시·관리동",
+      client: "복합 모의과제 02 · 녹지축 보전 대지",
+      lawNote: "북측 수변 완충선(최상단 0행 건축금지) · 연못 2칸 보존 · 동서 연결통로 / 최대 건축면적 20칸",
+      maxFootprint: 20,
+      restrictedRows: [0],
+      restrictedCoords: [],
+      protectedTrees: [],
+      pondCoords: [[5, 5], [5, 6]],
+      corridorAxis: "ew",
+      baseHints: [
+        "[1교시·법규] 북측 최상단(0행) 수변 완충 구역과 기존 연못(💧) 2칸을 비워두고, 건축면적은 20칸 이하로 제한합니다.",
+        "[2교시·분절] 주요 전시(메인)와 관리·지원(서브)을 좌우 두 동으로 분절하고, 동·서 양측 매스가 연결통로로 이어지게 합니다.",
+        "[3교시·연결] 1층 진입 로비 연결통로로 두 동을 잇고, 서측 메인은 2층·동측 서브는 1층으로 층고 위계를 줍니다."
+      ],
+      extraHints: [
+        "[3교시·매스] 서측 메인 전시동은 2층 볼륨, 동측 서브 관리동은 1층으로 계획해 매스 대비를 명확히 합니다.",
+        "[2교시·조경] 남측 전면에 정원을 확보해 연못과 연계된 수변·녹지 조망을 극대화하세요."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 수변 완충선·연못 보존·건폐 제한 준수 + [2교시] 좌우 기능 분절 및 동-서 연결통로 + [3교시] 1층 브릿지 연결 및 2F/1F 층고 위계.",
+      target: [
+        "........",
+        ".MM..SS.",
+        ".MMESSS.",
+        ".MM.....",
+        ".GGGGGG.",
+        ".GGGGGG.",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,0,0,0,0,0,0],
+        [0,2,2,0,0,1,1,0],
+        [0,2,2,1,1,1,1,0],
+        [0,2,2,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "bridge"
+    },
+    {
+      id: "mock_03_stepped",
+      typology: "유형 ③ 경사지 스텝형 · 남북연결통로",
+      title: "3. 구릉지 계단형 미술관",
+      client: "복합 모의과제 03 · 남저북고 경사대지",
+      lawNote: "동·서 인접대지 이격(양끝 세로 2열씩 건축금지) · 남북 연결통로 / 최대 건축면적 18칸",
+      maxFootprint: 18,
+      restrictedRows: [],
+      restrictedCoords: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]],
+      protectedTrees: [],
+      pondCoords: [],
+      corridorAxis: "ns",
+      baseHints: [
+        "[1교시·법규] 동·서측 인접대지 경계선 이격(최좌측·최우측 세로열 건축금지)을 준수하고, 건축면적은 18칸 이하로 제한합니다.",
+        "[2교시·배치] 남저북고 경사지에 순응해 남측 전면 테라스 정원에서 1층 진입 로비로 접근하고, 남북 연결통로로 연속 연결합니다.",
+        "[3교시·단면] 남측에서 북측으로 갈수록 1F 로비 → 2F 전시(메인) → 3F 전시·수장고(서브) 순으로 계단형 상승 단면을 구성합니다."
+      ],
+      extraHints: [
+        "[3교시·배면] 가장 높은 북측 끝단(3층)에는 수장고·설비(서브)를 배치해 배면 완충 역할을 하게 합니다.",
+        "[2교시·적층] 남→북 방향으로 [정원 → 1F 로비 → 2F 메인 → 3F 메인·서브] 순으로 단면 위계를 잡으세요."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 인접대지 이격선 준수 + [2교시] 경사지 진입·남북 연결통로 + [3교시] 남→북 1F·2F·3F 스텝 단면 구성.",
+      target: [
+        "..SSSS..",
+        "..MMMM..",
+        "..MMMM..",
+        "..EEEE..",
+        "..GGGG..",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,3,3,3,3,0,0],
+        [0,0,3,3,3,3,0,0],
+        [0,0,2,2,2,2,0,0],
+        [0,0,1,1,1,1,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "stepped"
+    },
+    {
+      id: "mock_04_lshape",
+      typology: "유형 ④ L자 코너형 · 1·2·3교시 복합",
+      title: "4. 모서리 대지 마을도서관",
+      client: "복합 모의과제 04 · 북서측 교차로 접도",
+      lawNote: "남동측 가각정리·공개공지 확보(우하단 코너 영역 건축금지) / 최대 건축면적 18칸",
+      maxFootprint: 18,
+      restrictedRows: [],
+      restrictedCoords: [[6,6],[6,7],[7,6],[7,7],[5,7],[7,5]],
+      protectedTrees: [],
+      pondCoords: [],
+      corridorAxis: null,
+      baseHints: [
+        "[1교시·법규] 남동측 교차로 가각정리 및 공개공지 구역(우하단 코너 빗금 셀)에는 건축물을 배치할 수 없습니다.",
+        "[2교시·배치] 북측·서측 도로변을 따라 'ㄱ(L)'자형으로 배치하고, 교차 코너(북서측) 진입 로비와 남동측 야외 독서정원을 둡니다.",
+        "[3교시·설계] 서측 세로 날개는 2층 보존서가·사무(서브)동으로, 북측 가로 날개는 1층 개방형 열람실(메인)로 계획해 정원과 면하게 합니다."
+      ],
+      extraHints: [
+        "[2교시·채광] 남동쪽 안마당을 정원으로 채워 열람실 남측 면이 막히지 않도록 하세요.",
+        "[3교시·위계] 서측 서브동(2F)과 북측 열람실(1F)의 층고 위계를 구분합니다."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 가각정리·공개공지 이격 준수 + [2교시] L자 가로대응 및 코너 진입 + [3교시] 2F 서가동·1F 열람실 위계 분리.",
+      target: [
+        ".EEMMMM.",
+        ".SMMMMM.",
+        ".SSGGGG.",
+        ".SSGGGG.",
+        ".SSGGGG.",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,1,1,1,1,1,1,0],
+        [0,2,1,1,1,1,1,0],
+        [0,2,2,0,0,0,0,0],
+        [0,2,2,0,0,0,0,0],
+        [0,2,2,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "lshape"
+    },
+    {
+      id: "mock_05_core",
+      typology: "유형 ⑤ 코어집약·상부확장형 · 보호수목",
+      title: "5. 도심 소규모 창작 아틀리에",
+      client: "복합 모의과제 05 · 협소대지 입체화",
+      lawNote: "대지 외곽 1줄 방화·피난 이격 · 보호수목 1칸 보존 / 최대 건축면적 14칸",
+      maxFootprint: 14,
+      restrictedRows: [0, 7],
+      restrictedCoords: [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+      protectedTrees: [[4, 1]],
+      pondCoords: [],
+      corridorAxis: null,
+      baseHints: [
+        "[1교시·법규] 최외곽 1줄과 보호수목(🌳)을 보존하고, 건축면적은 14칸 이하로 계획합니다.",
+        "[2교시·배치] 지상층 중앙에 진입 로비와 설비·계단실(서브)을 코어처럼 콤팩트하게 묶고, 코어 남측에 소규모 휴게정원을 둡니다.",
+        "[3교시·설계] 3층 높이의 메인 작업실(아틀리에)이 중앙 코어를 ㄷ자 형태로 감싸며 상부 조망과 면적을 확보합니다."
+      ],
+      extraHints: [
+        "[3교시·코어] 중앙에 1층 진입 로비 2칸과 그 바로 남측 2층 서브 코어 2칸을 집중 배치합니다.",
+        "[3교시·외곽] 중앙 코어의 북·동·서 3면을 3층 메인 공간으로 둘러싸 입체적인 매스를 완성하세요."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 최외곽 피난통로·보호수목·건폐 상한 준수 + [2교시] 중앙 코어·전면 완충정원 + [3교시] 3층 ㄷ자 상부 작업실 확장.",
+      target: [
+        "........",
+        "..MMMM..",
+        "..MEEM..",
+        "..MSSM..",
+        "..GGGG..",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,0,0,0,0,0,0,0],
+        [0,0,3,3,3,3,0,0],
+        [0,0,3,1,1,3,0,0],
+        [0,0,3,2,2,3,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "core"
+    },
+    {
+      id: "mock_06_separation",
+      typology: "유형 ⑥ 보차·관리 동선분리형 · 연못",
+      title: "6. 도심 생활문화센터 (동선분리)",
+      client: "복합 모의과제 06 · 양면 도로 접도 대지",
+      lawNote: "남측 보행자전용도로 완충선(하단 2열 건축금지) · 연못 2칸 보존 / 최대 건축면적 24칸",
+      maxFootprint: 24,
+      restrictedRows: [6, 7],
+      restrictedCoords: [],
+      protectedTrees: [],
+      pondCoords: [[5, 1], [5, 2]],
+      corridorAxis: null,
+      baseHints: [
+        "[1교시·법규] 남측 보행전용도로 변 공개공지(하단 2열)와 연못(💧)을 보존하며, 최대 건축면적 24칸 이내로 계획합니다.",
+        "[2교시·동선] 방문객 주진입(로비)은 남측 전면도로변에, 물품 반입·관리(서브)는 북측 배면도로변에 완전 분리 배치하고 사이에 완충 정원을 둡니다.",
+        "[3교시·위계] 남측 전면 메인 문화공간은 2층 볼륨으로 계획하고, 진입 로비와 북측 관리동은 1층으로 낮춰 매스 위계를 명확히 합니다."
+      ],
+      extraHints: [
+        "[2교시·배치] 북측 끝열에 1F 서브(관리), 그 아래 정원 띠, 중앙 2F 메인 공간, 남측 전면 1F 로비가 차례로 놓입니다.",
+        "[2교시·결합] 남측 진입 로비는 메인 문화공간과 직접 맞닿아 방문객이 관리구역을 거치지 않고 진입하게 합니다."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 남측 공개공지·연못 준수 + [2교시] 보행·관리 동선 양단 분리 및 완충녹지 + [3교시] 2F 주실·1F 로비/관리 층고 분리.",
+      target: [
+        ".SSSSSS.",
+        ".GGGGGG.",
+        ".MMMMMM.",
+        ".MMMMMM.",
+        "..EEEE..",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,1,1,1,1,1,1,0],
+        [0,0,0,0,0,0,0,0],
+        [0,2,2,2,2,2,2,0],
+        [0,2,2,2,2,2,2,0],
+        [0,0,1,1,1,1,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "separation"
+    },
+    {
+      id: "mock_07_pilotis",
+      typology: "유형 ⑦ 저층개방·상부조망형 · 동서연결통로",
+      title: "7. 수변 복합커뮤니티센터",
+      client: "복합 모의과제 07 · 남측 수변 조망 대지",
+      lawNote: "남측 수변 경관지구 건축한계선(하단 2열 건축금지) · 동서 연결통로 / 최대 건축면적 18칸",
+      maxFootprint: 18,
+      restrictedRows: [6, 7],
+      restrictedCoords: [],
+      protectedTrees: [],
+      pondCoords: [],
+      corridorAxis: "ew",
+      baseHints: [
+        "[1교시·법규] 남측 수변 경관지구 건축한계선(하단 2열)을 준수하고, 건축면적은 18칸 이하로 제한합니다.",
+        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 1층 중앙 진입 로비 연결통로가 동·서 양익 매스를 연결하도록 배치합니다.",
+        "[3교시·설계] 설비·계단·관리(서브)는 북측 배면 중앙에 3층 수직 코어로 집약하고, 3층 대강당·북카페(메인)는 동·서 양익 상부로 뻗어 조망을 극대화합니다."
+      ],
+      extraHints: [
+        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
+        "[2교시·동선] 중앙 1F 진입 로비는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 허브 역할을 합니다."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 수변 건축한계선 준수 + [2교시] 전면 수변광장·동서 연결통로 + [3교시] 배면 3F 수직코어 집약 및 양익 조망 확장.",
+      target: [
+        ".MMSSMM.",
+        ".MMEEMM.",
+        ".MM..MM.",
+        ".GGGGGG.",
+        ".GGGGGG.",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,3,3,3,3,3,3,0],
+        [0,3,3,1,1,3,3,0],
+        [0,3,3,0,0,3,3,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "pilotis"
+    },
+    {
+      id: "mock_08_dual_court",
+      typology: "유형 ⑧ 이중마당·단차순응형 · 남북연결통로",
+      title: "8. 경사지 소규모 재활·복지관",
+      client: "복합 모의과제 08 · 완경사지 채광·치유 환경",
+      lawNote: "남측 전면도로 후퇴선(하단 2열 건축금지) · 남북 연결통로 / 최대 건축면적 22칸",
+      maxFootprint: 22,
+      restrictedRows: [6, 7],
+      restrictedCoords: [],
+      protectedTrees: [],
+      pondCoords: [],
+      corridorAxis: "ns",
+      baseHints: [
+        "[1교시·법규] 남측 전면도로 건축후퇴선(하단 2열) 내 건축을 금지하며, 최대 건축면적 22칸 이내로 계획합니다.",
+        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 건물 내부 치유 중정(정원)의 이중 외부공간을 두고, 남북 연결통로로 매스를 이어지게 합니다.",
+        "[3교시·단면] 남측 1층 진입 로비 → 좌우 2층 상담·프로그램실(메인) → 북측 3층 재활실(메인)·의무지원(서브) 순으로 단차에 맞춰 상승합니다."
+      ],
+      extraHints: [
+        "[2교시·중정] 중앙 2×2 영역을 내부 치유 중정(정원)으로 비우고, 남측 끝단에도 전면 정원을 둡니다.",
+        "[3교시·층수] 남측 진입부 1F → 좌우 날개 2F 메인 → 북측 상부 3F 메인·서브 순으로 단면 위계를 구성하세요."
+      ],
+      revealSummary: "복합 계획 논리: [1교시] 도로후퇴선 준수 + [2교시] 전면마당·내부 치유중정의 이중 채광 + [3교시] 남→북 1F·2F·3F 경사 단면 상승.",
+      target: [
+        ".SSMMMM.",
+        ".MMGGMM.",
+        ".MMGGMM.",
+        ".MMEEMM.",
+        ".GGGGGG.",
+        "........",
+        "........",
+        "........"
+      ],
+      heights: [
+        [0,3,3,3,3,3,3,0],
+        [0,2,2,0,0,2,2,0],
+        [0,2,2,0,0,2,2,0],
+        [0,2,2,1,1,2,2,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,0]
+      ],
+      ruleType: "dual_court"
+    }
+  ];
+
+  const savedGeneratedStages = storageGet("arch_mock_generated_stages", []);
+  const isValidGeneratedStage = (st) =>
+    st && st.isGenerated === true && typeof st.id === "string" &&
+    typeof st.title === "string" && typeof st.typology === "string" &&
+    typeof st.client === "string" && Array.isArray(st.target) &&
+    Array.isArray(st.heights) && typeof st.ruleType === "string" &&
+    st.target.length === GRID_SIZE &&
+    st.heights.length === GRID_SIZE &&
+    st.target.every((row) => typeof row === "string" && row.length === GRID_SIZE) &&
+    st.heights.every((row) => Array.isArray(row) && row.length === GRID_SIZE);
+  let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
+  let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
+
+  let weaknessStats = storageGet("arch_mock_weakness", {});
+  let areaWeakness = storageGet("arch_mock_area_weakness", { law: 0, flow: 0, section: 0 });
+
+  function getWeakAreaLabel(areaKey) {
+    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·동선", section: "3교시 매스·단면" };
+    const mapNonMajor = { law: "땅 조건·면적", flow: "배치·이동길", section: "층 높이·모양" };
+    return (trackMode === "nonmajor" ? mapNonMajor : mapMajor)[areaKey] || areaKey;
+  }
+
+  function getTopWeakAreas() {
+    return Object.entries(areaWeakness)
+      .sort((a, b) => b[1] - a[1])
+      .filter(([, count]) => count > 0)
+      .slice(0, 2)
+      .map(([key]) => key);
+  }
+
+  function getStageRestrictedSet(st) {
+    const set = new Set();
+    (st.restrictedRows || []).forEach((r) => {
+      for (let x = 0; x < GRID_SIZE; x++) set.add(`${r},${x}`);
+    });
+    (st.restrictedCoords || []).forEach(([y, x]) => {
+      set.add(`${y},${x}`);
+    });
+    return set;
+  }
+
+  function getStageTreeSet(st) {
+    const set = new Set();
+    (st.protectedTrees || []).forEach(([y, x]) => set.add(`${y},${x}`));
+    return set;
+  }
+
+  function getStagePondSet(st) {
+    const set = new Set();
+    (st.pondCoords || []).forEach(([y, x]) => set.add(`${y},${x}`));
+    return set;
+  }
+
+  /* ============================================================
+     남북 / 동서 연결통로(매스 연속 관통 경로) 검증 유틸리티
+     ============================================================ */
+  function checkCorridorConnection(grid, axis) {
+    if (!axis) return { required: false, connected: true };
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    const builtCells = [];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (getCellHeight(grid[y][x]) > 0) builtCells.push([y, x]);
+      }
+    }
+    if (builtCells.length < 2) return { required: true, connected: false };
+
+    let minV = Infinity, maxV = -Infinity;
+    builtCells.forEach(([y, x]) => {
+      const val = axis === "ns" ? y : x;
+      if (val < minV) minV = val;
+      if (val > maxV) maxV = val;
+    });
+    if (maxV - minV < 2) return { required: true, connected: false };
+
+    const startNodes = builtCells.filter(([y, x]) => (axis === "ns" ? y : x) === minV);
+    const visited = new Set(startNodes.map(([y, x]) => `${y},${x}`));
+    const queue = [...startNodes];
+
+    while (queue.length > 0) {
+      const [cy, cx] = queue.shift();
+      const curVal = axis === "ns" ? cy : cx;
+      if (curVal === maxV) return { required: true, connected: true };
+
+      dirs.forEach(([dy, dx]) => {
+        const ny = cy + dy, nx = cx + dx;
+        const key = `${ny},${nx}`;
+        if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && !visited.has(key)) {
+          if (getCellHeight(grid[ny][nx]) > 0) {
+            visited.add(key);
+            queue.push([ny, nx]);
+          }
+        }
+      });
+    }
+    return { required: true, connected: false };
+  }
+
+  function generateRandomExamStage(preferWeakness = false) {
+    generatedCounter++;
+    let templateIdx = Math.floor(Math.random() * BASE_STAGES.length);
+
+    if (preferWeakness) {
+      const topAreas = getTopWeakAreas();
+      const areaRuleMap = {
+        law: ["core", "separation", "lshape"],
+        flow: ["courtyard", "bridge", "separation", "dual_court"],
+        section: ["stepped", "pilotis", "core", "dual_court"]
+      };
+
+      const candidateIndices = new Set();
+      topAreas.forEach((areaKey) => {
+        (areaRuleMap[areaKey] || []).forEach((rType) => {
+          BASE_STAGES.forEach((s, idx) => {
+            if (s.ruleType === rType) candidateIndices.add(idx);
+          });
+        });
+      });
+
+      if (candidateIndices.size > 0) {
+        const arr = Array.from(candidateIndices);
+        templateIdx = arr[Math.floor(Math.random() * arr.length)];
+      } else {
+        let bestRule = null;
+        let maxFails = 0;
+        Object.entries(weaknessStats).forEach(([rule, count]) => {
+          if (count > maxFails) {
+            maxFails = count;
+            bestRule = rule;
+          }
+        });
+        if (bestRule) {
+          const matching = BASE_STAGES
+            .map((s, idx) => (s.ruleType === bestRule ? idx : -1))
+            .filter((idx) => idx >= 0);
+          if (matching.length > 0) {
+            templateIdx = matching[Math.floor(Math.random() * matching.length)];
+          }
+        }
+      }
+    }
+
+    const base = BASE_STAGES[templateIdx];
+    let mirrorH = Math.random() < 0.5;
+    let mirrorV = Math.random() < 0.45;
+    let shiftX = Math.floor(Math.random() * 3) - 1;
+    let shiftY = 0;
+
+    if (!mirrorH && !mirrorV && shiftX === 0 && shiftY === 0) {
+      if (Math.random() < 0.5) mirrorH = true;
+      else mirrorV = true;
+    }
+
+    const emptyRows = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill("."));
+    const emptyHeights = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const sy = mirrorV ? GRID_SIZE - 1 - y : y;
+        const sx = mirrorH ? GRID_SIZE - 1 - x : x;
+        const ch = base.target[sy][sx];
+        const h = base.heights[sy][sx];
+        if (ch !== ".") {
+          const ny = Math.max(0, Math.min(GRID_SIZE - 1, y + shiftY));
+          const nx = Math.max(0, Math.min(GRID_SIZE - 1, x + shiftX));
+          emptyRows[ny][nx] = ch;
+          emptyHeights[ny][nx] = h;
+        }
+      }
+    }
+
+    const baseRestricted = getStageRestrictedSet(base);
+    const newRestrictedCoords = [];
+    const occupiedOrRestricted = new Set();
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (emptyHeights[y][x] > 0 || emptyRows[y][x] !== ".") {
+          occupiedOrRestricted.add(`${y},${x}`);
+        }
+        const sy = mirrorV ? GRID_SIZE - 1 - y : y;
+        const sx = mirrorH ? GRID_SIZE - 1 - x : x;
+        if (baseRestricted.has(`${sy},${sx}`)) {
+          const ny = Math.max(0, Math.min(GRID_SIZE - 1, y + shiftY));
+          const nx = Math.max(0, Math.min(GRID_SIZE - 1, x + shiftX));
+          if (emptyHeights[ny][nx] === 0 && emptyRows[ny][nx] === ".") {
+            newRestrictedCoords.push([ny, nx]);
+            occupiedOrRestricted.add(`${ny},${nx}`);
+          }
+        }
+      }
+    }
+
+    const candidateFreeCells = [];
+    for (let y = 1; y < GRID_SIZE - 1; y++) {
+      for (let x = 1; x < GRID_SIZE - 1; x++) {
+        if (!occupiedOrRestricted.has(`${y},${x}`)) {
+          candidateFreeCells.push([y, x]);
+        }
+      }
+    }
+
+    const protectedTrees = [];
+    const pondCoords = [];
+    const featureNotes = [];
+
+    const siteFeatureRoll = Math.random();
+    if (candidateFreeCells.length >= 2 && siteFeatureRoll < 0.78) {
+      if (siteFeatureRoll < 0.4) {
+        const pickIdx = Math.floor(Math.random() * candidateFreeCells.length);
+        const [ty, tx] = candidateFreeCells[pickIdx];
+        protectedTrees.push([ty, tx]);
+        occupiedOrRestricted.add(`${ty},${tx}`);
+        const dirWord = `${ty <= 3 ? "북" : "남"}${tx <= 3 ? "서" : "동"}측`;
+        featureNotes.push(`[1교시·현장] 대지 내 ${dirWord} 보호수목(🌳 1칸)은 매스로 훼손할 수 없으며, 주변 외부공간과 연계해 보존합니다.`);
+      } else {
+        const shuffled = [...candidateFreeCells].sort(() => Math.random() - 0.5);
+        for (const [py, px] of shuffled) {
+          const adj = [[py, px + 1], [py + 1, px]].find(
+            ([ay, ax]) => ay >= 1 && ay < GRID_SIZE - 1 && ax >= 1 && ax < GRID_SIZE - 1 && !occupiedOrRestricted.has(`${ay},${ax}`)
+          );
+          if (adj) {
+            pondCoords.push([py, px], adj);
+            occupiedOrRestricted.add(`${py},${px}`);
+            occupiedOrRestricted.add(`${adj[0]},${adj[1]}`);
+            const dirWord = `${py <= 3 ? "북" : "남"}${px <= 3 ? "서" : "동"}측`;
+            featureNotes.push(`[1교시·현장] 대지 내 ${dirWord} 기존 연못(💧 2칸) 수공간 위에는 건축물을 올릴 수 없으며, 수변 조망을 살려 계획합니다.`);
+            break;
+          }
+        }
+      }
+    }
+
+    let corridorAxis = base.corridorAxis || null;
+    if (!corridorAxis && Math.random() < 0.6) {
+      corridorAxis = Math.random() < 0.5 ? "ns" : "ew";
+    }
+    const corridorNote = corridorAxis === "ns"
+      ? "[2교시·관통] 남측과 북측 매스 영역이 단절되지 않도록 실내 연결통로(브릿지·복도)로 연속 연결해야 합니다."
+      : corridorAxis === "ew"
+      ? "[2교시·관통] 동측과 서측 매스 영역이 끊김 없이 이어지도록 실내 연결통로(브릿지·복도)로 연결해야 합니다."
+      : null;
+
+    const projectNames = [
+      "근린생활·공유오피스", "지역아동센터·작은도서관", "창작레지던시·갤러리",
+      "노인주간보호·커뮤니티센터", "친환경 패시브 연구소", "도심형 다세대·공유주택",
+      "마을 공방·로컬푸드 직매장", "청소년 문화의집·미디어센터"
+    ];
+    const pickedName = projectNames[(generatedCounter + templateIdx) % projectNames.length];
+    const sideWord = mirrorH ? "동측" : "서측";
+    const oppWord = mirrorH ? "서측" : "동측";
+    const vCondLabel = mirrorV ? "남북 반전" : "기본 남북";
+
+    const transformText = (txt) => {
+      let out = txt;
+      if (mirrorH) {
+        out = out
+          .replace(/서북측/g, "TMP_NW").replace(/동북측/g, "서북측").replace(/TMP_NW/g, "동북측")
+          .replace(/남서쪽/g, "TMP_SW").replace(/남동쪽/g, "남서쪽").replace(/TMP_SW/g, "남동쪽")
+          .replace(/북서쪽/g, "TMP_NW2").replace(/북동쪽/g, "북서쪽").replace(/TMP_NW2/g, "북동쪽")
+          .replace(/남동측/g, "TMP_SE").replace(/남서측/g, "남동측").replace(/TMP_SE/g, "남서측")
+          .replace(/우하단/g, "TMP_BR").replace(/좌하단/g, "우하단").replace(/TMP_BR/g, "좌하단")
+          .replace(/서측/g, "TMP_W").replace(/동측/g, "서측").replace(/TMP_W/g, "동측")
+          .replace(/서쪽/g, "TMP_W2").replace(/동쪽/g, "서쪽").replace(/TMP_W2/g, "동쪽");
+      }
+      if (mirrorV) {
+        out = out
+          .replace(/남측/g, "TMP_S").replace(/북측/g, "남측").replace(/TMP_S/g, "북측")
+          .replace(/하단/g, "TMP_BOT").replace(/상단/g, "하단").replace(/TMP_BOT/g, "상단")
+          .replace(/전면/g, "TMP_F").replace(/배면/g, "전면").replace(/TMP_F/g, "배면");
+      }
+      return out;
     };
 
-    const canvas = document.getElementById("site-canvas");
-    const ctx = canvas.getContext("2d");
-    const selectEl = document.getElementById("scenario-select");
-
-    function enterFullScreen() {
-      const el = document.documentElement;
-      if (!document.fullscreenElement) {
-        if (el.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
-        } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        }
-      }
+    const finalBaseHints = base.baseHints.map(transformText);
+    if (featureNotes.length > 0) {
+      finalBaseHints[0] = `${finalBaseHints[0]} 또한 ${featureNotes[0].replace(/^\[[^\]]+\]\s*/, "")}`;
+    }
+    if (corridorNote && !finalBaseHints[1].includes("연결통로")) {
+      finalBaseHints[1] = `${finalBaseHints[1]} ${corridorNote.replace(/^\[[^\]]+\]\s*/, "")}`;
     }
 
-    function updateOrientationLabel() {
-      const isLandscape = window.innerWidth > window.innerHeight;
-      document.getElementById("orient-label").textContent = isLandscape ? "LANDSCAPE" : "PORTRAIT";
-    }
+    const finalExtraHints = base.extraHints.map(transformText);
+    if (featureNotes.length > 0) finalExtraHints.unshift(featureNotes[0]);
+    if (corridorNote) finalExtraHints.push(corridorNote);
 
-    function resizeCanvas() {
-      updateOrientationLabel();
-      const parent = canvas.parentElement;
-      const rect = parent.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const topWeakList = preferWeakness ? getTopWeakAreas() : [];
+    const badgeTags = [];
+    if (protectedTrees.length > 0) badgeTags.push("보호수목");
+    if (pondCoords.length > 0) badgeTags.push("연못");
+    if (corridorAxis) badgeTags.push(corridorAxis === "ns" ? "남북통로" : "동서통로");
 
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const newStage = {
+      id: `gen_${Date.now()}_${generatedCounter}`,
+      typology: `${base.typology.split("·")[0].trim()} · ${badgeTags.length ? badgeTags.join("+") : (preferWeakness ? "약점집중" : "복합변형")}`,
+      title: `${preferWeakness ? "약점#" : "복합#"}${generatedCounter}. ${pickedName}`,
+      client: topWeakList.length > 0
+        ? `약점 조합(${topWeakList.map(getWeakAreaLabel).join(" + ")}) · #${generatedCounter}`
+        : `1·2·3교시 복합출제 #${generatedCounter} (${sideWord}·${oppWord} / ${vCondLabel})`,
+      lawNote: `${transformText(base.lawNote)}`,
+      maxFootprint: base.maxFootprint || 18,
+      restrictedRows: [],
+      restrictedCoords: newRestrictedCoords,
+      protectedTrees,
+      pondCoords,
+      corridorAxis,
+      baseHints: finalBaseHints,
+      extraHints: finalExtraHints,
+      revealSummary: `[복합 모범안] ${transformText(base.revealSummary)}${badgeTags.length ? ` (현장조건: ${badgeTags.join(", ")})` : ""}`,
+      target: emptyRows.map((r) => r.join("")),
+      heights: emptyHeights,
+      ruleType: base.ruleType,
+      isGenerated: true
+    };
 
-      const pad = Math.min(rect.width, rect.height) * 0.12;
-      const availW = Math.max(120, rect.width - pad * 2);
-      const availH = Math.max(120, rect.height - pad * 2);
-      const side = Math.min(availW, availH);
+    STAGES.push(newStage);
+    storageSet("arch_mock_generated_stages", STAGES.filter((stage) => stage.isGenerated));
+    initStageSelect();
+    loadStage(STAGES.length - 1);
+    const toastMsg = badgeTags.length > 0
+      ? `✨ 새 복합과제 생성 [${badgeTags.join(" · ")} 제약 포함]`
+      : topWeakList.length > 0
+      ? `🎯 약점 조합(${topWeakList.map(getWeakAreaLabel).join(" + ")}) 집중 과제 생성`
+      : `새 1·2·3교시 복합과제 생성: ${newStage.title}`;
+    showToast(toastMsg);
+  }
 
-      state.siteRect = {
-        x: (rect.width - side) / 2,
-        y: (rect.height - side) / 2,
-        w: side,
-        h: side
-      };
-
-      draw();
-    }
-
-    function currentScenario() {
-      return SCENARIOS[state.scenarioIndex];
-    }
-
-    function initSelect() {
-      selectEl.innerHTML = "";
-      SCENARIOS.forEach((sc, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = sc.title;
-        selectEl.appendChild(opt);
-      });
-      selectEl.value = state.scenarioIndex;
-    }
-
-    function loadScenario(idx) {
-      state.scenarioIndex = idx;
-      state.placed = [];
-      state.corridors = [];
-      state.pendingCorridorFromUid = null;
-      const sc = currentScenario();
-
-      document.getElementById("brief-title").textContent = sc.title;
-      document.getElementById("brief-desc").textContent = sc.desc;
-
-      const palette = document.getElementById("mass-palette");
-      palette.innerHTML = "";
-      sc.masses.forEach((m) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "mass-btn";
-        btn.innerHTML = `<span>${m.name}</span><span class="mass-sub">면적비 ${(m.area * 100).toFixed(0)}% · 탭해 추가</span>`;
-        btn.addEventListener("click", () => addMass(m));
-        palette.appendChild(btn);
-      });
-
-      evaluateAndRender();
-      draw();
-    }
-
-    function addMass(spec) {
-      const idx = state.placed.length;
-      const nx = Math.min(0.72, 0.08 + (idx % 2) * 0.34);
-      const ny = Math.min(0.72, 0.08 + Math.floor(idx / 2) * 0.34);
-      state.placed.push({
-        uid: `${spec.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        typeId: spec.id,
-        name: spec.name,
-        role: spec.role,
-        nx,
-        ny,
-        nw: spec.w,
-        nh: spec.h,
-        color: spec.color,
-        area: spec.area
-      });
-      evaluateAndRender();
-      draw();
-    }
-
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
-    }
-
-    function massPixelRect(m) {
-      const s = state.siteRect;
-      return {
-        x: s.x + m.nx * s.w,
-        y: s.y + m.ny * s.h,
-        w: m.nw * s.w,
-        h: m.nh * s.h
-      };
-    }
-
-    function rectsOverlap(a, b) {
-      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-    }
-
-    function hitsChamferZone(m) {
-      if (!currentScenario().cornerChamfer) return false;
-      return (m.nx + m.nw > 0.84) && (m.ny + m.nh > 0.84);
-    }
-
-    function hitsTree(m) {
-      const trees = currentScenario().protectedTrees || [];
-      return trees.some((t) => {
-        const closestX = Math.max(m.nx, Math.min(t.nx, m.nx + m.nw));
-        const closestY = Math.max(m.ny, Math.min(t.ny, m.ny + m.nh));
-        const dx = t.nx - closestX;
-        const dy = t.ny - closestY;
-        return (dx * dx + dy * dy) < (t.nr * t.nr);
-      });
-    }
-
-    function hitsPond(m) {
-      const ponds = currentScenario().ponds || [];
-      return ponds.some((p) => {
-        return (
-          m.nx < p.nx + p.nw &&
-          m.nx + m.nw > p.nx &&
-          m.ny < p.ny + p.nh &&
-          m.ny + m.nh > p.ny
-        );
-      });
-    }
-
-    function hasAssetConflict(m) {
-      return hitsChamferZone(m) || hitsTree(m) || hitsPond(m);
-    }
-
-    function evaluatePlan() {
-      const sc = currentScenario();
-      const totalArea = state.placed.reduce((acc, m) => acc + m.area, 0);
-      const bcrOk = totalArea <= sc.bcrLimit && state.placed.length > 0;
-
-      const treeConflictCount = state.placed.filter(hitsTree).length;
-      const pondConflictCount = state.placed.filter(hitsPond).length;
-      const chamferConflictCount = state.placed.filter(hitsChamferZone).length;
-      const ecoOk = (treeConflictCount + pondConflictCount + chamferConflictCount) === 0;
-
-      let overlapCount = 0;
-      for (let i = 0; i < state.placed.length; i++) {
-        for (let j = i + 1; j < state.placed.length; j++) {
-          if (rectsOverlap(state.placed[i], state.placed[j])) overlapCount++;
-        }
-      }
-      const overlapOk = overlapCount === 0;
-
-      const validCorridors = state.corridors.filter((c) => {
-        const a = state.placed.find((m) => m.uid === c.fromUid);
-        const b = state.placed.find((m) => m.uid === c.toUid);
-        return a && b && a.uid !== b.uid;
-      });
-      const corridorOk = validCorridors.length >= 1;
-
-      const hasRoadMass = state.placed.some((m) => m.role === "road");
-      const hasQuietMass = state.placed.some((m) => m.role === "quiet" && m.ny < 0.65);
-      const zoningOk = hasRoadMass && hasQuietMass;
-
-      let score = 0;
-      if (bcrOk) score += 25;
-      if (ecoOk) score += 25;
-      if (overlapOk) score += 20;
-      if (corridorOk) score += 15;
-      if (zoningOk) score += 15;
-
-      return {
-        totalArea,
-        bcrOk,
-        treeConflictCount,
-        pondConflictCount,
-        chamferConflictCount,
-        ecoOk,
-        overlapCount,
-        overlapOk,
-        validCorridors,
-        corridorOk,
-        zoningOk,
-        score
-      };
-    }
-
-    function evaluateAndRender() {
-      const sc = currentScenario();
-      const res = evaluatePlan();
-
-      document.getElementById("hud-bcr").textContent =
-        `건폐율: ${(res.totalArea * 100).toFixed(0)}% / 한도 ${(sc.bcrLimit * 100).toFixed(0)}%`;
-      document.getElementById("hud-corridor").textContent = `연결통로: ${res.validCorridors.length}개`;
-      document.getElementById("hud-score").textContent = `적합도: ${res.score}점`;
-
-      const hintEl = document.getElementById("corridor-hint");
-      if (state.corridorMode) {
-        hintEl.textContent = state.pendingCorridorFromUid
-          ? "도착 매스를 탭하세요"
-          : "출발 매스를 탭하세요";
-        hintEl.style.color = "var(--warn)";
-      } else {
-        hintEl.textContent = "";
-      }
-
-      const checks = [
-        {
-          label: `건폐율 (${(sc.bcrLimit * 100).toFixed(0)}% 이하)`,
-          ok: res.bcrOk,
-          text: res.bcrOk ? "적합" : "초과/미배치"
-        },
-        {
-          label: "보호수목·연못·가각 회피",
-          ok: res.ecoOk,
-          text: res.ecoOk ? "안전" : `침범 ${res.treeConflictCount + res.pondConflictCount + res.chamferConflictCount}건`
-        },
-        {
-          label: "연결통로 동선 연계",
-          ok: res.corridorOk,
-          text: res.corridorOk ? `${res.validCorridors.length}개 연결` : "1개 이상 필요"
-        },
-        {
-          label: "매스 간 중첩 여부",
-          ok: res.overlapOk,
-          text: res.overlapOk ? "중첩 없음" : `${res.overlapCount}건 중첩`
-        },
-        {
-          label: "공용·정숙 조닝",
-          ok: res.zoningOk,
-          text: res.zoningOk ? "확보" : "보완 필요"
-        }
-      ];
-
-      const ul = document.getElementById("check-list");
-      ul.innerHTML = "";
-      checks.forEach((c) => {
-        const li = document.createElement("li");
-        li.className = "check-item";
-        li.innerHTML = `<span>${c.label}</span><span class="${c.ok ? "status-ok" : "status-bad"}">${c.text}</span>`;
-        ul.appendChild(li);
-      });
-    }
-
-    function draw() {
-      const rect = canvas.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
-
-      const s = state.siteRect;
-      const sc = currentScenario();
-
-      // 대지 외곽
-      ctx.fillStyle = "#142030";
-      ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.strokeStyle = "#476282";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(s.x, s.y, s.w, s.h);
-
-      // 도로 표시
-      ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
-      ctx.font = "bold 11px sans-serif";
-      if (sc.roadSides.includes("south")) {
-        ctx.fillRect(s.x, s.y + s.h, s.w, 18);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillText("남측 도로", s.x + s.w / 2 - 22, s.y + s.h + 13);
-        ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
-      }
-      if (sc.roadSides.includes("east")) {
-        ctx.fillRect(s.x + s.w, s.y, 18, s.h);
-      }
-      if (sc.roadSides.includes("west")) {
-        ctx.fillRect(s.x - 18, s.y, 18, s.h);
-      }
-
-      // 가각정리 완충 구역
-      if (sc.cornerChamfer) {
-        ctx.save();
-        ctx.fillStyle = "rgba(239, 68, 68, 0.15)";
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.65)";
-        ctx.setLineDash([4, 3]);
-        ctx.fillRect(s.x + s.w * 0.84, s.y + s.h * 0.84, s.w * 0.16, s.h * 0.16);
-        ctx.strokeRect(s.x + s.w * 0.84, s.y + s.h * 0.84, s.w * 0.16, s.h * 0.16);
-        ctx.restore();
-      }
-
-      // 연못 (건축 불가 수공간)
-      (sc.ponds || []).forEach((p) => {
-        const px = s.x + p.nx * s.w;
-        const py = s.y + p.ny * s.h;
-        const pw = p.nw * s.w;
-        const ph = p.nh * s.h;
-
-        ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(px, py, pw, ph, 10);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#bae6fd";
-        ctx.font = "bold 10px sans-serif";
-        ctx.fillText(p.label, px + 6, py + 14);
-      });
-
-      // 보호수목 (건축 불가 수목 자산)
-      (sc.protectedTrees || []).forEach((t) => {
-        const tx = s.x + t.nx * s.w;
-        const ty = s.y + t.ny * s.h;
-        const tr = t.nr * Math.min(s.w, s.h);
-
-        ctx.save();
-        ctx.fillStyle = "rgba(34, 197, 94, 0.22)";
-        ctx.strokeStyle = "#4ade80";
-        ctx.setLineDash([4, 3]);
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(tx, ty, tr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = "#86efac";
-        ctx.font = "bold 10px sans-serif";
-        ctx.fillText(t.label, tx - tr + 2, ty + 4);
-      });
-
-      // 연결통로 렌더링
-      state.corridors.forEach((c) => {
-        const a = state.placed.find((m) => m.uid === c.fromUid);
-        const b = state.placed.find((m) => m.uid === c.toUid);
-        if (!a || !b) return;
-        const ra = massPixelRect(a);
-        const rb = massPixelRect(b);
-        const ax = ra.x + ra.w / 2;
-        const ay = ra.y + ra.h / 2;
-        const bx = rb.x + rb.w / 2;
-        const by = rb.y + rb.h / 2;
-
-        ctx.save();
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
-        ctx.stroke();
-
-        ctx.fillStyle = "#0b1017";
-        ctx.fillRect((ax + bx) / 2 - 22, (ay + by) / 2 - 9, 44, 16);
-        ctx.fillStyle = "#fde047";
-        ctx.font = "bold 10px sans-serif";
-        ctx.fillText("연결통로", (ax + bx) / 2 - 18, (ay + by) / 2 + 3);
-        ctx.restore();
-      });
-
-      // 배치된 매스
-      state.placed.forEach((m) => {
-        const mr = massPixelRect(m);
-        const conflict = hasAssetConflict(m);
-        const isPending = state.pendingCorridorFromUid === m.uid;
-
-        ctx.fillStyle = m.color + "cc";
-        ctx.fillRect(mr.x, mr.y, mr.w, mr.h);
-
-        ctx.strokeStyle = conflict ? "#ef4444" : (isPending ? "#facc15" : "#f8fafc");
-        ctx.lineWidth = (conflict || isPending) ? 2.5 : 1.5;
-        ctx.strokeRect(mr.x, mr.y, mr.w, mr.h);
-
-        ctx.fillStyle = "#06101a";
-        ctx.font = "bold 11px sans-serif";
-        ctx.fillText(m.name, mr.x + 6, mr.y + 16);
-      });
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      const pos = getPointerPos(e);
-
-      for (let i = state.placed.length - 1; i >= 0; i--) {
-        const m = state.placed[i];
-        const mr = massPixelRect(m);
-        if (pos.x >= mr.x && pos.x <= mr.x + mr.w && pos.y >= mr.y && pos.y <= mr.y + mr.h) {
-          if (state.corridorMode) {
-            if (!state.pendingCorridorFromUid) {
-              state.pendingCorridorFromUid = m.uid;
-            } else if (state.pendingCorridorFromUid !== m.uid) {
-              const exists = state.corridors.some(
-                (c) =>
-                  (c.fromUid === state.pendingCorridorFromUid && c.toUid === m.uid) ||
-                  (c.fromUid === m.uid && c.toUid === state.pendingCorridorFromUid)
-              );
-              if (!exists) {
-                state.corridors.push({ fromUid: state.pendingCorridorFromUid, toUid: m.uid });
+  function evaluateStageRule(st, grid) {
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    if (st.ruleType === "courtyard" || st.ruleType === "dual_court") {
+      let enclosed = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (cellHasZone(grid[y][x], "garden")) {
+            let walls = 0;
+            dirs.forEach(([dy, dx]) => {
+              const ny = y + dy, nx = x + dx;
+              if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
+                const neighbor = grid[ny][nx];
+                if (cellHasZone(neighbor, "entry") || cellHasZone(neighbor, "main") || cellHasZone(neighbor, "sub")) walls++;
               }
-              state.pendingCorridorFromUid = null;
-            } else {
-              state.pendingCorridorFromUid = null;
-            }
-            evaluateAndRender();
-            draw();
-            return;
+            });
+            if (walls >= 3) enclosed++;
           }
-
-          state.draggingId = m.uid;
-          state.dragOffset = { x: pos.x - mr.x, y: pos.y - mr.y };
-          canvas.setPointerCapture(e.pointerId);
-          return;
         }
+      }
+      return enclosed >= 1 ? 15 : 4;
+    }
+    if (st.ruleType === "bridge") {
+      let mainCnt = 0, subCnt = 0, entryCnt = 0, gardenCnt = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = grid[y][x];
+          if (cellHasZone(cell, "main")) mainCnt++;
+          if (cellHasZone(cell, "sub")) subCnt++;
+          if (cellHasZone(cell, "entry")) entryCnt++;
+          if (cellHasZone(cell, "garden")) gardenCnt++;
+        }
+      }
+      let pts = 0;
+      if (mainCnt >= 4 && subCnt >= 3) pts += 6;
+      if (entryCnt >= 1 && entryCnt <= 3) pts += 5;
+      if (gardenCnt >= 4) pts += 4;
+      return pts;
+    }
+    if (st.ruleType === "stepped") {
+      let northSum = 0, northCnt = 0, southSum = 0, southCnt = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const h = getCellHeight(grid[y][x]);
+          if (h > 0) {
+            if (y <= 3) { northSum += h; northCnt++; }
+            else { southSum += h; southCnt++; }
+          }
+        }
+      }
+      const nAvg = northCnt ? northSum / northCnt : 0;
+      const sAvg = southCnt ? southSum / southCnt : 0;
+      if (nAvg > 0 && sAvg > 0 && Math.abs(nAvg - sAvg) >= 0.7) return 15;
+      if (nAvg > 0 || sAvg > 0) return 8;
+      return 3;
+    }
+    if (st.ruleType === "lshape") {
+      let buildEdge = 0, gardenCnt = 0, mainAdjGarden = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = grid[y][x];
+          if ((y <= 1 || y >= 6 || x <= 2 || x >= 5) &&
+              (cellHasZone(cell, "entry") || cellHasZone(cell, "main") || cellHasZone(cell, "sub"))) buildEdge++;
+          if (cellHasZone(cell, "garden")) gardenCnt++;
+          if (cellHasZone(cell, "main")) {
+            dirs.forEach(([dy, dx]) => {
+              const ny = y + dy, nx = x + dx;
+              if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && cellHasZone(grid[ny][nx], "garden")) {
+                mainAdjGarden++;
+              }
+            });
+          }
+        }
+      }
+      let pts = 0;
+      if (buildEdge >= 8) pts += 6;
+      if (gardenCnt >= 4) pts += 5;
+      if (mainAdjGarden >= 3) pts += 4;
+      return pts;
+    }
+    if (st.ruleType === "core" || st.ruleType === "pilotis") {
+      let h3Main = 0, coreCnt = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const c = grid[y][x];
+          if (Array.isArray(c.floors) && c.floors[2] === "main") h3Main++;
+          if (cellHasZone(c, "entry") || cellHasZone(c, "sub")) coreCnt++;
+        }
+      }
+      let pts = 0;
+      if (h3Main >= 6) pts += 9;
+      else if (h3Main >= 3) pts += 5;
+      if (coreCnt >= 2 && coreCnt <= 6) pts += 6;
+      return pts;
+    }
+    if (st.ruleType === "separation") {
+      let subTouchesEntry = false;
+      let gardenBuffer = 0;
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = grid[y][x];
+          if (cellHasZone(cell, "garden")) gardenBuffer++;
+          if (cellHasZone(cell, "sub")) {
+            dirs.forEach(([dy, dx]) => {
+              const ny = y + dy, nx = x + dx;
+              if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && cellHasZone(grid[ny][nx], "entry")) {
+                subTouchesEntry = true;
+              }
+            });
+          }
+        }
+      }
+      let pts = 0;
+      if (!subTouchesEntry) pts += 9;
+      if (gardenBuffer >= 4) pts += 6;
+      return pts;
+    }
+    return 8;
+  }
+
+  let currentStageIdx = 0;
+  let selectedZone = "entry";
+  let selectedHeight = 1;
+  let isDrawing = false;
+  let lastPaintKey = null;
+  let pendingSnapshot = null;
+  let strokeErase = false;
+  let eraseModeActive = false;
+  let unlockedExtraHints = 0;
+  let attempts = 0;
+  let stageSolved = false;
+  let lastHintChecks = null;
+
+  let sectionVisible = true;
+  let sectionAxis = "row";
+  let sectionIndex = 2;
+
+  const STAGE_TIME_LIMIT = 600;
+  let remainingSeconds = STAGE_TIME_LIMIT;
+  let timerInterval = null;
+
+  function formatTime(sec) {
+    const abs = Math.abs(sec);
+    const m = String(Math.floor(abs / 60)).padStart(2, "0");
+    const s = String(abs % 60).padStart(2, "0");
+    return sec < 0 ? `-${m}:${s}` : `${m}:${s}`;
+  }
+
+  function startStageTimer() {
+    clearInterval(timerInterval);
+    remainingSeconds = STAGE_TIME_LIMIT;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      if (stageSolved || trust <= 0) return;
+      remainingSeconds--;
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function resumeStageTimer() {
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      if (stageSolved || trust <= 0) return;
+      remainingSeconds--;
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById("timerText");
+    const pill = document.getElementById("timerPill");
+    if (!el || !pill) return;
+    el.textContent = formatTime(remainingSeconds);
+    pill.classList.toggle("timer-warn", remainingSeconds <= 60);
+  }
+
+  let bestScores = storageGet("arch_mock_scores", {});
+  let playerNick = storageGet("arch_mock_nick", "내 기록");
+  let importedRivals = storageGet("arch_mock_rivals", []);
+  const SUPABASE_URL = "https://zlkvaamynyjksdihwajz.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zJ8ztrfhlEv8YYHuDm3vrw_0quLqt2U";
+  let supabaseClient = null;
+  let supabaseUser = null;
+  let supabaseInitPromise = null;
+  let onlineLeaderboard = [];
+  let onlineStatus = "온라인 랭킹 연결 준비 중...";
+  let onlineRefreshBusy = false;
+  const MAX_TRUST = 5;
+  let trust = MAX_TRUST;
+  let peekUsed = false;
+  let peekTimer = null;
+  let gridState = createEmptyGrid();
+  let undoStack = [];
+
+  const stageSelect = document.getElementById("stageSelect");
+  const planGridEl = document.getElementById("planGrid");
+  const hintListEl = document.getElementById("hintList");
+  const typologyPillEl = document.getElementById("typologyPill");
+  const clientNameEl = document.getElementById("clientName");
+  const clientCommentEl = document.getElementById("clientComment");
+  const praiseBadgesEl = document.getElementById("praiseBadges");
+  const moodChipEl = document.getElementById("moodChip");
+  const characterFrameEl = document.getElementById("characterFrame");
+  const clientSvgEl = document.getElementById("clientSvg");
+  const currentScoreEl = document.getElementById("currentScore");
+  const scorePillEl = document.getElementById("scorePill");
+  const attemptCountEl = document.getElementById("attemptCount");
+  const stageClearedBadgeEl = document.getElementById("stageClearedBadge");
+  const undoBtn = document.getElementById("undoBtn");
+  const sectionCanvas = document.getElementById("sectionCanvas");
+  const secCtx = sectionCanvas.getContext("2d");
+
+  function renderSiteFeatureBar() {
+    const st = STAGES[currentStageIdx];
+    const bar = document.getElementById("siteFeatureBar");
+    if (!bar) return;
+    const chips = [];
+    if ((st.protectedTrees || []).length > 0) {
+      chips.push(`<span class="feature-chip tree">🌳 보호수목 ${st.protectedTrees.length}칸 보존</span>`);
+    }
+    if ((st.pondCoords || []).length > 0) {
+      chips.push(`<span class="feature-chip pond">💧 기존 연못 ${st.pondCoords.length}칸 보존</span>`);
+    }
+    if (st.corridorAxis === "ns") {
+      chips.push(`<span class="feature-chip corridor">↕ 남·북 연결통로 필수</span>`);
+    } else if (st.corridorAxis === "ew") {
+      chips.push(`<span class="feature-chip corridor">↔ 동·서 연결통로 필수</span>`);
+    }
+    if (chips.length > 0) {
+      bar.style.display = "flex";
+      bar.innerHTML = chips.join("");
+    } else {
+      bar.style.display = "none";
+      bar.innerHTML = "";
+    }
+  }
+
+  function renderQuickBriefCard() {
+    const st = STAGES[currentStageIdx];
+    const bodyEl = document.getElementById("quickBriefBody");
+    const checksEl = document.getElementById("quickChecks");
+    if (!bodyEl || !checksEl) return;
+
+    const labels = trackMode === "nonmajor"
+      ? ["1교시 땅조건", "2교시 배치·길", "3교시 층높이"]
+      : ["1교시 법규", "2교시 동선", "3교시 단면"];
+
+    checksEl.innerHTML = labels.map((lbl, i) => {
+      let cls = "q-chip";
+      if (lastHintChecks && typeof lastHintChecks[i] === "boolean") {
+        cls += lastHintChecks[i] ? " ok" : " fail";
+      }
+      return `<span class="${cls}">${lbl}</span>`;
+    }).join("");
+
+    const lines = st.baseHints.map((txt) => `<div>• ${formatHintByMode(txt)}</div>`);
+    for (let i = 0; i < unlockedExtraHints; i++) {
+      lines.push(`<div style="color:var(--accent-dark); font-weight:700;">• [보충] ${formatHintByMode(st.extraHints[i])}</div>`);
+    }
+    bodyEl.innerHTML = lines.join("");
+  }
+
+  function initSectionControls() {
+    const idxSel = document.getElementById("sectionIndexSelect");
+    idxSel.innerHTML = "";
+    for (let i = 0; i < GRID_SIZE; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = sectionAxis === "row" ? `행 ${i} (${i === 0 ? "북측" : i === 7 ? "남측" : "내부"})` : `열 ${i} (${i === 0 ? "서측" : i === 7 ? "동측" : "내부"})`;
+      if (i === sectionIndex) opt.selected = true;
+      idxSel.appendChild(opt);
+    }
+  }
+
+  function resizeSectionCanvas() {
+    const wrap = document.getElementById("sectionCanvasWrap");
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    sectionCanvas.width = Math.max(100, rect.width) * dpr;
+    sectionCanvas.height = Math.max(80, rect.height) * dpr;
+    secCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawSectionView() {
+    const wrap = document.getElementById("sectionCanvasWrap");
+    const summaryEl = document.getElementById("sectionSummary");
+    if (!wrap || !sectionVisible) {
+      if (wrap) wrap.style.display = "none";
+      if (summaryEl) summaryEl.textContent = "단면 뷰가 숨겨져 있습니다.";
+      return;
+    }
+    wrap.style.display = "block";
+    resizeSectionCanvas();
+    const rect = wrap.getBoundingClientRect();
+    const w = rect.width || 320;
+    const h = rect.height || 132;
+    secCtx.clearRect(0, 0, w, h);
+
+    const groundY = h - 22;
+    const padX = 14;
+    const stepW = (w - padX * 2) / GRID_SIZE;
+    const floorH = Math.max(16, Math.floor((h - 34) / 3));
+
+    secCtx.strokeStyle = "#1e2229";
+    secCtx.lineWidth = 1.5;
+    secCtx.beginPath();
+    secCtx.moveTo(padX - 6, groundY);
+    secCtx.lineTo(w - padX + 6, groundY);
+    secCtx.stroke();
+
+    const st = STAGES[currentStageIdx];
+    const restrictedSet = getStageRestrictedSet(st);
+    const treeSet = getStageTreeSet(st);
+    const pondSet = getStagePondSet(st);
+
+    let maxH = 0;
+    let builtCount = 0;
+    const zoneSet = new Set();
+
+    const fillMap = {
+      entry: "#e89b3c",
+      main: "#3b6ea5",
+      sub: "#6b7280",
+      garden: "#68ba84"
+    };
+
+    for (let i = 0; i < GRID_SIZE; i++) {
+      const y = sectionAxis === "row" ? sectionIndex : i;
+      const x = sectionAxis === "row" ? i : sectionIndex;
+      const cell = gridState[y][x];
+      const cellH = getCellHeight(cell);
+      const x0 = padX + i * stepW + 2;
+      const bw = Math.max(8, stepW - 4);
+      const key = `${y},${x}`;
+
+      if (restrictedSet.has(key)) {
+        secCtx.fillStyle = "rgba(200, 90, 50, 0.14)";
+        secCtx.fillRect(x0, groundY - 8, bw, 8);
+      }
+      if (pondSet.has(key)) {
+        secCtx.fillStyle = "#4fa3db";
+        secCtx.fillRect(x0, groundY - 5, bw, 7);
+      }
+      if (treeSet.has(key)) {
+        const tx = x0 + bw / 2;
+        secCtx.strokeStyle = "#5c3d28";
+        secCtx.lineWidth = 2;
+        secCtx.beginPath();
+        secCtx.moveTo(tx, groundY);
+        secCtx.lineTo(tx, groundY - 14);
+        secCtx.stroke();
+        secCtx.fillStyle = "#2a7b5c";
+        secCtx.beginPath();
+        secCtx.arc(tx, groundY - 18, 7, 0, Math.PI * 2);
+        secCtx.fill();
+      }
+
+      if (cellH > 0) {
+        builtCount++;
+        if (cellH > maxH) maxH = cellH;
+        for (let f = 0; f < cellH; f++) {
+          const z = cell.floors[f] || getCellPrimaryZone(cell);
+          if (z) zoneSet.add(z);
+          const by = groundY - (f + 1) * floorH;
+          secCtx.fillStyle = fillMap[z] || "#3b6ea5";
+          secCtx.fillRect(x0, by, bw, floorH - 2);
+          secCtx.strokeStyle = "#1e2229";
+          secCtx.lineWidth = 1;
+          secCtx.strokeRect(x0, by, bw, floorH - 2);
+        }
+      } else if (cell.garden && !pondSet.has(key)) {
+        zoneSet.add("garden");
+        secCtx.fillStyle = "#68ba84";
+        secCtx.fillRect(x0, groundY - 6, bw, 6);
+      }
+
+      secCtx.fillStyle = "#5b626e";
+      secCtx.font = "9.5px sans-serif";
+      secCtx.textAlign = "center";
+      const axisTag = sectionAxis === "row" ? `X${i}` : `Y${i}`;
+      secCtx.fillText(axisTag, x0 + bw / 2, h - 6);
+    }
+
+    const lineLabel = sectionAxis === "row" ? `남-북 절단(행 ${sectionIndex})` : `동-서 절단(열 ${sectionIndex})`;
+    const zonesText = zoneSet.size > 0 ? Array.from(zoneSet).map((z) => ({ entry: "로비", main: "메인", sub: "서브", garden: "정원" }[z] || z)).join("·") : "없음";
+    summaryEl.textContent = `${lineLabel} · 매스 ${builtCount}칸 · 최고 ${maxH > 0 ? maxH + "F" : "-"} · 구성: ${zonesText}`;
+  }
+
+  const RANKS = [[0, "인턴"], [4, "사원"], [8, "주임"], [13, "대리"], [18, "과장"], [22, "건축사(소장)"]];
+  function starsFor(score) {
+    const passLine = getPassThreshold();
+    if (!score || score < passLine) return 0;
+    if (score >= 95) return 3;
+    if (score >= 88) return 2;
+    return 1;
+  }
+  function totalStars() {
+    const validIds = new Set(STAGES.map((stage) => stage.id));
+    return Object.entries(bestScores).reduce((sum, [id, score]) =>
+      sum + (validIds.has(id) ? starsFor(score) : 0), 0);
+  }
+  function avgBestScore() {
+    const passLine = getPassThreshold();
+    const validIds = new Set(STAGES.map((stage) => stage.id));
+    const vals = Object.entries(bestScores)
+      .filter(([id, value]) => validIds.has(id) && value >= passLine)
+      .map(([, value]) => value);
+    if (vals.length === 0) return 0;
+    return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+  }
+  function rankFor(stars) {
+    let name = RANKS[0][1];
+    RANKS.forEach(([min, r]) => { if (stars >= min) name = r; });
+    return name;
+  }
+  function updateRank() {
+    const t = totalStars();
+    document.getElementById("rankLabel").textContent = rankFor(t);
+    document.getElementById("starTotal").textContent = `★${t}`;
+  }
+
+  async function ensureSupabaseUser() {
+    if (supabaseUser && supabaseClient) return supabaseUser;
+    if (supabaseInitPromise) return supabaseInitPromise;
+    supabaseInitPromise = (async () => {
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        throw new Error("Supabase 라이브러리를 불러오지 못했습니다.");
+      }
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
+        });
+      }
+      const sessionResult = await supabaseClient.auth.getSession();
+      if (sessionResult.error) throw sessionResult.error;
+      let session = sessionResult.data.session;
+      if (!session) {
+        const signInResult = await supabaseClient.auth.signInAnonymously();
+        if (signInResult.error) throw signInResult.error;
+        session = signInResult.data.session;
+      }
+      if (!session || !session.user) throw new Error("익명 사용자 인증에 실패했습니다.");
+      supabaseUser = session.user;
+      return supabaseUser;
+    })();
+    try {
+      return await supabaseInitPromise;
+    } finally {
+      supabaseInitPromise = null;
+    }
+  }
+
+  async function saveOnlineRecord() {
+    const user = await ensureSupabaseUser();
+    const stars = totalStars();
+    const avg = avgBestScore();
+    if (stars <= 0 && avg <= 0) return;
+    const { error } = await supabaseClient.from("leaderboard").upsert({
+      user_id: user.id,
+      nickname: String(playerNick || "건축가").trim().slice(0, 12) || "건축가",
+      total_stars: stars,
+      avg_score: avg,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+  }
+
+  async function refreshOnlineLeaderboard() {
+    if (onlineRefreshBusy) return;
+    onlineRefreshBusy = true;
+    onlineStatus = "Supabase에 연결하는 중...";
+    renderLeaderboard();
+    try {
+      await ensureSupabaseUser();
+      await saveOnlineRecord();
+      const { data, error } = await supabaseClient
+        .from("leaderboard")
+        .select("user_id,nickname,total_stars,avg_score,updated_at")
+        .order("total_stars", { ascending: false })
+        .order("avg_score", { ascending: false })
+        .order("updated_at", { ascending: true })
+        .limit(100);
+      if (error) throw error;
+      onlineLeaderboard = Array.isArray(data) ? data : [];
+      onlineStatus = `온라인 연결됨 · 전체 ${onlineLeaderboard.length}명`;
+    } catch (error) {
+      onlineStatus = `오프라인/로컬 모드 (${error && error.message ? error.message.slice(0, 60) : "연결 대기"})`;
+    } finally {
+      onlineRefreshBusy = false;
+      renderLeaderboard();
+    }
+  }
+
+  function renderLeaderboard() {
+    const nickInput = document.getElementById("playerNickInput");
+    if (nickInput) nickInput.value = playerNick;
+    const currentUserId = supabaseUser ? supabaseUser.id : null;
+    const onlineEntries = onlineLeaderboard.map((r) => ({
+      name: String(r.nickname || "건축가").slice(0, 12),
+      stars: Math.max(0, Number(r.total_stars) || 0),
+      avg: Math.max(0, Number(r.avg_score) || 0),
+      isMe: !!currentUserId && r.user_id === currentUserId,
+      source: "online",
+      rivalIdx: -1
+    }));
+    const hasMyOnlineRecord = onlineEntries.some((e) => e.isMe);
+    const entries = [
+      ...onlineEntries,
+      ...importedRivals.map((r, idx) => ({ ...r, isMe: false, source: "code", rivalIdx: idx })),
+      ...(!hasMyOnlineRecord ? [{ name: `${playerNick} (나)`, stars: totalStars(), avg: avgBestScore(), isMe: true, source: "local", rivalIdx: -1 }] : [])
+    ];
+    entries.sort((a, b) => (b.stars - a.stars) || (b.avg - a.avg));
+
+    const tbody = document.getElementById("lbTableBody");
+    tbody.innerHTML = entries.map((e, i) => `
+      <tr class="${e.isMe ? "lb-row-me" : ""}">
+        <td>${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
+        <td>${escapeHtml(e.name)}</td>
+        <td>${rankFor(e.stars)}</td>
+        <td>★ ${e.stars}</td>
+        <td>${e.avg > 0 ? e.avg + "%" : "-"}</td>
+        <td>${e.source === "code" ? `<button type="button" class="lb-del-btn" data-del-idx="${e.rivalIdx}" title="기록 삭제">×</button>` : ""}</td>
+      </tr>
+    `).join("");
+
+    tbody.querySelectorAll(".lb-del-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.delIdx);
+        if (!Number.isNaN(idx) && idx >= 0) {
+          importedRivals.splice(idx, 1);
+          storageSet("arch_mock_rivals", importedRivals);
+          renderLeaderboard();
+          showToast("등록된 기록을 삭제했습니다.");
+        }
+      });
+    });
+
+    const statusEl = document.getElementById("lbOnlineStatus");
+    if (statusEl) statusEl.textContent = onlineStatus;
+    const emptyNote = document.getElementById("lbEmptyNote");
+    if (emptyNote) emptyNote.textContent = "순위는 누적 별 개수, 평균 점수 순으로 집계됩니다.";
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function buildShareToken() {
+    const payload = { n: playerNick, s: totalStars(), a: avgBestScore() };
+    return "ARCH-" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  }
+
+  function importShareToken(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("ARCH-")) return false;
+    try {
+      const data = JSON.parse(decodeURIComponent(escape(atob(trimmed.slice(5)))));
+      if (typeof data.n !== "string" || typeof data.s !== "number") return false;
+      const cleanName = data.n.slice(0, 14);
+      const existingIdx = importedRivals.findIndex((r) => r.name === cleanName);
+      const record = { name: cleanName, stars: Math.max(0, Math.min(999, data.s)), avg: Number(data.a) || 0 };
+      if (existingIdx >= 0) importedRivals[existingIdx] = record;
+      else importedRivals.push(record);
+      storageSet("arch_mock_rivals", importedRivals);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function pushUndoSnapshot(snapshot) {
+    undoStack.push(snapshot || cloneGrid(gridState));
+    if (undoStack.length > 30) undoStack.shift();
+    undoBtn.disabled = undoStack.length === 0;
+  }
+
+  function performUndo() {
+    if (undoStack.length === 0) return;
+    gridState = undoStack.pop();
+    undoBtn.disabled = undoStack.length === 0;
+    sfxErase();
+    updateAreaStats();
+    renderGrid();
+    draw3DMass();
+    drawSectionView();
+  }
+
+  function countSiteViolations(st, grid) {
+    const restrictedSet = getStageRestrictedSet(st);
+    const treeSet = getStageTreeSet(st);
+    const pondSet = getStagePondSet(st);
+    let lawViolations = 0;
+    let natureViolations = 0;
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const key = `${y},${x}`;
+        if (getCellHeight(grid[y][x]) > 0) {
+          if (restrictedSet.has(key)) lawViolations++;
+          if (treeSet.has(key) || pondSet.has(key)) natureViolations++;
+        }
+      }
+    }
+    return { lawViolations, natureViolations, total: lawViolations + natureViolations };
+  }
+
+  function updateAreaStats() {
+    const st = STAGES[currentStageIdx];
+    const maxFp = st.maxFootprint || 18;
+    let footprint = 0, grossFloors = 0, maxFloor = 0;
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cell = gridState[y][x];
+        const h = getCellHeight(cell);
+        if (h > 0) {
+          footprint++;
+          if (h > maxFloor) maxFloor = h;
+        }
+        cell.floors.forEach((f) => { if (f) grossFloors++; });
+      }
+    }
+    const fpEl = document.getElementById("statFootprint");
+    fpEl.textContent = footprint;
+    fpEl.classList.toggle("over-limit", footprint > maxFp);
+    document.getElementById("statMaxFootprint").textContent = maxFp;
+    document.getElementById("statGross").textContent = grossFloors;
+    document.getElementById("statMaxFloor").textContent = maxFloor > 0 ? `${maxFloor}F` : "-";
+
+    const { lawViolations, natureViolations } = countSiteViolations(st, gridState);
+    const badge = document.getElementById("lawViolationBadge");
+    if (natureViolations > 0) {
+      badge.textContent = `⚠️ 수목/연못 침범 ${natureViolations}칸`;
+      badge.style.color = "#c82d2d";
+    } else if (lawViolations > 0) {
+      badge.textContent = `⚠️ 법규위반 ${lawViolations}칸`;
+      badge.style.color = "#c82d2d";
+    } else if (footprint > maxFp) {
+      badge.textContent = `⚠️ 건폐초과 (+${footprint - maxFp}칸)`;
+      badge.style.color = "#c82d2d";
+    } else {
+      badge.textContent = "법규·현장 준수 중";
+      badge.style.color = "var(--success)";
+    }
+  }
+
+  function renderCharacter(mood = "idle") {
+    const cfg = CHARACTER_STYLES[currentStageIdx % CHARACTER_STYLES.length];
+    moodChipEl.className = "mood-chip";
+    if (mood === "happy") { moodChipEl.textContent = "복합 합격!"; moodChipEl.classList.add("happy"); }
+    else if (mood === "thinking") { moodChipEl.textContent = "보완 필요"; moodChipEl.classList.add("thinking"); }
+    else if (mood === "hint") { moodChipEl.textContent = "지문 보충"; }
+    else { moodChipEl.textContent = "검토 대기"; }
+
+    const eyesSvg = mood === "happy"
+      ? `<path d="M26 39 Q30 34 34 39" stroke="#1e2229" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M46 39 Q50 34 54 39" stroke="#1e2229" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+      : mood === "thinking"
+      ? `<line x1="25" y1="36" x2="34" y2="39" stroke="#1e2229" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="40" r="2.3" fill="#1e2229"/><line x1="55" y1="36" x2="46" y2="39" stroke="#1e2229" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="40" r="2.3" fill="#1e2229"/>`
+      : `<circle cx="30" cy="39" r="2.6" fill="#1e2229"/><circle cx="50" cy="39" r="2.6" fill="#1e2229"/>`;
+
+    const mouthSvg = mood === "happy"
+      ? `<path d="M32 49 Q40 58 48 49 Z" fill="#c85a32" stroke="#1e2229" stroke-width="1.8"/>`
+      : mood === "thinking"
+      ? `<path d="M34 52 Q40 48 46 52" stroke="#1e2229" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      : mood === "hint"
+      ? `<circle cx="40" cy="51" r="3.2" fill="#e89b3c" stroke="#1e2229" stroke-width="1.6"/>`
+      : `<path d="M34 50 Q40 55 46 50" stroke="#1e2229" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+    const glassesSvg = cfg.glasses
+      ? `<rect x="23" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1e2229" stroke-width="2"/><rect x="43" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1e2229" stroke-width="2"/><line x1="37" y1="39" x2="43" y2="39" stroke="#1e2229" stroke-width="2"/>`
+      : "";
+
+    const bunSvg = cfg.style === "bun"
+      ? `<circle cx="40" cy="11" r="7" fill="${cfg.hair}" stroke="#1e2229" stroke-width="2"/>`
+      : "";
+
+    clientSvgEl.innerHTML = `
+      ${bunSvg}
+      <path d="M16 84 C16 67, 26 62, 40 62 C54 62, 64 67, 64 84 Z" fill="${cfg.shirt}" stroke="#1e2229" stroke-width="2.2"/>
+      <polygon points="37,63 43,63 40,76" fill="#fffdf9" stroke="#1e2229" stroke-width="1.5"/>
+      <rect x="22" y="22" width="36" height="36" rx="15" fill="#f7d5b8" stroke="#1e2229" stroke-width="2.2"/>
+      <path d="M21 35 C21 17, 59 17, 59 35 C56 27, 46 25, 40 27 C33 25, 24 27, 21 35 Z" fill="${cfg.hair}" stroke="#1e2229" stroke-width="2"/>
+      ${eyesSvg}${glassesSvg}${mouthSvg}
+    `;
+
+    characterFrameEl.classList.remove("bob");
+    void characterFrameEl.offsetWidth;
+    characterFrameEl.classList.add("bob");
+  }
+
+  function initStageSelect() {
+    stageSelect.innerHTML = "";
+    STAGES.forEach((st, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      const stars = starsFor(bestScores[st.id]);
+      opt.textContent = st.title + (stars ? " " + "★".repeat(stars) : "");
+      stageSelect.appendChild(opt);
+    });
+    updateRank();
+  }
+
+  function renderTrust() {
+    document.getElementById("trustHearts").innerHTML = Array.from({ length: MAX_TRUST }, (_, i) =>
+      i < trust ? "♥" : `<span class="lost">♥</span>`
+    ).join("");
+  }
+
+  function loadStage(idx) {
+    currentStageIdx = idx;
+    stageSelect.value = idx;
+    gridState = createEmptyGrid();
+    undoStack = [];
+    undoBtn.disabled = true;
+    unlockedExtraHints = 0;
+    attempts = 0;
+    stageSolved = false;
+    lastHintChecks = null;
+    trust = MAX_TRUST;
+    peekUsed = false;
+    clearTimeout(peekTimer);
+    Array.from(planGridEl.children).forEach((c) => c.classList.remove("peek"));
+    renderTrust();
+    updatePeekButton();
+    updatePassTargetUI();
+    document.getElementById("feedbackList").innerHTML = "";
+
+    const st = STAGES[idx];
+    typologyPillEl.textContent = st.typology;
+    clientNameEl.textContent = st.client;
+    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(st.lawNote)}`;
+    clientCommentEl.textContent = trackMode === "nonmajor"
+      ? "빗금·보호수목·연못 구역을 피하고, 공간 배치와 층 높이를 자유롭게 구성해 제출해 보세요!"
+      : "1교시 법규·현장 보존, 2교시 배치·연결통로, 3교시 매스·단면 조건을 종합해 계획해 주세요!";
+    praiseBadgesEl.innerHTML = "";
+    currentScoreEl.textContent = "0%";
+    scorePillEl.classList.remove("cleared");
+    attemptCountEl.textContent = "0";
+    document.getElementById("scoreBreakdown").style.display = "none";
+
+    renderSiteFeatureBar();
+    updateClearedBadge();
+    updateAreaStats();
+    renderCharacter("idle");
+    renderGrid();
+    renderHints();
+    renderQuickBriefCard();
+    updateHintButtons();
+    draw3DMass();
+    drawSectionView();
+    startStageTimer();
+  }
+
+  function updateClearedBadge() {
+    const st = STAGES[currentStageIdx];
+    const passLine = getPassThreshold();
+    const best = bestScores[st.id];
+    stageClearedBadgeEl.textContent = best >= passLine ? `최고 기록 ${best}% (합격)` : best ? `최고 기록 ${best}%` : "";
+  }
+
+  function buildGridDOM() {
+    planGridEl.innerHTML = "";
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cell = document.createElement("div");
+        cell.className = "grid-cell";
+        cell.dataset.y = y;
+        cell.dataset.x = x;
+        cell.dataset.zone = "empty";
+        planGridEl.appendChild(cell);
+      }
+    }
+
+    planGridEl.addEventListener("pointerdown", (e) => {
+      const cell = e.target.closest(".grid-cell");
+      if (!cell) return;
+      e.preventDefault();
+      isDrawing = true;
+      lastPaintKey = null;
+      pendingSnapshot = cloneGrid(gridState);
+      strokeErase = e.button === 2;
+      applyCellPaint(Number(cell.dataset.y), Number(cell.dataset.x));
+    });
+
+    planGridEl.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el && el.closest(".grid-cell");
+      if (cell) applyCellPaint(Number(cell.dataset.y), Number(cell.dataset.x));
+    });
+
+    window.addEventListener("pointerup", () => {
+      isDrawing = false;
+      pendingSnapshot = null;
+      lastPaintKey = null;
+    });
+
+    planGridEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+
+  function applyCellPaint(y, x) {
+    const key = y * GRID_SIZE + x;
+    if (key === lastPaintKey) return;
+    lastPaintKey = key;
+
+    const cell = gridState[y][x];
+    const before = JSON.stringify(cell);
+    const erasing = strokeErase || eraseModeActive || selectedHeight === 0;
+
+    if (erasing) {
+      const topIdx = getTopFloorIndex(cell);
+      if (topIdx >= 0) cell.floors[topIdx] = null;
+      else cell.garden = false;
+    } else if (selectedZone === "garden") {
+      cell.floors = [null, null, null];
+      cell.garden = true;
+    } else {
+      const floorIdx = selectedHeight - 1;
+      for (let f = 0; f <= floorIdx; f++) {
+        if (f === floorIdx || !cell.floors[f]) cell.floors[f] = selectedZone;
+      }
+      cell.garden = false;
+    }
+
+    if (JSON.stringify(cell) === before) return;
+    if (erasing) sfxErase();
+    else sfxPlace(selectedZone === "garden" ? 0 : selectedHeight);
+
+    if (pendingSnapshot) {
+      pushUndoSnapshot(pendingSnapshot);
+      pendingSnapshot = null;
+    }
+
+    updateAreaStats();
+    renderGrid();
+    if (!erasing) replayAnim(planGridEl.children[key], "placed");
+    draw3DMass();
+    drawSectionView();
+  }
+
+  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", garden: "중정" };
+
+  function renderGrid() {
+    const st = STAGES[currentStageIdx];
+    const restrictedSet = getStageRestrictedSet(st);
+    const treeSet = getStageTreeSet(st);
+    const pondSet = getStagePondSet(st);
+    const cells = planGridEl.children;
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const cellEl = cells[y * GRID_SIZE + x];
+        const data = gridState[y][x];
+        const zone = getCellPrimaryZone(data);
+        const h = getCellHeight(data);
+        const coordKey = `${y},${x}`;
+
+        const isRestricted = restrictedSet.has(coordKey);
+        const isTree = treeSet.has(coordKey);
+        const isPond = pondSet.has(coordKey);
+        const isViolated = (isRestricted || isTree || isPond) && h > 0;
+
+        cellEl.dataset.zone = zone;
+        cellEl.classList.toggle("restricted", isRestricted);
+        cellEl.classList.toggle("site-tree", isTree);
+        cellEl.classList.toggle("site-pond", isPond);
+        cellEl.classList.toggle("violated", isViolated);
+        cellEl.classList.toggle("section-line-row", sectionVisible && sectionAxis === "row" && y === sectionIndex);
+        cellEl.classList.toggle("section-line-col", sectionVisible && sectionAxis === "col" && x === sectionIndex);
+
+        const topIdx = getTopFloorIndex(data);
+        let dotsHtml = "";
+        const underZones = [];
+        for (let f = 0; f < topIdx; f++) if (data.floors[f]) underZones.push(data.floors[f]);
+        if (underZones.length > 0) {
+          dotsHtml = `<span class="under-dots">${underZones
+            .map((z) => `<span class="under-dot" style="background:${DOT_COLORS[z] || "#fff"}"></span>`)
+            .join("")}</span>`;
+        }
+
+        if (zone === "empty") {
+          if (isTree) cellEl.innerHTML = `<span class="site-marker">🌳</span><span class="site-marker-sub">수목</span>`;
+          else if (isPond) cellEl.innerHTML = `<span class="site-marker">💧</span><span class="site-marker-sub">연못</span>`;
+          else cellEl.innerHTML = "";
+        } else if (zone === "garden") {
+          cellEl.innerHTML = `<span class="cell-tag">${isTree ? "🌳정원" : isPond ? "💧수변" : "정원"}</span>`;
+        } else {
+          cellEl.innerHTML = `${dotsHtml}<span class="cell-floor">${h}F</span><span class="cell-tag">${ZONE_SHORT[zone]}</span>`;
+        }
+      }
+    }
+  }
+
+  function renderHints() {
+    const st = STAGES[currentStageIdx];
+    hintListEl.innerHTML = "";
+    const labels = trackMode === "nonmajor"
+      ? ["땅 조건·보존구역", "배치·연결길·마당", "층 높이·모양 구성"]
+      : ["1교시 · 법규·현장보존", "2교시 · 배치·연결통로·조경", "3교시 · 매스·층별·단면"];
+    st.baseHints.forEach((txt, i) => {
+      const li = document.createElement("li");
+      li.className = "hint-item";
+      let statusBadge = "";
+      if (lastHintChecks && typeof lastHintChecks[i] === "boolean") {
+        const passed = lastHintChecks[i];
+        li.classList.add(passed ? "ok" : "fail");
+        statusBadge = `<span class="check-pill ${passed ? "ok" : "fail"}">${passed ? "✓ 충족" : "✕ 보완필요"}</span>`;
+      }
+      li.innerHTML = `<div class="hint-top"><span class="hint-badge">${labels[i] || `설계 조건 ${i + 1}`}</span>${statusBadge}</div><div>${formatHintByMode(txt)}</div>`;
+      hintListEl.appendChild(li);
+    });
+    for (let i = 0; i < unlockedExtraHints; i++) {
+      const li = document.createElement("li");
+      li.className = "hint-item bonus";
+      li.innerHTML = `<div class="hint-top"><span class="hint-badge">추가 보충 지문 ${i + 1}</span></div><div>${formatHintByMode(st.extraHints[i])}</div>`;
+      hintListEl.appendChild(li);
+    }
+    renderQuickBriefCard();
+  }
+
+  function updateHintButtons() {
+    const st = STAGES[currentStageIdx];
+    const remain = st.extraHints.length - unlockedExtraHints;
+    const pcBtn = document.getElementById("pcHintBtn");
+    const mobBtn = document.getElementById("mobileHintBtn");
+
+    if (remain > 0) {
+      pcBtn.disabled = false;
+      mobBtn.disabled = false;
+      pcBtn.textContent = `추가 지문 (${remain}개 남음)`;
+      mobBtn.textContent = `추가 지문 (${remain})`;
+    } else {
+      pcBtn.disabled = true;
+      mobBtn.disabled = true;
+      pcBtn.textContent = "지문 모두 공개됨";
+      mobBtn.textContent = "지문 소진";
+    }
+  }
+
+  function requestExtraHint() {
+    const st = STAGES[currentStageIdx];
+    if (unlockedExtraHints < st.extraHints.length) {
+      unlockedExtraHints++;
+      sfxHint();
+      renderHints();
+      updateHintButtons();
+      renderCharacter("hint");
+      const msg = formatHintByMode(st.extraHints[unlockedExtraHints - 1]);
+      clientCommentEl.textContent = `보충 조건을 안내합니다: "${msg}"`;
+      document.getElementById("quickBriefCard")?.classList.remove("collapsed");
+      showToast(`추가 지문 공개: ${msg.slice(0, 36)}...`);
+    }
+  }
+
+  function updatePeekButton() {
+    const b = document.getElementById("peekBtn");
+    b.disabled = peekUsed;
+    b.textContent = peekUsed ? "엿보기 사용함" : "엿보기 (-3)";
+  }
+
+  function targetCellsFor(st) {
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
+    const out = [];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) out.push({ zone: charMap[st.target[y][x]], height: st.heights[y][x] });
+    }
+    return out;
+  }
+
+  function startPeek() {
+    if (peekUsed) return;
+    peekUsed = true;
+    updatePeekButton();
+    switchTab("plan");
+    sfxHint();
+    const cells = targetCellsFor(STAGES[currentStageIdx]);
+    Array.from(planGridEl.children).forEach((c, i) => c.classList.toggle("peek", cells[i].height > 0));
+    showToast("기준 배치 윤곽을 2.5초간 엿봅니다 (보너스 -3)");
+    peekTimer = setTimeout(() => {
+      Array.from(planGridEl.children).forEach((c) => c.classList.remove("peek"));
+    }, 2500);
+  }
+
+  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", garden: "중정/외부공간이" };
+
+  function buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry, corridorStatus) {
+    const tips = [];
+    if (natureViolations > 0) {
+      tips.push(formatFeedbackByMode(`[1교시 보존위반] 대지 내 보호수목·기존 연못 구역에 매스 ${natureViolations}칸이 침범했습니다.`));
+    }
+    if (lawViolations > 0) {
+      tips.push(formatFeedbackByMode(`[1교시 법규위반] 대지 빗금 제한구역(이격·가각·공지)에 매스 ${lawViolations}칸이 침범했습니다.`));
+    }
+    if (pBuild > maxFp) {
+      tips.push(formatFeedbackByMode(`[1교시 건폐초과] 건축면적이 최대 허용치(${maxFp}칸)를 ${pBuild - maxFp}칸 초과했습니다.`));
+    }
+    if (corridorStatus.required && !corridorStatus.connected) {
+      const dirTxt = st.corridorAxis === "ns" ? "남측과 북측" : "동측과 서측";
+      tips.push(formatFeedbackByMode(`[2교시 연결통로] ${dirTxt} 매스 영역이 단절되어 있습니다. 실내 연결통로로 끊김 없이 이어주세요.`));
+    }
+    if (!entryConnectedToMain) {
+      tips.push(formatFeedbackByMode("[2교시 동선] 진입/로비가 메인 공간과 직접 연결되지 않았습니다."));
+    }
+    if (st.ruleType === "separation" && !subSeparatedFromEntry) {
+      tips.push(formatFeedbackByMode("[2교시 동선분리] 관리·지원(서브) 영역이 주진입 로비와 직접 맞닿아 동선이 혼재되었습니다."));
+    }
+    zoneReport.filter((r) => r.type === "missing").forEach((r) =>
+      tips.push(formatFeedbackByMode(`[2교시 조닝누락] ${ZONE_SUBJ[r.z]} 계획안에 반영되지 않았습니다.`))
+    );
+    zoneReport
+      .filter((r) => r.type === "offset" && r.dist >= 1.3)
+      .sort((a, b) => b.dist - a.dist)
+      .slice(0, 1)
+      .forEach((r) => {
+        const ns = r.dy <= -0.8 ? "북" : r.dy >= 0.8 ? "남" : "";
+        const ew = r.dx <= -0.8 ? "서" : r.dx >= 0.8 ? "동" : "";
+        if (ns || ew) tips.push(formatFeedbackByMode(`[2교시 방위] ${ZONE_SUBJ[r.z]} 지문 조건 대비 조금 더 ${ns}${ew}측에 배치되어야 합니다.`));
+      });
+    if (pAvgH - tAvgH > 0.35) tips.push(formatFeedbackByMode("[3교시 단면·층수] 평균 층고가 지문 의도보다 높게 계획되었습니다."));
+    else if (tAvgH - pAvgH > 0.35) tips.push(formatFeedbackByMode("[3교시 단면·층수] 주요 볼륨의 층수를 한 층 더 높여 입체 위계를 잡아보세요."));
+    return tips.slice(0, 4);
+  }
+
+  function evaluateDesign() {
+    if (stageSolved || trust <= 0) return;
+    const st = STAGES[currentStageIdx];
+    const passLine = getPassThreshold();
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
+
+    const targetGrid = Array.from({ length: GRID_SIZE }, (_, y) =>
+      Array.from({ length: GRID_SIZE }, (_, x) => ({
+        zone: charMap[st.target[y][x]],
+        height: st.heights[y][x]
+      }))
+    );
+
+    let pBuild = 0, tBuild = 0, pHeightSum = 0, tHeightSum = 0;
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const pH = getCellHeight(gridState[y][x]);
+        if (pH > 0) { pBuild++; pHeightSum += pH; }
+        if (targetGrid[y][x].height > 0) { tBuild++; tHeightSum += targetGrid[y][x].height; }
+      }
+    }
+
+    if (pBuild === 0) {
+      renderCharacter("thinking");
+      clientCommentEl.textContent = "대지 위에 계획된 매스가 없습니다. 대지·조닝 그리드에서 먼저 배치해 주세요.";
+      switchTab("client");
+      return;
+    }
+
+    attempts++;
+    attemptCountEl.textContent = attempts;
+
+    const maxFp = st.maxFootprint || 18;
+    const { lawViolations, natureViolations } = countSiteViolations(st, gridState);
+    const overFp = Math.max(0, pBuild - maxFp);
+    const areaRatioScore = (Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild)) * 10;
+    const session1Score = Math.max(0, Math.round(20 - lawViolations * 6 - natureViolations * 7 - overFp * 3 + areaRatioScore));
+
+    const zones = ["entry", "main", "sub", "garden"];
+    let zonePresenceScore = 0;
+    let centroidScore = 0;
+    const zoneReport = [];
+
+    zones.forEach((z) => {
+      const pCoords = [], tCoords = [];
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          if (cellHasZone(gridState[y][x], z)) pCoords.push([y, x]);
+          if (targetGrid[y][x].zone === z) tCoords.push([y, x]);
+        }
+      }
+      if (tCoords.length > 0 && pCoords.length > 0) {
+        zonePresenceScore += 3.2;
+        const pCy = pCoords.reduce((s, c) => s + c[0], 0) / pCoords.length;
+        const pCx = pCoords.reduce((s, c) => s + c[1], 0) / pCoords.length;
+        const tCy = tCoords.reduce((s, c) => s + c[0], 0) / tCoords.length;
+        const tCx = tCoords.reduce((s, c) => s + c[1], 0) / tCoords.length;
+        const dist = Math.hypot(pCy - tCy, pCx - tCx);
+        centroidScore += Math.max(0, 2.8 - dist * 0.65);
+        zoneReport.push({ z, type: "offset", dist, dy: tCy - pCy, dx: tCx - pCx });
+      } else if (tCoords.length > 0) {
+        zoneReport.push({ z, type: "missing" });
       }
     });
 
-    canvas.addEventListener("pointermove", (e) => {
-      if (!state.draggingId) return;
-      const m = state.placed.find((item) => item.uid === state.draggingId);
-      if (!m) return;
+    let entryConnectedToMain = false;
+    let subSeparatedFromEntry = true;
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (cellHasZone(gridState[y][x], "entry")) {
+          dirs.forEach(([dy, dx]) => {
+            const ny = y + dy, nx = x + dx;
+            if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
+              const neighbor = gridState[ny][nx];
+              if (cellHasZone(neighbor, "main")) entryConnectedToMain = true;
+              if (cellHasZone(neighbor, "sub")) subSeparatedFromEntry = false;
+            }
+          });
+        }
+      }
+    }
+    const corridorStatus = checkCorridorConnection(gridState, st.corridorAxis);
+    const corridorPts = !corridorStatus.required ? 2.5 : (corridorStatus.connected ? 2.5 : 0);
+    const flowPts = (entryConnectedToMain ? 2.0 : 0) + (st.ruleType === "separation" ? (subSeparatedFromEntry ? 1.5 : 0) : 1.5) + corridorPts;
+    const session2Score = Math.min(30, Math.round(zonePresenceScore + centroidScore + flowPts));
 
-      const pos = getPointerPos(e);
-      const s = state.siteRect;
-      const targetX = pos.x - state.dragOffset.x;
-      const targetY = pos.y - state.dragOffset.y;
+    const pAvgH = pHeightSum / pBuild;
+    const tAvgH = tHeightSum / tBuild;
+    const heightScore = Math.max(0, 7 - Math.abs(pAvgH - tAvgH) * 5);
 
-      m.nx = Math.min(1 - m.nw, Math.max(0, (targetX - s.x) / s.w));
-      m.ny = Math.min(1 - m.nh, Math.max(0, (targetY - s.y) / s.h));
+    let bestIoU = 0;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        let inter = 0, union = 0;
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            const pHas = getCellHeight(gridState[y][x]) > 0;
+            const ty = y + dy, tx = x + dx;
+            const tHas = ty >= 0 && ty < GRID_SIZE && tx >= 0 && tx < GRID_SIZE && targetGrid[ty][tx].height > 0;
+            if (pHas && tHas) inter++;
+            if (pHas || tHas) union++;
+          }
+        }
+        if (union > 0) bestIoU = Math.max(bestIoU, inter / union);
+      }
+    }
+    const ruleScore = evaluateStageRule(st, gridState);
+    const session3Score = Math.min(30, Math.round(heightScore + bestIoU * 8 + ruleScore));
 
-      evaluateAndRender();
-      draw();
+    const timePenalty = remainingSeconds < 0 ? Math.min(3, Math.ceil(Math.abs(remainingSeconds) / 60)) : 0;
+    const bonusTotal = Math.max(0, Math.round(10 - unlockedExtraHints * 2.5 - Math.max(0, attempts - 1) * 1 - (peekUsed ? 3 : 0) - timePenalty));
+    const finalScore = Math.min(100, session1Score + session2Score + session3Score + bonusTotal);
+
+    lastHintChecks = [
+      session1Score >= 21 && lawViolations === 0 && natureViolations === 0 && overFp === 0,
+      session2Score >= 21 && entryConnectedToMain && corridorStatus.connected,
+      session3Score >= 21
+    ];
+    renderHints();
+
+    currentScoreEl.textContent = `${finalScore}%`;
+    document.getElementById("scoreBreakdown").style.display = "flex";
+    document.getElementById("scoreSession1").textContent = `${session1Score} / 30`;
+    document.getElementById("scoreSession2").textContent = `${session2Score} / 30`;
+    document.getElementById("scoreSession3").textContent = `${session3Score} / 30`;
+    document.getElementById("scoreBonus").textContent = `${bonusTotal} / 10`;
+    requestAnimationFrame(() => {
+      document.getElementById("barSession1").style.width = `${(session1Score / 30) * 100}%`;
+      document.getElementById("barSession2").style.width = `${(session2Score / 30) * 100}%`;
+      document.getElementById("barSession3").style.width = `${(session3Score / 30) * 100}%`;
+      document.getElementById("barBonus").style.width = `${(bonusTotal / 10) * 100}%`;
     });
 
-    canvas.addEventListener("pointerup", () => {
-      state.draggingId = null;
-    });
+    const praises = [];
+    if (session1Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 땅·보존 조건 양호" : "✓ 1교시 법규·현장 충족");
+    if (session2Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 배치·연결 양호" : "✓ 2교시 배치·동선 양호");
+    if (session3Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 층 높이·형태 양호" : "✓ 3교시 매스·단면 충족");
+    praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
 
-    function renderRanking() {
-      const ol = document.getElementById("rank-list");
-      ol.innerHTML = "";
-      if (!state.ranking.length) {
-        ol.innerHTML = "<li>아직 제출된 기록이 없습니다.</li>";
+    const feedbackEl = document.getElementById("feedbackList");
+
+    if (finalScore >= passLine) {
+      stageSolved = true;
+      clearInterval(timerInterval);
+      feedbackEl.innerHTML = "";
+      sfxSubmit(true);
+      scorePillEl.classList.add("cleared");
+      renderCharacter("happy");
+      const stars = starsFor(finalScore);
+      clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "1·2·3교시 복합"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
+      if (!bestScores[st.id] || finalScore > bestScores[st.id]) {
+        const prevRank = rankFor(totalStars());
+        bestScores[st.id] = finalScore;
+        storageSet("arch_mock_scores", bestScores);
+        saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
+        initStageSelect();
+        stageSelect.value = currentStageIdx;
+        updateClearedBadge();
+        const newRank = rankFor(totalStars());
+        if (newRank !== prevRank) setTimeout(() => showToast(`🎉 직급 승진! ${prevRank} → ${newRank}`), 900);
+      }
+      launchConfetti();
+      openContractModal(st, finalScore, session1Score, session2Score, session3Score);
+    } else {
+      weaknessStats[st.ruleType] = (weaknessStats[st.ruleType] || 0) + 1;
+      storageSet("arch_mock_weakness", weaknessStats);
+
+      if (session1Score < 21 || lawViolations > 0 || natureViolations > 0 || overFp > 0) {
+        areaWeakness.law = (areaWeakness.law || 0) + 1;
+      }
+      if (session2Score < 21 || !entryConnectedToMain || !corridorStatus.connected || (st.ruleType === "separation" && !subSeparatedFromEntry)) {
+        areaWeakness.flow = (areaWeakness.flow || 0) + 1;
+      }
+      if (session3Score < 21) {
+        areaWeakness.section = (areaWeakness.section || 0) + 1;
+      }
+      storageSet("arch_mock_area_weakness", areaWeakness);
+
+      scorePillEl.classList.remove("cleared");
+      sfxSubmit(false);
+      renderCharacter("thinking");
+      trust = Math.max(0, trust - 1);
+      renderTrust();
+      replayAnim(document.getElementById("trustPill"), "shake");
+      replayAnim(characterFrameEl, "shake");
+
+      clientCommentEl.textContent = trust > 0
+        ? `종합 ${finalScore}% (합격선 ${passLine}%). 아래 검토 의견을 반영해 보완해 보세요. (신뢰도 ♥${trust} 남음)`
+        : `종합 ${finalScore}%… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
+
+      const tips = buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry, corridorStatus);
+      feedbackEl.innerHTML = tips.map((t) => `<li class="feedback-item">${t}</li>`).join("");
+
+      if (trust === 0) {
+        setTimeout(() => {
+          openInfoModal({
+            tag: "과제 재도전",
+            title: "신뢰도 소진 — 대지 및 지문 초기화",
+            body: "제출 기회를 모두 사용했습니다. 제한 구역과 공간 배치·높이 조건을 다시 정리해 도전해 보세요.",
+            actions: [{ label: "다시 설계하기", primary: true, onClick: () => loadStage(currentStageIdx) }]
+          });
+        }, 850);
+      }
+    }
+
+    switchTab("client");
+  }
+
+  const signCanvas = document.getElementById("signCanvas");
+  const sCtx = signCanvas.getContext("2d");
+  const stampBadgeEl = document.getElementById("stampBadge");
+  const nextStageBtn = document.getElementById("nextStageBtn");
+  const signStatusTextEl = document.getElementById("signStatusText");
+  let isSigning = false;
+  let lastSignPt = null;
+
+  function resizeSignCanvas() {
+    const rect = signCanvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    signCanvas.width = Math.max(240, rect.width) * dpr;
+    signCanvas.height = 106 * dpr;
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sCtx.strokeStyle = "#1e2229";
+    sCtx.lineWidth = 2.4;
+    sCtx.lineCap = "round";
+    sCtx.lineJoin = "round";
+  }
+
+  function resetSignaturePad() {
+    resizeSignCanvas();
+    sCtx.clearRect(0, 0, signCanvas.width, 106);
+    lastSignPt = null;
+    stampBadgeEl.classList.remove("stamped");
+    nextStageBtn.disabled = true;
+    signStatusTextEl.textContent = "서명을 입력하면 다음 과제 버튼이 활성화됩니다.";
+  }
+
+  function getSignPos(e) {
+    const rect = signCanvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function confirmSignature() {
+    if (!nextStageBtn.disabled) return;
+    nextStageBtn.disabled = false;
+    stampBadgeEl.classList.add("stamped");
+    signStatusTextEl.textContent = "서명 확인됨 — 복합 계획 합격 도장이 날인되었습니다.";
+    sfxStamp();
+  }
+
+  signCanvas.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    isSigning = true;
+    lastSignPt = getSignPos(e);
+    signCanvas.setPointerCapture?.(e.pointerId);
+    sCtx.beginPath();
+    sCtx.arc(lastSignPt.x, lastSignPt.y, 1.2, 0, Math.PI * 2);
+    sCtx.fill();
+    sCtx.beginPath();
+    sCtx.moveTo(lastSignPt.x, lastSignPt.y);
+    confirmSignature();
+  });
+
+  signCanvas.addEventListener("pointermove", (e) => {
+    if (!isSigning || !lastSignPt) return;
+    e.preventDefault();
+    const pt = getSignPos(e);
+    sCtx.lineTo(pt.x, pt.y);
+    sCtx.stroke();
+    lastSignPt = pt;
+  });
+
+  const endSigning = () => { isSigning = false; lastSignPt = null; };
+  signCanvas.addEventListener("pointerup", endSigning);
+  signCanvas.addEventListener("pointercancel", endSigning);
+  document.getElementById("clearSignBtn").addEventListener("click", resetSignaturePad);
+
+  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+  function miniGridHTML(cells) {
+    return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone]}">${c.height > 0 ? c.height : ""}</div>`).join("");
+  }
+
+  function openContractModal(st, score, s1, s2, s3) {
+    const passLine = getPassThreshold();
+    document.getElementById("winTitle").textContent = st.title;
+    document.getElementById("winDesc").textContent = formatHintByMode(st.revealSummary);
+    document.getElementById("winScoreSummary").innerHTML =
+      `종합 점수: <strong>${score}%</strong> (1교시 ${s1}/30 · 2교시 ${s2}/30 · 3교시 ${s3}/30)<br />` +
+      `제출 ${attempts}회 · 잔여시간 ${formatTime(remainingSeconds)} · <span style="color: var(--ink-muted);">합격 ${passLine}% · ★★ 88% · ★★★ 95%</span>`;
+    const stars = starsFor(score);
+    document.getElementById("winStars").innerHTML = [0, 1, 2]
+      .map((i) => `<span class="${i < stars ? "" : "off"}">★</span>`)
+      .join("");
+    const mine = gridState.flat().map((c) => ({ zone: getCellPrimaryZone(c), height: getCellHeight(c) }));
+    document.getElementById("miniMine").innerHTML = miniGridHTML(mine);
+    document.getElementById("miniTarget").innerHTML = miniGridHTML(targetCellsFor(st));
+    document.getElementById("winModal").classList.add("open");
+    setTimeout(resetSignaturePad, 30);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+    document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === `panel-${tabName}`));
+    if (tabName === "mass") { resizeCanvas(); draw3DMass(); drawSectionView(); }
+  }
+
+  const canvas = document.getElementById("massCanvas");
+  const ctx = canvas.getContext("2d");
+  let camYaw = Math.PI / 4, camPitch = 0.62, camZoom = 1.0;
+  let isOrbiting = false, lastPointer = { x: 0, y: 0 }, pinchDist = 0;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(100, rect.width) * dpr;
+    canvas.height = Math.max(80, rect.height) * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function project3D(x, y, z, cx, cy, scale) {
+    const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+    const rx = x * cosY - y * sinY;
+    const ry = x * sinY + y * cosY;
+    return { x: cx + rx * scale, y: cy + ry * scale * Math.sin(camPitch) - z * scale * Math.cos(camPitch), depth: ry };
+  }
+
+  const ZONE_COLORS = {
+    entry: { top: "#f4b45e", left: "#d98929", right: "#b86f18", win: "#fff3d6" },
+    main: { top: "#558bc6", left: "#38689e", right: "#29507a", win: "#dceeff" },
+    sub: { top: "#8a92a0", left: "#666e7a", right: "#4e5560", win: "#eef1f5" },
+    garden: { top: "#68ba84", left: "#4c9a68", right: "#3c8054", win: "#e8f8ee" }
+  };
+
+  function draw3DMass() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    if (canvas.width === 0) resizeCanvas();
+
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2, cy = h * 0.56;
+    const scale = Math.min(w, h) * 0.088 * camZoom;
+    const half = GRID_SIZE / 2;
+
+    const g00 = project3D(-half - 0.15, -half - 0.15, -0.04, cx, cy, scale);
+    const g10 = project3D(half + 0.15, -half - 0.15, -0.04, cx, cy, scale);
+    const g11 = project3D(half + 0.15, half + 0.15, -0.04, cx, cy, scale);
+    const g01 = project3D(-half - 0.15, half + 0.15, -0.04, cx, cy, scale);
+    drawPoly([g00, g10, g11, g01], "#f3efe6", "#8c8476");
+
+    const st = STAGES[currentStageIdx];
+    const restrictedSet = getStageRestrictedSet(st);
+    const treeSet = getStageTreeSet(st);
+    const pondSet = getStagePondSet(st);
+
+    for (let gy = 0; gy < GRID_SIZE; gy++) {
+      for (let gx = 0; gx < GRID_SIZE; gx++) {
+        const key = `${gy},${gx}`;
+        const wx = gx - half + 0.5, wy = gy - half + 0.5, s = 0.48;
+        if (restrictedSet.has(key)) {
+          drawPoly([
+            project3D(wx - s, wy - s, 0.002, cx, cy, scale),
+            project3D(wx + s, wy - s, 0.002, cx, cy, scale),
+            project3D(wx + s, wy + s, 0.002, cx, cy, scale),
+            project3D(wx - s, wy + s, 0.002, cx, cy, scale)
+          ], "rgba(200, 90, 50, 0.16)", "rgba(200, 90, 50, 0.45)");
+        }
+        if (pondSet.has(key)) {
+          drawPoly([
+            project3D(wx - s, wy - s, 0.015, cx, cy, scale),
+            project3D(wx + s, wy - s, 0.015, cx, cy, scale),
+            project3D(wx + s, wy + s, 0.015, cx, cy, scale),
+            project3D(wx - s, wy + s, 0.015, cx, cy, scale)
+          ], "#5bb0e5", "#2b6cb0");
+        }
+      }
+    }
+
+    ctx.strokeStyle = "#d4cec0";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= GRID_SIZE; i++) {
+      const p1 = project3D(i - half, -half, 0, cx, cy, scale);
+      const p2 = project3D(i - half, half, 0, cx, cy, scale);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      const p3 = project3D(-half, i - half, 0, cx, cy, scale);
+      const p4 = project3D(half, i - half, 0, cx, cy, scale);
+      ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+    }
+
+    const northPos = project3D(0, -half - 0.68, 0, cx, cy, scale);
+    ctx.fillStyle = "#48505c";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("▲ N (북측)", northPos.x, northPos.y);
+
+    const blocks = [];
+    for (let gy = 0; gy < GRID_SIZE; gy++) {
+      for (let gx = 0; gx < GRID_SIZE; gx++) {
+        const cell = gridState[gy][gx];
+        const zone = getCellPrimaryZone(cell);
+        const height = getCellHeight(cell);
+        const isProtectedTree = treeSet.has(`${gy},${gx}`);
+        if (zone === "empty" && !isProtectedTree) continue;
+        const wx = gx - half + 0.5, wy = gy - half + 0.5;
+        blocks.push({ wx, wy, zone, height, floors: cell.floors, isProtectedTree, depth: project3D(wx, wy, 0, cx, cy, scale).depth });
+      }
+    }
+    blocks.sort((a, b) => a.depth - b.depth);
+
+    blocks.forEach(({ wx, wy, zone, height, floors, isProtectedTree }) => {
+      const s = 0.48;
+      if (zone === "empty" && isProtectedTree) {
+        drawPoly([
+          project3D(wx - 0.42, wy - 0.42, 0.01, cx, cy, scale),
+          project3D(wx + 0.42, wy - 0.42, 0.01, cx, cy, scale),
+          project3D(wx + 0.42, wy + 0.42, 0.01, cx, cy, scale),
+          project3D(wx - 0.42, wy + 0.42, 0.01, cx, cy, scale)
+        ], "#78c694", "#2a7b5c");
+
+        const trunkTop = project3D(wx, wy, 0.58, cx, cy, scale), trunkBot = project3D(wx, wy, 0.02, cx, cy, scale);
+        ctx.strokeStyle = "#4e331f";
+        ctx.lineWidth = Math.max(2.5, scale * 0.12);
+        ctx.beginPath(); ctx.moveTo(trunkBot.x, trunkBot.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
+
+        const crownCenter = project3D(wx, wy, 0.84, cx, cy, scale);
+        ctx.fillStyle = "#237846"; ctx.strokeStyle = "#1e2229"; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.arc(crownCenter.x, crownCenter.y, Math.max(5, scale * 0.36), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         return;
       }
-      state.ranking.slice(0, 5).forEach((r) => {
-        const li = document.createElement("li");
-        li.textContent = `${r.scenario} — ${r.score}점 (${r.time})`;
-        ol.appendChild(li);
-      });
-    }
 
-    document.getElementById("btn-corridor-mode").addEventListener("click", (e) => {
-      state.corridorMode = !state.corridorMode;
-      state.pendingCorridorFromUid = null;
-      e.target.textContent = state.corridorMode ? "연결통로: ON" : "연결통로: OFF";
-      e.target.classList.toggle("active-mode", state.corridorMode);
-      evaluateAndRender();
-      draw();
+      const colors = ZONE_COLORS[zone];
+      const shShiftX = zone === "garden" ? 0.06 : 0.14 + height * 0.12;
+      const shShiftY = zone === "garden" ? 0.06 : 0.12 + height * 0.1;
+      drawPoly([
+        project3D(wx - s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
+        project3D(wx + s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
+        project3D(wx + s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale),
+        project3D(wx - s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale)
+      ], "rgba(30, 34, 41, 0.14)", "transparent");
+
+      if (zone === "garden") {
+        const hVal = 0.07;
+        const b00 = project3D(wx - s, wy - s, 0, cx, cy, scale), b10 = project3D(wx + s, wy - s, 0, cx, cy, scale);
+        const b11 = project3D(wx + s, wy + s, 0, cx, cy, scale), b01 = project3D(wx - s, wy + s, 0, cx, cy, scale);
+        const t00 = project3D(wx - s, wy - s, hVal, cx, cy, scale), t10 = project3D(wx + s, wy - s, hVal, cx, cy, scale);
+        const t11 = project3D(wx + s, wy + s, hVal, cx, cy, scale), t01 = project3D(wx - s, wy + s, hVal, cx, cy, scale);
+        drawPoly([b01, b11, t11, t01], colors.left, "#2c3038");
+        drawPoly([b10, b11, t11, t10], colors.right, "#2c3038");
+        drawPoly([t00, t10, t11, t01], colors.top, "#2c3038");
+
+        const trunkTop = project3D(wx, wy, 0.34, cx, cy, scale), trunkBot = project3D(wx, wy, 0.07, cx, cy, scale);
+        ctx.strokeStyle = "#5c3d28";
+        ctx.lineWidth = Math.max(1.5, scale * 0.08);
+        ctx.beginPath(); ctx.moveTo(trunkBot.x, trunkBot.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
+
+        const crownCenter = project3D(wx, wy, 0.48, cx, cy, scale);
+        ctx.fillStyle = "#3b8c58"; ctx.strokeStyle = "#1e2229"; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(crownCenter.x, crownCenter.y, Math.max(3, scale * 0.22), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        return;
+      }
+
+      const floorUnit = 0.66;
+      const corner = (sx, sy, z) => project3D(wx + sx * s, wy + sy * s, z, cx, cy, scale);
+      const sides = [
+        { a: [-1, 1], b: [1, 1], nx: 0, ny: 1, shade: "left", dir: "front" },
+        { a: [1, -1], b: [1, 1], nx: 1, ny: 0, shade: "right", dir: "right" },
+        { a: [-1, -1], b: [-1, 1], nx: -1, ny: 0, shade: "left", dir: "left" },
+        { a: [-1, -1], b: [1, -1], nx: 0, ny: -1, shade: "right", dir: "back" }
+      ].filter((f) => f.nx * Math.sin(camYaw) + f.ny * Math.cos(camYaw) > -0.05);
+
+      const makeWallPt = (dir, u, zCoord) => {
+        if (dir === "front") return project3D(wx + u, wy + s + 0.005, zCoord, cx, cy, scale);
+        if (dir === "back") return project3D(wx + u, wy - s - 0.005, zCoord, cx, cy, scale);
+        if (dir === "right") return project3D(wx + s + 0.005, wy + u, zCoord, cx, cy, scale);
+        return project3D(wx - s - 0.005, wy + u, zCoord, cx, cy, scale);
+      };
+
+      for (let fl = 1; fl <= height; fl++) {
+        const fz = floors[fl - 1] || zone;
+        const fc = ZONE_COLORS[fz];
+        const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
+        sides.forEach((f) => {
+          drawPoly([corner(f.a[0], f.a[1], z0), corner(f.b[0], f.b[1], z0), corner(f.b[0], f.b[1], z1), corner(f.a[0], f.a[1], z1)], fc[f.shade], "#2c3038");
+          const isEntryDoor = fz === "entry" && fl === 1;
+          const wBot = isEntryDoor ? 0.02 : z0 + 0.16;
+          const wTop = isEntryDoor ? z1 - 0.18 : z1 - 0.12;
+          drawPoly([makeWallPt(f.dir, -0.22, wBot), makeWallPt(f.dir, 0.22, wBot), makeWallPt(f.dir, 0.22, wTop), makeWallPt(f.dir, -0.22, wTop)], isEntryDoor ? "#2c241d" : fc.win, "rgba(30,34,41,0.45)");
+        });
+      }
+      const topZ = height * floorUnit;
+      drawPoly([corner(-1, -1, topZ), corner(1, -1, topZ), corner(1, 1, topZ), corner(-1, 1, topZ)], colors.top, "#2c3038");
     });
+  }
 
-    document.getElementById("btn-enter-start").addEventListener("click", () => {
-      enterFullScreen();
-      document.getElementById("start-overlay").classList.add("hidden");
-      resizeCanvas();
-      if (!state.placed.length) {
-        const sc = currentScenario();
-        addMass(sc.masses[0]);
-        addMass(sc.masses[1]);
+  function drawPoly(pts, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke !== "transparent") { ctx.strokeStyle = stroke; ctx.lineWidth = 0.85; ctx.stroke(); }
+  }
+
+  const confettiCanvas = document.getElementById("confettiCanvas");
+  const cCtx = confettiCanvas.getContext("2d");
+  let particles = [], confettiAnimId = null;
+  function launchConfetti() {
+    confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#8c4a6b"];
+    particles = Array.from({ length: 70 }, () => ({
+      x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 120,
+      w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
+      vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI * 2, vRot: -0.1 + Math.random() * 0.2,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    }));
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    const tick = () => {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+        cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color; cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cCtx.restore();
+      });
+      particles = particles.filter((p) => p.y < confettiCanvas.height + 20);
+      if (particles.length > 0) confettiAnimId = requestAnimationFrame(tick);
+      else cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    };
+    tick();
+  }
+
+  function replayAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function openInfoModal({ tag, title, body, actions }) {
+    document.getElementById("infoTag").textContent = tag;
+    document.getElementById("infoTitle").textContent = title;
+    document.getElementById("infoBody").innerHTML = body;
+    const wrap = document.getElementById("infoActions");
+    wrap.innerHTML = "";
+    wrap.style.gridTemplateColumns = actions.length > 1 ? "1fr 1.3fr" : "1fr";
+    actions.forEach((a) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = a.primary ? "btn-submit" : "btn-ghost";
+      b.style.padding = "10px";
+      b.textContent = a.label;
+      b.addEventListener("click", () => {
+        document.getElementById("infoModal").classList.remove("open");
+        if (a.onClick) a.onClick();
+      });
+      wrap.appendChild(b);
+    });
+    document.getElementById("infoModal").classList.add("open");
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (pinchDist > 0) return;
+    isOrbiting = true;
+    lastPointer = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!isOrbiting || pinchDist > 0) return;
+    camYaw += (e.clientX - lastPointer.x) * 0.012;
+    camPitch = Math.max(0.25, Math.min(1.25, camPitch + (e.clientY - lastPointer.y) * 0.008));
+    lastPointer = { x: e.clientX, y: e.clientY };
+    draw3DMass();
+  });
+  window.addEventListener("pointerup", () => { isOrbiting = false; });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); camZoom = Math.max(0.6, Math.min(1.8, camZoom - e.deltaY * 0.001)); draw3DMass(); }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      isOrbiting = false;
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) { camZoom = Math.max(0.6, Math.min(1.8, camZoom * (d / pinchDist))); draw3DMass(); }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchend", () => { pinchDist = 0; });
+
+  document.getElementById("quickBriefToggle").addEventListener("click", () => {
+    const card = document.getElementById("quickBriefCard");
+    card.classList.toggle("collapsed");
+    document.getElementById("quickBriefArrow").textContent = card.classList.contains("collapsed") ? "▸" : "▾";
+  });
+
+  document.querySelectorAll(".quick-view-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.jump));
+  });
+
+  const trackModeSelect = document.getElementById("trackModeSelect");
+  trackModeSelect.value = trackMode;
+  trackModeSelect.addEventListener("change", (e) => {
+    trackMode = e.target.value;
+    storageSet("arch_mock_track_mode", trackMode);
+    updatePassTargetUI();
+    updateClearedBadge();
+    initStageSelect();
+    stageSelect.value = currentStageIdx;
+    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(STAGES[currentStageIdx].lawNote)}`;
+    renderHints();
+    showToast(
+      trackMode === "nonmajor"
+        ? "비전공자 모드(용어 풀이·70% 합격 기준)로 전환되었습니다."
+        : "전공자 모드(실전 용어·80% 합격 기준)로 전환되었습니다."
+    );
+  });
+
+  document.getElementById("sectionAxisSelect").addEventListener("change", (e) => {
+    sectionAxis = e.target.value;
+    initSectionControls();
+    renderGrid();
+    drawSectionView();
+  });
+
+  document.getElementById("sectionIndexSelect").addEventListener("change", (e) => {
+    sectionIndex = Number(e.target.value) || 0;
+    renderGrid();
+    drawSectionView();
+  });
+
+  document.getElementById("toggleSectionBtn").addEventListener("click", (e) => {
+    sectionVisible = !sectionVisible;
+    e.currentTarget.textContent = sectionVisible ? "단면 표시 ON" : "단면 표시 OFF";
+    e.currentTarget.classList.toggle("active-toggle", sectionVisible);
+    renderGrid();
+    drawSectionView();
+  });
+
+  document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+    soundEnabled = !soundEnabled;
+    e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+    if (soundEnabled) playTone(520, 0.08, "sine", 0.07);
+  });
+
+  document.getElementById("timerPill").addEventListener("click", () => {
+    startStageTimer();
+    showToast("실전 타이머가 10:00으로 리셋되었습니다.");
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  document.querySelectorAll(".zone-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".zone-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedZone = btn.dataset.zone;
+      eraseModeActive = false;
+      if (selectedHeight === 0) {
+        selectedHeight = 1;
+        document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", b.dataset.height === "1"));
       }
     });
+  });
 
-    document.getElementById("btn-fullscreen").addEventListener("click", () => {
-      enterFullScreen();
-      setTimeout(resizeCanvas, 120);
+  document.querySelectorAll(".height-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".height-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedHeight = Number(btn.dataset.height);
+      eraseModeActive = selectedHeight === 0;
     });
+  });
 
-    document.getElementById("btn-clear").addEventListener("click", () => {
-      state.placed = [];
-      state.corridors = [];
-      state.pendingCorridorFromUid = null;
-      evaluateAndRender();
-      draw();
-    });
+  undoBtn.addEventListener("click", performUndo);
+  document.getElementById("resetGridBtn").addEventListener("click", () => {
+    pushUndoSnapshot();
+    gridState = createEmptyGrid();
+    sfxErase();
+    updateAreaStats();
+    renderGrid();
+    draw3DMass();
+    drawSectionView();
+  });
+  document.getElementById("resetViewBtn").addEventListener("click", () => {
+    camYaw = Math.PI / 4; camPitch = 0.62; camZoom = 1.0; draw3DMass();
+  });
 
-    document.getElementById("btn-submit").addEventListener("click", () => {
-      const res = evaluatePlan();
-      const now = new Date();
-      const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-      state.ranking.push({
-        scenario: currentScenario().id,
-        score: res.score,
-        time: timeStr
+  document.getElementById("pcHintBtn").addEventListener("click", requestExtraHint);
+  document.getElementById("mobileHintBtn").addEventListener("click", requestExtraHint);
+  document.getElementById("pcSubmitBtn").addEventListener("click", evaluateDesign);
+  document.getElementById("mobileSubmitBtn").addEventListener("click", evaluateDesign);
+  document.getElementById("newRandomBtn").addEventListener("click", () => generateRandomExamStage(false));
+  document.getElementById("weakRandomBtn").addEventListener("click", () => generateRandomExamStage(true));
+  document.getElementById("peekBtn").addEventListener("click", startPeek);
+
+  stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
+  document.getElementById("closeModalBtn").addEventListener("click", () => {
+    document.getElementById("winModal").classList.remove("open");
+    if (stageSolved && trust > 0) {
+      stageSolved = false;
+      resumeStageTimer();
+      showToast("재제출 가능 상태로 전환되었습니다. 도면을 다듬고 다시 제출해 보세요!");
+    }
+  });
+
+  nextStageBtn.addEventListener("click", () => {
+    if (nextStageBtn.disabled) return;
+    document.getElementById("winModal").classList.remove("open");
+    if (currentStageIdx === STAGES.length - 1) {
+      openInfoModal({
+        tag: "과제 완료",
+        title: `현재 직급: ${rankFor(totalStars())} (누적 ★${totalStars()})`,
+        body: "준비된 복합 모의과제를 완료했습니다! 상단의 <strong>[+ 새 과제]</strong> 또는 <strong>[🎯 약점 집중]</strong>으로 변형 문제를 계속 훈련해 보세요.",
+        actions: [
+          { label: "순위표 보기", onClick: () => { renderLeaderboard(); document.getElementById("leaderboardModal").classList.add("open"); } },
+          { label: "새 복합과제 생성", primary: true, onClick: () => generateRandomExamStage(false) }
+        ]
       });
-      state.ranking.sort((a, b) => b.score - a.score);
-      localStorage.setItem("arch_trainer_rank_v2", JSON.stringify(state.ranking));
-      renderRanking();
-    });
+      return;
+    }
+    loadStage(currentStageIdx + 1);
+  });
 
-    selectEl.addEventListener("change", (e) => {
-      loadScenario(Number(e.target.value));
-    });
+  document.getElementById("leaderboardBtn").addEventListener("click", () => {
+    renderLeaderboard();
+    document.getElementById("leaderboardModal").classList.add("open");
+    refreshOnlineLeaderboard();
+  });
+  document.getElementById("refreshOnlineBtn").addEventListener("click", () => refreshOnlineLeaderboard());
+  document.getElementById("closeLbBtn").addEventListener("click", () => {
+    document.getElementById("leaderboardModal").classList.remove("open");
+  });
+  document.getElementById("saveNickBtn").addEventListener("click", () => {
+    const val = document.getElementById("playerNickInput").value.trim();
+    if (val) {
+      playerNick = val;
+      storageSet("arch_mock_nick", playerNick);
+      renderLeaderboard();
+      saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
+      showToast("닉네임이 저장되었습니다.");
+    }
+  });
+  document.getElementById("copyShareCodeBtn").addEventListener("click", () => {
+    const code = buildShareToken();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => showToast("내 기록 코드가 클립보드에 복사되었습니다!"));
+    } else {
+      prompt("아래 코드를 복사해 공유하세요:", code);
+    }
+  });
+  document.getElementById("importCodeBtn").addEventListener("click", () => {
+    const input = document.getElementById("importCodeInput");
+    if (importShareToken(input.value)) {
+      input.value = "";
+      renderLeaderboard();
+      showToast("상대방 기록이 순위표에 등록되었습니다!");
+    } else {
+      showToast("올바른 기록 코드(ARCH-...)가 아닙니다.");
+    }
+  });
 
-    window.addEventListener("resize", resizeCanvas);
-    window.addEventListener("orientationchange", () => {
-      setTimeout(resizeCanvas, 120);
+  document.getElementById("helpBtn").addEventListener("click", () => {
+    openInfoModal({
+      tag: "트레이너 안내",
+      title: "건축사시험 1·2·3교시 복합 모의 트레이너",
+      body: `<ol style="padding-left:18px; margin:6px 0;">
+        <li><strong>현장 특수 제약(보호수목·연못)</strong>: 대지 위 🌳 보호수목 및 💧 기존 연못 칸에는 건물 매스를 올릴 수 없으며, 외부 조경·조망과 연계해 보존해야 합니다.</li>
+        <li><strong>남북·동서 연결통로</strong>: 연결통로 조건이 부여된 과제에서는 양쪽 매스가 단절되지 않고 실내 동선으로 연속 연결되어야 합니다.</li>
+        <li><strong>가로·세로 듀얼 반응형</strong>: 모바일 세로모드(접이식 지문 요약 + 탭)와 가로모드(좌우 2단 스플릿)를 모두 지원합니다.</li>
+        <li><strong>약점 집중 출제 & 재도전</strong>: 제출 시 취약 영역(1·2·3교시)을 추적해 조합 출제하며, 합격 후 '도면 더 다듬기'로 고득점 재제출이 가능합니다.</li>
+      </ol>`,
+      actions: [{ label: "확인", primary: true }]
     });
+  });
 
-    initSelect();
-    loadScenario(0);
-    renderRanking();
+  document.addEventListener("keydown", (e) => {
+    if (document.querySelector(".modal-backdrop.open") || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); performUndo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "garden" };
+    const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3", KeyR: "0" };
+    if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
+    else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
+    else if (e.code === "KeyH") requestExtraHint();
+    else if (e.code === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); evaluateDesign(); }
+  });
+
+  function handleViewportChange() {
     resizeCanvas();
-  </script>
+    draw3DMass();
+    drawSectionView();
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    if (document.getElementById("winModal").classList.contains("open")) resizeSignCanvas();
+  }
+
+  window.addEventListener("resize", handleViewportChange);
+  window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
+
+  updatePassTargetUI();
+  initSectionControls();
+  buildGridDOM();
+  initStageSelect();
+  loadStage(0);
+  resizeCanvas();
+  draw3DMass();
+  drawSectionView();
+</script>
 </body>
-</html>
+</html>sss
