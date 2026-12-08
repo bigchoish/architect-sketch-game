@@ -1249,7 +1249,6 @@
     if (cell.garden) return "garden";
     return "empty";
   }
-  // 조닝 평가는 최상층만이 아니라 각 층에 실제 배치된 구역을 확인한다.
   function cellHasZone(cell, zone) {
     if (zone === "garden") return !!cell.garden && getCellHeight(cell) === 0;
     return Array.isArray(cell.floors) && cell.floors.includes(zone);
@@ -1568,25 +1567,36 @@
   let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
   let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
 
-  // 건축계획 원리 기반 임의 창작 모의문제 자동 생성기
+  // 건축계획 원리 기반 임의 창작 모의문제 자동 생성기 (원본 동일 배치 원천 차단)
   function generateRandomExamStage() {
     generatedCounter++;
     const templateIdx = Math.floor(Math.random() * BASE_STAGES.length);
     const base = BASE_STAGES[templateIdx];
-    const mirrorH = Math.random() < 0.5;
-    // 좌표 평행이동은 방위별 지문과 기준안의 위치 관계를 깨뜨리므로 좌우 반전만 적용한다.
+    let mirrorH = Math.random() < 0.5;
+    let mirrorV = Math.random() < 0.45;
+    let shiftX = Math.floor(Math.random() * 3) - 1;
+    let shiftY = Math.floor(Math.random() * 2);
+
+    // 원본과 완전히 동일한 배치(무반전·무이동)가 나오지 않도록 최소 1개 변형 강제
+    if (!mirrorH && !mirrorV && shiftX === 0 && shiftY === 0) {
+      if (Math.random() < 0.5) mirrorH = true;
+      else mirrorV = true;
+    }
 
     const emptyRows = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill("."));
     const emptyHeights = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
 
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
+        const sy = mirrorV ? GRID_SIZE - 1 - y : y;
         const sx = mirrorH ? GRID_SIZE - 1 - x : x;
-        const ch = base.target[y][sx];
-        const h = base.heights[y][sx];
+        const ch = base.target[sy][sx];
+        const h = base.heights[sy][sx];
         if (ch !== ".") {
-          emptyRows[y][x] = ch;
-          emptyHeights[y][x] = h;
+          const ny = Math.max(0, Math.min(GRID_SIZE - 1, y + shiftY));
+          const nx = Math.max(0, Math.min(GRID_SIZE - 1, x + shiftX));
+          emptyRows[ny][nx] = ch;
+          emptyHeights[ny][nx] = h;
         }
       }
     }
@@ -1599,25 +1609,34 @@
     const pickedName = projectNames[(generatedCounter + templateIdx) % projectNames.length];
     const sideWord = mirrorH ? "동측" : "서측";
     const oppWord = mirrorH ? "서측" : "동측";
+    const vCondLabel = mirrorV ? "남북 반전 조건" : "기본 남북 조건";
 
-    const swapEW = (txt) =>
-      mirrorH
-        ? txt
-            .replace(/서북측/g, "TMP_NW").replace(/동북측/g, "서북측").replace(/TMP_NW/g, "동북측")
-            .replace(/남서쪽/g, "TMP_SW").replace(/남동쪽/g, "남서쪽").replace(/TMP_SW/g, "남동쪽")
-            .replace(/북서쪽/g, "TMP_NW2").replace(/북동쪽/g, "북서쪽").replace(/TMP_NW2/g, "북동쪽")
-            .replace(/서측/g, "TMP_W").replace(/동측/g, "서측").replace(/TMP_W/g, "동측")
-            .replace(/서쪽/g, "TMP_W2").replace(/동쪽/g, "서쪽").replace(/TMP_W2/g, "동쪽")
-        : txt;
+    const transformText = (txt) => {
+      let out = txt;
+      if (mirrorH) {
+        out = out
+          .replace(/서북측/g, "TMP_NW").replace(/동북측/g, "서북측").replace(/TMP_NW/g, "동북측")
+          .replace(/남서쪽/g, "TMP_SW").replace(/남동쪽/g, "남서쪽").replace(/TMP_SW/g, "남동쪽")
+          .replace(/북서쪽/g, "TMP_NW2").replace(/북동쪽/g, "북서쪽").replace(/TMP_NW2/g, "북동쪽")
+          .replace(/서측/g, "TMP_W").replace(/동측/g, "서측").replace(/TMP_W/g, "동측")
+          .replace(/서쪽/g, "TMP_W2").replace(/동쪽/g, "서쪽").replace(/TMP_W2/g, "동쪽");
+      }
+      if (mirrorV) {
+        out = out
+          .replace(/남측/g, "TMP_S").replace(/북측/g, "남측").replace(/TMP_S/g, "북측")
+          .replace(/전면/g, "TMP_F").replace(/배면/g, "전면").replace(/TMP_F/g, "배면");
+      }
+      return out;
+    };
 
     const newStage = {
       id: `gen_${Date.now()}_${generatedCounter}`,
       typology: `${base.typology} · 변형 창작과제`,
       title: `창작 #${generatedCounter}. ${pickedName}`,
-      client: `창작 모의출제 #${generatedCounter} (${sideWord}·${oppWord} 대지조건 재구성)`,
-      baseHints: base.baseHints.map(swapEW),
-      extraHints: base.extraHints.map((row) => mirrorH ? [...row].reverse() : [...row]),
-      revealSummary: `[창작 모의과제 기준안] ${base.revealSummary} (대지 조건에 맞춰 좌우·배치 좌표가 변형된 창작 문제입니다.)`,
+      client: `창작 모의출제 #${generatedCounter} (${sideWord}·${oppWord} · ${vCondLabel})`,
+      baseHints: base.baseHints.map(transformText),
+      extraHints: base.extraHints.map(transformText),
+      revealSummary: `[창작 모의과제 기준안] ${transformText(base.revealSummary)} (기존 배치와 겹치지 않도록 좌우·상하 또는 대지 좌표가 변형된 창작 문제입니다.)`,
       target: emptyRows.map((r) => r.join("")),
       heights: emptyHeights,
       ruleType: base.ruleType,
@@ -1772,7 +1791,6 @@
   let bestScores = storageGet("arch_mock_scores", {});
   let playerNick = storageGet("arch_mock_nick", "내 기록");
   let importedRivals = storageGet("arch_mock_rivals", []);
-  // Supabase 온라인 랭킹 설정: 브라우저 공개용 Publishable Key만 사용한다.
   const SUPABASE_URL = "https://zlkvaamynyjksdihwajz.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zJ8ztrfhlEv8YYHuDm3vrw_0quLqt2U";
   let supabaseClient = null;
@@ -1804,7 +1822,6 @@
   const stageClearedBadgeEl = document.getElementById("stageClearedBadge");
   const undoBtn = document.getElementById("undoBtn");
 
-  // 진급 및 별 계산
   const RANKS = [[0, "인턴"], [4, "사원"], [8, "주임"], [13, "대리"], [18, "과장"], [22, "건축사(소장)"]];
   function starsFor(score) {
     if (!score || score < 80) return 0;
@@ -1836,7 +1853,6 @@
     document.getElementById("starTotal").textContent = `★${t}`;
   }
 
-  // Supabase 익명 로그인: 이메일 가입 없이 브라우저별 사용자 ID를 발급한다.
   async function ensureSupabaseUser() {
     if (supabaseUser && supabaseClient) return supabaseUser;
     if (supabaseInitPromise) return supabaseInitPromise;
@@ -1872,7 +1888,6 @@
     const user = await ensureSupabaseUser();
     const stars = totalStars();
     const avg = avgBestScore();
-    // 아직 채점 기록이 없는 이용자는 랭킹에 빈 항목으로 등록하지 않는다.
     if (stars <= 0 && avg <= 0) return;
     const { error } = await supabaseClient.from("leaderboard").upsert({
       user_id: user.id,
@@ -1918,7 +1933,6 @@
     }
   }
 
-  // 순위표: 온라인 전체 기록 + 이 브라우저에 가져온 친구 코드 기록을 함께 표시한다.
   function renderLeaderboard() {
     const nickInput = document.getElementById("playerNickInput");
     if (nickInput) nickInput.value = playerNick;
@@ -2440,9 +2454,7 @@
       }
     });
 
-    // 건축계획 동선 인접성 및 분리 검증
     let entryConnectedToMain = false;
-    let entryConnectedToSub = false;
     let subSeparatedFromEntry = true;
     const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
     for (let y = 0; y < GRID_SIZE; y++) {
@@ -2454,7 +2466,6 @@
               const neighbor = gridState[ny][nx];
               if (cellHasZone(neighbor, "main")) entryConnectedToMain = true;
               if (cellHasZone(neighbor, "sub")) {
-                entryConnectedToSub = true;
                 subSeparatedFromEntry = false;
               }
             }
@@ -2601,7 +2612,6 @@
     sCtx.fill();
     sCtx.beginPath();
     sCtx.moveTo(lastSignPt.x, lastSignPt.y);
-    // 짧은 서명이나 점 형태의 서명도 입력으로 인정한다.
     confirmSignature();
   });
 
@@ -3010,7 +3020,7 @@
       body: `<ol style="padding-left:18px; margin:6px 0;">
         <li><strong>8개 창작 모의과제</strong>: 중정형, 분절·브릿지형, 경사 스텝형, L자 코너형, 코어 확장형, 동선 분리형, 저층 개방·상부 확장형, 이중 외부공간형 등 건축계획 핵심 논리를 재구성한 문제들입니다.</li>
         <li><strong>동선 및 인접성 검증</strong>: 주출입구(로비)와 메인 공간의 연결, 관리·반입 동선 분리, 외부공간과 매스의 관계를 함께 평가합니다.</li>
-        <li><strong>무한 창작 변형</strong>: 상단 <b>[+ 새 창작 모의과제]</b>를 누르면 좌우 반전·대지 조건이 변형된 새 모의과제가 계속 생성됩니다.</li>
+        <li><strong>무한 창작 변형</strong>: 상단 <b>[+ 새 창작 모의과제]</b>를 누르면 좌우·상하 반전 및 대지 조건이 변형된 새 모의과제가 계속 생성됩니다.</li>
         <li><strong>순위표 경쟁</strong>: <b>[🏆 순위표]</b>에서 Supabase 온라인 전체 랭킹을 확인할 수 있으며, 기록 코드로 친구 기록을 별도로 등록할 수도 있습니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
