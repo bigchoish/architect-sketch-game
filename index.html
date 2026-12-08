@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>게임으로 경험해보는 건축사시험</title>
+  <title>건축사시험 1·2·3교시 복합 모의 트레이너</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -31,7 +31,7 @@
       --radius-lg: 14px;
       --radius-md: 11px;
       --radius-sm: 8px;
-      --header-h: 54px;
+      --header-h: 58px;
       --mobile-nav-h: 62px;
     }
 
@@ -40,8 +40,15 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    /* sticky 동작 보장을 위해 overflow: hidden 대신 overflow-x: clip 사용 */
+    html, body {
       margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      overflow-y: visible;
+    }
+
+    body {
       font-family: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background-color: var(--bg);
       background-image:
@@ -50,14 +57,14 @@
       background-size: 22px 22px;
       color: var(--ink);
       line-height: 1.42;
-      overflow-x: hidden;
+      min-height: 100vh;
     }
 
     /* 상단 통합 헤더 */
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 35;
+      z-index: 40;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -132,6 +139,7 @@
       max-width: 1580px;
       margin: 8px auto 0;
       padding: 0 12px;
+      overflow: visible;
     }
 
     .summary-strip-inner {
@@ -157,37 +165,58 @@
       flex: 1 1 320px;
     }
 
-    /* 압축형 3단 제도판 레이아웃 */
+    /* 압축형 3단 제도판 레이아웃 (align-items: start 필수) */
     .main-layout {
       display: grid;
-      grid-template-columns: 350px minmax(390px, 1fr) 340px;
+      grid-template-columns: 340px minmax(380px, 1fr) 330px;
       align-items: start;
       gap: 12px;
-      padding: 10px 12px 18px;
+      padding: 10px 12px 24px;
       max-width: 1580px;
       margin: 0 auto;
+      overflow: visible;
     }
 
-    body.orientation-landscape .main-layout {
-      grid-template-columns: 320px minmax(370px, 1fr) 320px;
+    /* 수동 가로모드(force-landscape) */
+    body.force-landscape .main-layout {
+      grid-template-columns: 280px minmax(330px, 1fr) 295px;
+      align-items: start;
       max-width: 100%;
+      gap: 10px;
+      padding: 8px 10px 20px;
+      overflow: visible;
     }
 
-    body.orientation-portrait .main-layout {
+    /* 수동 세로모드(force-portrait) */
+    body.force-portrait .main-layout {
       grid-template-columns: 1fr;
       max-width: 720px;
     }
 
-    /* 우측 팔레트 스크롤 추종(Sticky) */
+    /* 우측 팔레트 스크롤 추종(Sticky) - 데스크톱 및 모든 가로모드에서 동작 */
     .col-right {
+      position: -webkit-sticky;
       position: sticky;
-      top: 62px;
-      max-height: calc(100vh - 74px);
+      top: calc(var(--header-h, 58px) + 10px);
+      max-height: calc(100vh - var(--header-h, 58px) - 20px);
       overflow-y: auto;
+      overflow-x: visible;
+      align-self: start;
+      z-index: 20;
       scrollbar-width: thin;
     }
 
-    body.orientation-portrait .col-right {
+    body.force-landscape .col-right {
+      position: -webkit-sticky;
+      position: sticky;
+      top: calc(var(--header-h, 58px) + 8px);
+      max-height: calc(100vh - var(--header-h, 58px) - 16px);
+      overflow-y: auto;
+      align-self: start;
+      display: block !important;
+    }
+
+    body.force-portrait .col-right {
       position: static;
       max-height: none;
       overflow-y: visible;
@@ -846,81 +875,108 @@
     @keyframes bobAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
     @keyframes popAnim { 0%{transform:scale(0.92)} 100%{transform:scale(1)} }
 
-    /* 태블릿 & 모바일 반응형 최적화 */
-    @media (max-width: 1180px) {
+    /* 기기 자연 가로모드 (태블릿·스마트폰 가로 회전 포함)에서도 3단 그리드 + 우측 sticky 유지 */
+    @media (orientation: landscape) and (max-width: 1180px) {
       .main-layout {
-        grid-template-columns: 1fr;
-        max-width: 760px;
+        grid-template-columns: 265px minmax(310px, 1fr) 285px;
+        align-items: start;
+        gap: 8px;
+        padding: 8px 10px 20px;
+        max-width: 100%;
+        overflow: visible;
       }
 
       .col-right {
-        position: static;
-        max-height: none;
-        overflow-y: visible;
-      }
-    }
-
-    @media (max-width: 820px) {
-      body {
-        padding-bottom: calc(var(--mobile-nav-h) + 12px);
+        position: -webkit-sticky;
+        position: sticky;
+        top: calc(var(--header-h, 58px) + 8px);
+        max-height: calc(100vh - var(--header-h, 58px) - 16px);
+        overflow-y: auto;
+        align-self: start;
+        display: block !important;
       }
 
-      .app-header {
-        padding: 7px 10px;
-        gap: 5px;
-      }
-
-      .header-left, .header-right {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      #stageSelect {
-        flex: 1 1 170px;
-        max-width: 100%;
-      }
-
-      button, select {
-        min-height: 42px;
-        padding: 7px 10px;
-        font-size: 12.5px;
-      }
-
-      .top-summary-strip {
-        padding: 0 10px;
-      }
-
-      .main-layout {
-        padding: 8px 10px;
-        gap: 8px;
+      .col-left, .col-center {
+        display: block !important;
       }
 
       .stat-strip {
         grid-template-columns: repeat(2, 1fr);
       }
 
-      body.mobile-nav-active .col-left,
-      body.mobile-nav-active .col-center,
-      body.mobile-nav-active .col-right {
+      .mobile-bottom-nav {
+        display: none !important;
+      }
+    }
+
+    /* 세로모드 좁은 화면(스마트폰/태블릿 세로) 전용 최적화 */
+    @media (orientation: portrait) and (max-width: 960px), (max-width: 720px) {
+      body:not(.force-landscape) .main-layout {
+        grid-template-columns: 1fr;
+        max-width: 760px;
+      }
+
+      body:not(.force-landscape) .col-right {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+      body:not(.force-landscape) {
+        padding-bottom: calc(var(--mobile-nav-h) + 12px);
+      }
+
+      body:not(.force-landscape) .app-header {
+        padding: 7px 10px;
+        gap: 5px;
+      }
+
+      body:not(.force-landscape) .header-left,
+      body:not(.force-landscape) .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      body:not(.force-landscape) #stageSelect {
+        flex: 1 1 170px;
+        max-width: 100%;
+      }
+
+      body:not(.force-landscape) button,
+      body:not(.force-landscape) select {
+        min-height: 42px;
+        padding: 7px 10px;
+        font-size: 12.5px;
+      }
+
+      body:not(.force-landscape) .stat-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      body.mobile-nav-active:not(.force-landscape) .col-left,
+      body.mobile-nav-active:not(.force-landscape) .col-center,
+      body.mobile-nav-active:not(.force-landscape) .col-right {
         display: none;
       }
 
-      body.mobile-nav-active[data-mobile-view="plan"] .col-center,
-      body.mobile-nav-active[data-mobile-view="plan"] .col-right {
+      body.mobile-nav-active:not(.force-landscape)[data-mobile-view="plan"] .col-center,
+      body.mobile-nav-active:not(.force-landscape)[data-mobile-view="plan"] .col-right {
         display: block;
       }
 
-      body.mobile-nav-active[data-mobile-view="brief"] .col-left,
-      body.mobile-nav-active[data-mobile-view="mass"] .col-left,
-      body.mobile-nav-active[data-mobile-view="client"] .col-left {
+      body.mobile-nav-active:not(.force-landscape)[data-mobile-view="brief"] .col-left,
+      body.mobile-nav-active:not(.force-landscape)[data-mobile-view="mass"] .col-left,
+      body.mobile-nav-active:not(.force-landscape)[data-mobile-view="client"] .col-left {
         display: block;
       }
 
-      .grid-wrap {
+      body:not(.force-landscape) .grid-wrap {
         max-width: min(92vw, 420px);
       }
 
-      .mobile-bottom-nav {
+      body:not(.force-landscape) .mobile-bottom-nav {
         position: fixed;
         bottom: 0;
         left: 0;
@@ -973,7 +1029,7 @@
   <canvas id="confettiCanvas"></canvas>
   <div id="toast" class="toast"></div>
 
-  <header class="app-header">
+  <header id="appHeader" class="app-header">
     <div class="header-left">
       <span class="brand-mark"><span class="brand-dot"></span>1·2·3교시 복합 트레이너</span>
       <select id="stageSelect" aria-label="과제 선택"></select>
@@ -987,6 +1043,7 @@
       <select id="timerPresetSelect" aria-label="제한 시간">
         <option value="600">10분</option>
         <option value="900">15분</option>
+        <option value="1200">20분</option>
         <option value="0">무제한</option>
       </select>
       <span id="timerPill" class="pill">⏱ <span id="timerText">10:00</span></span>
@@ -1016,7 +1073,7 @@
   </div>
 
   <main class="main-layout">
-    <!-- 좌측 컬럼: 과제 지문 / 검토 피드백 / 3D 매스 뷰 -->
+    <!-- 좌측 컬럼: 과제 지문 / 검토 피드백 / 3D·단면 -->
     <section class="col-left">
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
@@ -1032,7 +1089,7 @@
         <div class="tab-bar">
           <button type="button" class="tab-btn active" data-tab="brief">과제 지문</button>
           <button type="button" class="tab-btn" data-tab="client">검토 피드백</button>
-          <button type="button" class="tab-btn" data-tab="mass">3D 매스</button>
+          <button type="button" class="tab-btn" data-tab="mass">3D·단면</button>
         </div>
 
         <div id="panel-brief" class="panel active">
@@ -1096,7 +1153,7 @@
         <div id="quickBriefCard" class="quick-brief-card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">
             <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:1px 5px; min-height:26px; font-weight:800;">
-              <span id="quickBriefArrow">▾</span> 핵심 조건 요약
+              <span id="quickBriefArrow">▾</span> 요약 지문
             </button>
             <div style="display:flex; gap:4px;">
               <button type="button" class="quick-view-btn" data-jump="brief" style="min-height:26px; padding:2px 7px;">지문</button>
@@ -1149,7 +1206,7 @@
 
         <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
           <button type="button" id="mobileHintBtn">추가 지문</button>
-          <button type="button" id="undoBtn" disabled>실행 취소</button>
+          <button type="button" id="undoBtn" disabled>실행 취소 (Ctrl+Z)</button>
           <button type="button" id="resetGridBtn">초기화</button>
           <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
         </div>
@@ -1157,33 +1214,32 @@
     </section>
 
     <!-- 우측 컬럼: 스크롤 추종(Sticky) 조닝 · 층수 · 필터 · 단면도 팔레트 -->
-    <aside class="col-right">
+    <aside id="rightToolPanel" class="col-right">
       <div class="card">
         <div class="section-title">
-          <span>공간 조닝 팔레트</span>
-          <span style="font-size:10.5px; font-weight:600;">키보드 1~4</span>
+          <span>공간 조닝 (1~4)</span>
+          <span style="font-size:10px; font-weight:600; color:var(--accent);">스크롤 고정</span>
         </div>
         <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:5px; margin-bottom:10px;">
-          <button type="button" class="zone-btn selected" data-zone="entry"><span class="zone-swatch" style="background:#eb9e38;"></span>진입/로비<span class="kbd-tag">1</span></button>
-          <button type="button" class="zone-btn" data-zone="main"><span class="zone-swatch" style="background:#366ca8;"></span>메인<span class="kbd-tag">2</span></button>
-          <button type="button" class="zone-btn" data-zone="sub"><span class="zone-swatch" style="background:#666e7c;"></span>서브/코어<span class="kbd-tag">3</span></button>
-          <button type="button" class="zone-btn" data-zone="garden"><span class="zone-swatch" style="background:#60b67e;"></span>정원/중정<span class="kbd-tag">4</span></button>
+          <button type="button" class="zone-btn selected" data-zone="entry"><span class="zone-swatch" style="background:#eb9e38;"></span>1. 진입/로비</button>
+          <button type="button" class="zone-btn" data-zone="main"><span class="zone-swatch" style="background:#366ca8;"></span>2. 메인</button>
+          <button type="button" class="zone-btn" data-zone="sub"><span class="zone-swatch" style="background:#666e7c;"></span>3. 서브/코어</button>
+          <button type="button" class="zone-btn" data-zone="garden"><span class="zone-swatch" style="background:#60b67e;"></span>4. 정원/중정</button>
         </div>
 
         <div class="section-title">
-          <span>층수 및 지우개</span>
-          <span style="font-size:10.5px; font-weight:600;">Q · W · E · R</span>
+          <span>층수 / 지우개 (Q, W, E, R)</span>
         </div>
         <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; margin-bottom:10px;">
-          <button type="button" class="height-btn selected" data-height="1">1F<span class="kbd-tag">Q</span></button>
-          <button type="button" class="height-btn" data-height="2">2F<span class="kbd-tag">W</span></button>
-          <button type="button" class="height-btn" data-height="3">3F<span class="kbd-tag">E</span></button>
-          <button type="button" class="height-btn" data-height="0">지우개<span class="kbd-tag">R</span></button>
+          <button type="button" class="height-btn selected" data-height="1">1F</button>
+          <button type="button" class="height-btn" data-height="2">2F</button>
+          <button type="button" class="height-btn" data-height="3">3F</button>
+          <button type="button" class="height-btn" data-height="0">지우개</button>
         </div>
 
-        <div class="section-title"><span>적층 방식 & 층별 필터</span></div>
+        <div class="section-title"><span>적층 방식 & 층 필터</span></div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:6px;">
-          <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별</button>
+          <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별 배치</button>
           <button type="button" class="f-mode-btn" data-bmode="stack">1F~선택층 적층</button>
         </div>
         <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; margin-bottom:8px;">
@@ -1200,7 +1256,7 @@
 
         <div style="border-top:1px solid var(--line); padding-top:8px;">
           <div class="section-title" style="margin-bottom:5px;">
-            <span>실시간 단면도</span>
+            <span>단면도</span>
             <div style="display:flex; gap:4px;">
               <button type="button" id="toggleDualSectionBtn" style="min-height:28px; padding:2px 7px;">A/B 비교</button>
               <button type="button" id="toggleSectionBtn" class="active-toggle" style="min-height:28px; padding:2px 7px;">표시 ON</button>
@@ -1208,8 +1264,8 @@
           </div>
           <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
             <select id="sectionAxisSelect" style="min-height:30px; padding:3px 7px;">
-              <option value="row">행 단면 (동-서)</option>
-              <option value="col">열 단면 (남-북)</option>
+              <option value="row">행 단면</option>
+              <option value="col">열 단면</option>
             </select>
             <select id="sectionIndexSelect" style="min-height:30px; padding:3px 7px;"></select>
             <select id="sectionIndexSelectB" style="display:none; min-height:30px; padding:3px 7px;"></select>
@@ -1224,7 +1280,7 @@
     </aside>
   </main>
 
-  <!-- 모바일 전용 하단 고정 탭 내비게이션 -->
+  <!-- 세로모드 전용 하단 고정 탭 내비게이션 -->
   <nav class="mobile-bottom-nav" aria-label="모바일 화면 전환">
     <button type="button" class="mobile-nav-btn active" data-mview="plan">
       <span class="nav-ico">📐</span>
@@ -1236,7 +1292,7 @@
     </button>
     <button type="button" class="mobile-nav-btn" data-mview="mass">
       <span class="nav-ico">🧊</span>
-      <span>3D 매스</span>
+      <span>3D·단면</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-mview="client">
       <span class="nav-ico">✅</span>
@@ -1280,11 +1336,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="margin:0;">건축사 모의 순위표</h3>
         <div style="display:flex; gap:6px;">
-          <button type="button" id="refreshOnlineBtn">새로고침</button>
           <button type="button" id="closeLbBtn">닫기</button>
         </div>
       </div>
-      <div id="lbOnlineStatus" style="font-size:11px; color:var(--ink-muted); margin-bottom:8px;"></div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
         <input id="playerNickInput" type="text" placeholder="닉네임" style="flex:1; padding:6px 8px; border:1px solid var(--line); border-radius:8px;" />
         <button type="button" id="saveNickBtn">저장</button>
@@ -1342,14 +1396,24 @@
     } catch (_) {}
   }
 
-  function isMobileViewport() {
-    return window.innerWidth <= 820;
+  function syncStickyOffset() {
+    const header = document.getElementById("appHeader");
+    if (!header) return;
+    const h = Math.ceil(header.getBoundingClientRect().height || 58);
+    document.documentElement.style.setProperty("--header-h", `${h}px`);
+  }
+
+  function isPortraitMobileMode() {
+    if (orientationMode === "landscape") return false;
+    if (orientationMode === "portrait") return true;
+    return window.innerWidth <= 760 && window.innerHeight > window.innerWidth;
   }
 
   function setMobileView(viewName) {
     currentMobileView = viewName || "plan";
     document.body.dataset.mobileView = currentMobileView;
-    document.body.classList.toggle("mobile-nav-active", isMobileViewport());
+    const activePortraitNav = isPortraitMobileMode();
+    document.body.classList.toggle("mobile-nav-active", activePortraitNav);
 
     document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mview === currentMobileView);
@@ -1368,16 +1432,17 @@
   function applyOrientationMode(mode) {
     orientationMode = mode || "auto";
     storageSet("arch_mock_orientation", orientationMode);
-    document.body.classList.remove("orientation-landscape", "orientation-portrait");
+    document.body.classList.remove("force-landscape", "force-portrait");
     if (orientationMode === "landscape") {
-      document.body.classList.add("orientation-landscape");
+      document.body.classList.add("force-landscape");
     } else if (orientationMode === "portrait") {
-      document.body.classList.add("orientation-portrait");
+      document.body.classList.add("force-portrait");
     }
     const landBtn = document.getElementById("landscapeModeBtn");
     const portBtn = document.getElementById("portraitModeBtn");
     if (landBtn) landBtn.classList.toggle("active-toggle", orientationMode === "landscape");
     if (portBtn) portBtn.classList.toggle("active-toggle", orientationMode === "portrait");
+    syncStickyOffset();
   }
 
   function updateFullscreenButtonUI() {
@@ -2290,7 +2355,7 @@
       const checked = evalResults ? evalResults.find((r) => r.floor === fNum) : null;
       const statusIcon = checked ? (checked.passed ? "✓" : "✕") : "•";
       const isSelected = activeFloor === fNum;
-      return `<div style="flex:1; min-width:150px; padding:4px 6px; border-radius:7px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
+      return `<div style="flex:1; min-width:140px; padding:4px 6px; border-radius:7px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
         <div style="font-weight:700; color:${checked ? (checked.passed ? "#166534" : "#991b1b") : "var(--ink)"};">${statusIcon} ${fNum}F 조건${isSelected ? " [선택]" : ""}</div>
         <div style="color:var(--ink-muted); margin-top:1px;">${formatHintByMode(rule.text.replace(/^\dF 조건:\s*/, ""))}</div>
       </div>`;
@@ -2453,14 +2518,6 @@
   let bestScores = storageGet("arch_mock_scores", {});
   let playerNick = storageGet("arch_mock_nick", "내 기록");
   let importedRivals = storageGet("arch_mock_rivals", []);
-  const SUPABASE_URL = "https://zlkvaamynyjksdihwajz.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zJ8ztrfhlEv8YYHuDm3vrw_0quLqt2U";
-  let supabaseClient = null;
-  let supabaseUser = null;
-  let supabaseInitPromise = null;
-  let onlineLeaderboard = [];
-  let onlineStatus = "온라인 랭킹 연결 준비 중...";
-  let onlineRefreshBusy = false;
   const MAX_TRUST = 5;
   let trust = MAX_TRUST;
   let peekUsed = false;
@@ -2742,95 +2799,12 @@
     document.getElementById("starTotal").textContent = `★${t}`;
   }
 
-  async function ensureSupabaseUser() {
-    if (supabaseUser && supabaseClient) return supabaseUser;
-    if (supabaseInitPromise) return supabaseInitPromise;
-    supabaseInitPromise = (async () => {
-      if (!window.supabase || typeof window.supabase.createClient !== "function") {
-        throw new Error("Supabase 라이브러리를 불러오지 못했습니다.");
-      }
-      if (!supabaseClient) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-          auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
-        });
-      }
-      const sessionResult = await supabaseClient.auth.getSession();
-      if (sessionResult.error) throw sessionResult.error;
-      let session = sessionResult.data.session;
-      if (!session) {
-        const signInResult = await supabaseClient.auth.signInAnonymously();
-        if (signInResult.error) throw signInResult.error;
-        session = signInResult.data.session;
-      }
-      if (!session || !session.user) throw new Error("익명 사용자 인증에 실패했습니다.");
-      supabaseUser = session.user;
-      return supabaseUser;
-    })();
-    try {
-      return await supabaseInitPromise;
-    } finally {
-      supabaseInitPromise = null;
-    }
-  }
-
-  async function saveOnlineRecord() {
-    const user = await ensureSupabaseUser();
-    const stars = totalStars();
-    const avg = avgBestScore();
-    if (stars <= 0 && avg <= 0) return;
-    const { error } = await supabaseClient.from("leaderboard").upsert({
-      user_id: user.id,
-      nickname: String(playerNick || "건축가").trim().slice(0, 12) || "건축가",
-      total_stars: stars,
-      avg_score: avg,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "user_id" });
-    if (error) throw error;
-  }
-
-  async function refreshOnlineLeaderboard() {
-    if (onlineRefreshBusy) return;
-    onlineRefreshBusy = true;
-    onlineStatus = "Supabase에 연결하는 중...";
-    renderLeaderboard();
-    try {
-      await ensureSupabaseUser();
-      await saveOnlineRecord();
-      const { data, error } = await supabaseClient
-        .from("leaderboard")
-        .select("user_id,nickname,total_stars,avg_score,updated_at")
-        .order("total_stars", { ascending: false })
-        .order("avg_score", { ascending: false })
-        .order("updated_at", { ascending: true })
-        .limit(100);
-      if (error) throw error;
-      onlineLeaderboard = Array.isArray(data) ? data : [];
-      onlineStatus = `온라인 연결됨 · 전체 ${onlineLeaderboard.length}명`;
-    } catch (error) {
-      onlineStatus = `오프라인/로컬 모드 (${error && error.message ? error.message.slice(0, 60) : "연결 대기"})`;
-    } finally {
-      onlineRefreshBusy = false;
-      renderLeaderboard();
-    }
-  }
-
   function renderLeaderboard() {
     const nickInput = document.getElementById("playerNickInput");
     if (nickInput) nickInput.value = playerNick;
-    const currentUserId = supabaseUser ? supabaseUser.id : null;
-    const onlineEntries = onlineLeaderboard.map((r) => ({
-      name: String(r.nickname || "건축가").slice(0, 12),
-      stars: Math.max(0, Number(r.total_stars) || 0),
-      avg: Math.max(0, Number(r.avg_score) || 0),
-      isMe: !!currentUserId && r.user_id === currentUserId,
-      source: "online",
-      rivalIdx: -1
-    }));
-    const hasMyOnlineRecord = onlineEntries.some((e) => e.isMe);
     const entries = [
-      ...onlineEntries,
       ...importedRivals.map((r, idx) => ({ ...r, isMe: false, source: "code", rivalIdx: idx })),
-      ...(!hasMyOnlineRecord ? [{ name: `${playerNick} (나)`, stars: totalStars(), avg: avgBestScore(), isMe: true, source: "local", rivalIdx: -1 }] : [])
+      { name: `${playerNick} (나)`, stars: totalStars(), avg: avgBestScore(), isMe: true, source: "local", rivalIdx: -1 }
     ];
     entries.sort((a, b) => (b.stars - a.stars) || (b.avg - a.avg));
 
@@ -2858,8 +2832,6 @@
       });
     });
 
-    const statusEl = document.getElementById("lbOnlineStatus");
-    if (statusEl) statusEl.textContent = onlineStatus;
     const emptyNote = document.getElementById("lbEmptyNote");
     if (emptyNote) emptyNote.textContent = "순위는 누적 별 개수, 평균 점수 순으로 집계됩니다.";
   }
@@ -3101,6 +3073,7 @@
     clientNameEl.textContent = st.client;
     initStageSelect();
     stageSelect.value = currentStageIdx;
+    syncStickyOffset();
   }
 
   function loadStage(idx) {
@@ -3149,6 +3122,7 @@
     draw3DMass();
     drawSectionView();
     startStageTimer();
+    syncStickyOffset();
   }
 
   function updateClearedBadge() {
@@ -3505,7 +3479,7 @@
     if (pBuild === 0) {
       renderCharacter("thinking");
       clientCommentEl.textContent = "대지 위에 계획된 매스가 없습니다. 층별 그리드에서 먼저 배치해 주세요.";
-      if (isMobileViewport()) setMobileView("client");
+      if (isPortraitMobileMode()) setMobileView("client");
       else switchTab("client");
       return;
     }
@@ -3651,7 +3625,6 @@
         const prevRank = rankFor(totalStars());
         bestScores[st.id] = finalScore;
         storageSet("arch_mock_scores", bestScores);
-        saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
         refreshStageHeaderLabels();
         updateClearedBadge();
         const newRank = rankFor(totalStars());
@@ -3701,7 +3674,7 @@
       }
     }
 
-    if (isMobileViewport()) setMobileView("client");
+    if (isPortraitMobileMode()) setMobileView("client");
     else switchTab("client");
   }
 
@@ -4182,7 +4155,7 @@
     const nextMode = orientationMode === "landscape" ? "auto" : "landscape";
     applyOrientationMode(nextMode);
     handleViewportChange();
-    showToast(nextMode === "landscape" ? "가로모드 레이아웃으로 전환되었습니다." : "자동 방향 레이아웃으로 돌아왔습니다.");
+    showToast(nextMode === "landscape" ? "가로모드(우측 팔레트 스크롤 고정)로 전환되었습니다." : "자동 방향 레이아웃으로 돌아왔습니다.");
   });
 
   document.getElementById("portraitModeBtn").addEventListener("click", () => {
@@ -4207,7 +4180,7 @@
   document.querySelectorAll(".quick-view-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.jump;
-      if (isMobileViewport()) setMobileView(target);
+      if (isPortraitMobileMode()) setMobileView(target);
       else switchTab(target);
     });
   });
@@ -4419,9 +4392,7 @@
   document.getElementById("leaderboardBtn").addEventListener("click", () => {
     renderLeaderboard();
     document.getElementById("leaderboardModal").classList.add("open");
-    refreshOnlineLeaderboard();
   });
-  document.getElementById("refreshOnlineBtn").addEventListener("click", () => refreshOnlineLeaderboard());
   document.getElementById("closeLbBtn").addEventListener("click", () => {
     document.getElementById("leaderboardModal").classList.remove("open");
   });
@@ -4431,17 +4402,22 @@
       playerNick = val;
       storageSet("arch_mock_nick", playerNick);
       renderLeaderboard();
-      saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
       showToast("닉네임이 저장되었습니다.");
     }
   });
   document.getElementById("copyShareCodeBtn").addEventListener("click", () => {
     const code = buildShareToken();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(() => showToast("내 기록 코드가 클립보드에 복사되었습니다!"));
-    } else {
-      prompt("아래 코드를 복사해 공유하세요:", code);
+    const tmp = document.createElement("textarea");
+    tmp.value = code;
+    document.body.appendChild(tmp);
+    tmp.select();
+    try {
+      document.execCommand("copy");
+      showToast("내 기록 코드가 클립보드에 복사되었습니다!");
+    } catch (_) {
+      showToast("기록 코드: " + code);
     }
+    document.body.removeChild(tmp);
   });
   document.getElementById("importCodeBtn").addEventListener("click", () => {
     const input = document.getElementById("importCodeInput");
@@ -4459,10 +4435,10 @@
       tag: "트레이너 안내",
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
-        <li><strong>우측 고정 팔레트 & 한눈에 보는 제도판</strong>: 우측 조닝·층수·단면도 팔레트가 스크롤 시 상단을 따라오며 고정되어 지문 확인과 배치를 동시에 수행할 수 있습니다.</li>
+        <li><strong>가로모드 우측 팔레트 스크롤 고정</strong>: 데스크톱 및 모바일/태블릿 가로모드에서 위쪽 지문을 읽거나 아래쪽 대지를 배치할 때 우측 조닝·층수·단면도 팔레트가 항상 뷰포트 상단을 따라옵니다.</li>
         <li><strong>유형 블라인드 모드(실전 기본)</strong>: 상단 배지와 제목에서 배치 형태 키워드를 가려 지문 독해만으로 형태를 추론하게 합니다. 채점 통과 후 출제 의도와 유형이 공개됩니다.</li>
-        <li><strong>층별 개별 계획</strong>: '선택 층만 개별' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 정원/중정(조경)은 건축면적에서 제외됩니다.</li>
-        <li><strong>모바일 & 방향 전환</strong>: 스마트폰에서는 하단 바(도면 배치 / 과제 지문 / 3D 매스 / 검토 결과)와 가로·세로모드·전체화면 버튼으로 한 손 조작이 가능합니다.</li>
+        <li><strong>층별 개별 계획</strong>: '선택 층만 개별 배치' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 정원/중정(조경)은 건축면적에서 제외됩니다.</li>
+        <li><strong>단축키 지원</strong>: 조닝(1~4), 층수/지우개(Q, W, E, R), 실행 취소(Ctrl+Z), 추가 지문(H), 제출(Enter).</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
     });
@@ -4481,6 +4457,7 @@
   });
 
   function handleViewportChange() {
+    syncStickyOffset();
     setMobileView(currentMobileView);
     resizeCanvas();
     draw3DMass();
@@ -4495,14 +4472,19 @@
     }
   }
 
-  if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
-    const ro = new ResizeObserver(() => {
-      if (document.getElementById("panel-mass")?.classList.contains("active")) {
-        resizeCanvas();
-        draw3DMass();
-      }
-    });
-    ro.observe(canvas.parentElement);
+  if (typeof ResizeObserver !== "undefined") {
+    const headerEl = document.getElementById("appHeader");
+    if (headerEl) {
+      new ResizeObserver(() => syncStickyOffset()).observe(headerEl);
+    }
+    if (canvas.parentElement) {
+      new ResizeObserver(() => {
+        if (document.getElementById("panel-mass")?.classList.contains("active")) {
+          resizeCanvas();
+          draw3DMass();
+        }
+      }).observe(canvas.parentElement);
+    }
   }
 
   window.addEventListener("resize", handleViewportChange);
@@ -4517,6 +4499,7 @@
   initStageSelect();
   loadStage(0);
   setMobileView("plan");
+  syncStickyOffset();
   resizeCanvas();
   draw3DMass();
   drawSectionView();
