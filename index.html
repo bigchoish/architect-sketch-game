@@ -1801,17 +1801,20 @@
   let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
   let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
 
-  let weaknessStats = storageGet("arch_mock_weakness", {});
+  let areaWeakness = storageGet("arch_mock_area_weakness", { law: 0, flow: 0, section: 0 });
 
-  function getStageRestrictedSet(st) {
-    const set = new Set();
-    (st.restrictedRows || []).forEach((r) => {
-      for (let x = 0; x < GRID_SIZE; x++) set.add(`${r},${x}`);
-    });
-    (st.restrictedCoords || []).forEach(([y, x]) => {
-      set.add(`${y},${x}`);
-    });
-    return set;
+  function getWeakAreaLabel(areaKey) {
+    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·동선", section: "3교시 매스·단면" };
+    const mapNonMajor = { law: "땅 조건·면적", flow: "배치·이동길", section: "층 높이·모양" };
+    return (trackMode === "nonmajor" ? mapNonMajor : mapMajor)[areaKey] || areaKey;
+  }
+
+  function getTopWeakAreas() {
+    return Object.entries(areaWeakness)
+      .sort((a, b) => b[1] - a[1])
+      .filter(([, count]) => count > 0)
+      .slice(0, 2)
+      .map(([key]) => key);
   }
 
   function generateRandomExamStage(preferWeakness = false) {
@@ -1819,22 +1822,44 @@
     let templateIdx = Math.floor(Math.random() * BASE_STAGES.length);
 
     if (preferWeakness) {
-      let bestRule = null;
-      let maxFails = 0;
-      Object.entries(weaknessStats).forEach(([rule, count]) => {
-        if (count > maxFails) {
-          maxFails = count;
-          bestRule = rule;
-        }
+      const topAreas = getTopWeakAreas();
+      const areaRuleMap = {
+        law: ["core", "separation", "lshape"],
+        flow: ["courtyard", "bridge", "separation", "dual_court"],
+        section: ["stepped", "pilotis", "core", "dual_court"]
+      };
+
+      const candidateIndices = new Set();
+      topAreas.forEach((areaKey) => {
+        (areaRuleMap[areaKey] || []).forEach((rType) => {
+          BASE_STAGES.forEach((s, idx) => {
+            if (s.ruleType === rType) candidateIndices.add(idx);
+          });
+        });
       });
-     if (bestRule) {
-        const matchingIndices = BASE_STAGES
-          .map((s, idx) => (s.ruleType === bestRule ? idx : -1))
-          .filter((idx) => idx >= 0);
-        if (matchingIndices.length > 0) {
-          templateIdx = matchingIndices[Math.floor(Math.random() * matchingIndices.length)];
+
+      if (candidateIndices.size > 0) {
+        const arr = Array.from(candidateIndices);
+        templateIdx = arr[Math.floor(Math.random() * arr.length)];
+      } else {
+        let bestRule = null;
+        let maxFails = 0;
+        Object.entries(weaknessStats).forEach(([rule, count]) => {
+          if (count > maxFails) {
+            maxFails = count;
+            bestRule = rule;
+          }
+        });
+        if (bestRule) {
+          const matching = BASE_STAGES
+            .map((s, idx) => (s.ruleType === bestRule ? idx : -1))
+            .filter((idx) => idx >= 0);
+          if (matching.length > 0) {
+            templateIdx = matching[Math.floor(Math.random() * matching.length)];
+          }
         }
       }
+    }
     
 
     const base = BASE_STAGES[templateIdx];
@@ -1917,8 +1942,9 @@
       id: `gen_${Date.now()}_${generatedCounter}`,
       typology: `${base.typology.split("·")[0].trim()} · ${preferWeakness ? "약점집중" : "복합변형"}`,
       title: `${preferWeakness ? "약점#" : "복합#"}${generatedCounter}. ${pickedName}`,
-      client: `1·2·3교시 복합출제 #${generatedCounter} (${sideWord}·${oppWord} / ${vCondLabel})`,
-      lawNote: `${transformText(base.lawNote)}`,
+      client: preferWeakness && getTopWeakAreas().length > 0
+        ? `약점 조합(${getTopWeakAreas().map(getWeakAreaLabel).join(" + ")}) · #${generatedCounter}`
+        : `1·2·3교시 복합출제 #${generatedCounter} (${sideWord}·${oppWord} / ${vCondLabel})`,,
       maxFootprint: base.maxFootprint || 18,
       restrictedRows: [],
       restrictedCoords: newRestrictedCoords,
@@ -3008,8 +3034,22 @@
       }
       launchConfetti();
       openContractModal(st, finalScore, session1Score, session2Score, session3Score);
-    } else {
+      } else {
       weaknessStats[st.ruleType] = (weaknessStats[st.ruleType] || 0) + 1;
+      storageSet("arch_mock_weakness", weaknessStats);
+
+      if (session1Score < 21 || violations > 0 || overFp > 0) {
+        areaWeakness.law = (areaWeakness.law || 0) + 1;
+      }
+      if (session2Score < 21 || !entryConnectedToMain || (st.ruleType === "separation" && !subSeparatedFromEntry)) {
+        areaWeakness.flow = (areaWeakness.flow || 0) + 1;
+      }
+      if (session3Score < 21) {
+        areaWeakness.section = (areaWeakness.section || 0) + 1;
+      }
+      storageSet("arch_mock_area_weakness", areaWeakness);
+
+      scorePillEl.classList.remove("cleared");
       storageSet("arch_mock_weakness", weaknessStats);
 
       scorePillEl.classList.remove("cleared");
