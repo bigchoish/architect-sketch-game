@@ -3467,4 +3467,20 @@
   drawSectionView();
 </script>
 </body>
+function handleViewportChange() {
+    resizeCanvas();
+    draw3DMass();
+    drawSectionView();
+    if (typeof confettiCanvas !== "undefined" && confettiCanvas) {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    const winModal = document.getElementById("winModal");
+    if (winModal && winModal.classList.contains("open") && typeof resizeSignCanvas === "function") {
+      resizeSignCanvas();
+    }
+  }
+
+  window.addEventListener("resize", handleViewportChange);
+  window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
 </html>
