@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -11,7 +11,7 @@
   <style>
     :root {
       --bg: #f3f0e8;
-      --bg-pattern: rgba(30, 34, 41, 0.035);
+      --bg-pattern: rgba(27, 32, 40, 0.035);
       --surface: #ffffff;
       --surface-soft: #faf8f3;
       --ink: #1b2028;
@@ -28,11 +28,12 @@
       --danger: #c62828;
       --danger-soft: #fdeaea;
       --shadow-sm: 0 2px 6px rgba(27, 32, 40, 0.05);
-      --shadow-md: 0 8px 24px rgba(27, 32, 40, 0.08);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-      --mobile-nav-h: 64px;
+      --shadow-md: 0 8px 24px rgba(27, 32, 40, 0.09);
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --header-h: 54px;
+      --mobile-nav-h: 62px;
     }
 
     * {
@@ -47,24 +48,24 @@
       background-image:
         linear-gradient(to right, var(--bg-pattern) 1px, transparent 1px),
         linear-gradient(to bottom, var(--bg-pattern) 1px, transparent 1px);
-      background-size: 24px 24px;
+      background-size: 22px 22px;
       color: var(--ink);
-      line-height: 1.48;
+      line-height: 1.42;
       overflow-x: hidden;
     }
 
-    /* 상단 헤더 */
+    /* 상단 통합 헤더 */
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 35;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.94);
+      gap: 6px;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       box-shadow: var(--shadow-sm);
@@ -74,7 +75,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .brand-mark {
@@ -89,8 +90,8 @@
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 3px;
       background: var(--accent);
       display: inline-block;
@@ -99,12 +100,12 @@
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 11px;
+      gap: 4px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: #efeae0;
       color: var(--ink);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -127,18 +128,49 @@
 
     .lost { opacity: 0.25; }
 
-    /* 메인 3단 레이아웃 */
+    /* 상단 1줄 요약 지문 스트립 */
+    .top-summary-strip {
+      max-width: 1580px;
+      margin: 8px auto 0;
+      padding: 0 12px;
+    }
+
+    .summary-strip-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 7px 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 12px;
+    }
+
+    .summary-law-text {
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 320px;
+    }
+
+    /* 압축형 3단 제도판 레이아웃 */
     .main-layout {
       display: grid;
-      grid-template-columns: 360px minmax(400px, 1fr) 360px;
-      gap: 14px;
-      padding: 14px;
-      max-width: 1540px;
+      grid-template-columns: 350px minmax(390px, 1fr) 340px;
+      align-items: start;
+      gap: 12px;
+      padding: 10px 12px 18px;
+      max-width: 1580px;
       margin: 0 auto;
     }
 
     body.orientation-landscape .main-layout {
-      grid-template-columns: 320px minmax(380px, 1fr) 330px;
+      grid-template-columns: 320px minmax(370px, 1fr) 320px;
       max-width: 100%;
     }
 
@@ -147,21 +179,36 @@
       max-width: 720px;
     }
 
+    /* 우측 팔레트 스크롤 추종(Sticky) */
+    .col-right {
+      position: sticky;
+      top: 62px;
+      max-height: calc(100vh - 74px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    body.orientation-portrait .col-right {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
 
     .section-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--ink-muted);
       letter-spacing: -0.01em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -173,16 +220,16 @@
     }
 
     button, select {
-      min-height: 36px;
-      padding: 6px 11px;
+      min-height: 33px;
+      padding: 5px 9px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--line);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
     }
 
     button:hover:not(:disabled) {
@@ -234,7 +281,6 @@
       background: var(--accent-hover);
     }
 
-    /* 조닝 버튼 컬러 인디케이터 */
     .zone-swatch {
       display: inline-block;
       width: 9px;
@@ -242,17 +288,31 @@
       border-radius: 3px;
       margin-right: 5px;
       vertical-align: middle;
-      border: 1px solid rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(0, 0, 0, 0.22);
+    }
+
+    .kbd-tag {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.08);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .selected .kbd-tag {
+      background: rgba(255, 255, 255, 0.24);
     }
 
     /* 탭 전환 */
     .tab-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 4px;
+      margin-bottom: 8px;
       background: var(--surface-soft);
-      padding: 4px;
+      padding: 3px;
       border-radius: var(--radius-md);
       border: 1px solid var(--line);
     }
@@ -260,9 +320,10 @@
     .tab-btn {
       border: none;
       background: transparent;
-      border-radius: 8px;
+      border-radius: 7px;
       font-weight: 700;
       color: var(--ink-muted);
+      min-height: 30px;
     }
 
     .tab-btn.active {
@@ -273,30 +334,30 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* 8x8 건축 배치 그리드 */
+    /* 컴팩트 8x8 건축 배치 그리드 */
     .grid-stage-shell {
       background: var(--surface-soft);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      padding: 12px;
-      margin: 8px 0 12px;
+      padding: 9px 10px;
+      margin: 6px 0 8px;
     }
 
     .compass-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--ink-muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       padding: 0 2px;
     }
 
     .grid-wrap {
       position: relative;
       width: 100%;
-      max-width: 460px;
+      max-width: 430px;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
     }
@@ -323,34 +384,34 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.1s ease;
+      transition: background-color 0.08s ease;
     }
 
     .grid-cell[data-zone="entry"] {
-      background: rgba(235, 158, 56, 0.9);
+      background: rgba(235, 158, 56, 0.92);
       color: #1b2028;
     }
     .grid-cell[data-zone="main"] {
-      background: rgba(54, 108, 168, 0.9);
+      background: rgba(54, 108, 168, 0.92);
       color: #ffffff;
     }
     .grid-cell[data-zone="sub"] {
-      background: rgba(102, 110, 124, 0.9);
+      background: rgba(102, 110, 124, 0.92);
       color: #ffffff;
     }
     .grid-cell[data-zone="garden"] {
-      background: rgba(96, 182, 126, 0.88);
+      background: rgba(96, 182, 126, 0.9);
       color: #163020;
     }
 
     .grid-cell.restricted {
       background-image: repeating-linear-gradient(
         45deg,
-        rgba(198, 40, 40, 0.14) 0,
-        rgba(198, 40, 40, 0.14) 5px,
+        rgba(198, 40, 40, 0.15) 0,
+        rgba(198, 40, 40, 0.15) 5px,
         transparent 5px,
         transparent 10px
       );
@@ -400,31 +461,31 @@
     }
 
     .cell-floor {
-      font-size: 10px;
-      line-height: 1.1;
+      font-size: 9.5px;
+      line-height: 1.05;
       opacity: 0.92;
     }
 
     .cell-tag {
-      font-size: 11px;
-      line-height: 1.15;
+      font-size: 10.5px;
+      line-height: 1.1;
     }
 
     .site-marker {
-      font-size: 15px;
+      font-size: 14px;
       line-height: 1;
     }
 
     .site-marker-sub {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       color: var(--ink-muted);
     }
 
     .under-dots {
       position: absolute;
-      top: 3px;
-      left: 3px;
+      top: 2px;
+      left: 2px;
       display: flex;
       gap: 2px;
     }
@@ -448,14 +509,14 @@
     .site-feature-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 5px;
+      margin-bottom: 6px;
     }
 
     .feature-chip {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: #eef2ff;
       color: #1e3a8a;
@@ -475,8 +536,8 @@
       background: var(--surface-soft);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      padding: 8px 10px;
-      margin-bottom: 10px;
+      padding: 6px 9px;
+      margin-bottom: 8px;
     }
 
     .quick-brief-card.collapsed .quick-brief-body {
@@ -484,13 +545,13 @@
     }
 
     .q-chip {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: #e9e4d8;
       color: var(--ink-muted);
-      margin-right: 4px;
+      margin-right: 3px;
     }
 
     .q-chip.ok {
@@ -505,22 +566,22 @@
 
     .stat-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 6px;
-      margin-bottom: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 7px;
     }
 
     .stat-box {
       background: var(--surface-soft);
       border: 1px solid var(--line);
-      border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 11.5px;
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 11px;
     }
 
     .stat-box span {
       display: block;
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--ink-muted);
     }
 
@@ -529,21 +590,36 @@
       font-weight: 800;
     }
 
+    .area-gauge-wrap {
+      height: 5px;
+      background: #e7e2d6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+
+    .area-gauge-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
     .hint-list, .feedback-list {
       list-style: none;
       padding: 0;
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .hint-item, .feedback-item {
-      padding: 9px 11px;
+      padding: 7px 9px;
       border-radius: var(--radius-sm);
       background: var(--surface-soft);
       border: 1px solid var(--line);
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
     .hint-item.ok {
@@ -566,11 +642,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .hint-badge {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       color: var(--ink-muted);
     }
@@ -581,11 +657,11 @@
     .praise-badge {
       display: inline-block;
       margin: 2px 4px 2px 0;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: var(--success-soft);
       color: var(--success);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
     }
 
@@ -596,8 +672,8 @@
     .section-canvases {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
-      margin-top: 6px;
+      gap: 6px;
+      margin-top: 5px;
     }
 
     .section-canvases.dual {
@@ -606,7 +682,7 @@
 
     .section-canvas-wrap {
       position: relative;
-      height: 126px;
+      height: 112px;
       border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       background: var(--surface-soft);
@@ -621,7 +697,7 @@
 
     #massCanvas {
       width: 100%;
-      height: 300px;
+      height: 270px;
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       background: var(--surface-soft);
@@ -633,7 +709,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: #f1ede4;
       font-size: 11px;
@@ -662,7 +738,7 @@
     .modal-card {
       background: var(--surface);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 18px;
       max-width: 540px;
       width: 100%;
       max-height: 90vh;
@@ -733,12 +809,12 @@
       transform: translateX(-50%) translateY(20px);
       background: var(--ink);
       color: #ffffff;
-      padding: 10px 16px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       opacity: 0;
-      transition: all 0.25s ease;
+      transition: all 0.22s ease;
       z-index: 100;
       pointer-events: none;
       box-shadow: var(--shadow-md);
@@ -758,7 +834,7 @@
       z-index: 90;
     }
 
-    /* 모바일 하단 내비게이션 바 (데스크톱에서는 숨김) */
+    /* 모바일 하단 내비게이션 바 */
     .mobile-bottom-nav {
       display: none;
     }
@@ -771,22 +847,28 @@
     @keyframes bobAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
     @keyframes popAnim { 0%{transform:scale(0.92)} 100%{transform:scale(1)} }
 
-    /* 태블릿 및 모바일 반응형 최적화 */
+    /* 태블릿 & 모바일 반응형 최적화 */
     @media (max-width: 1180px) {
       .main-layout {
         grid-template-columns: 1fr;
         max-width: 760px;
       }
+
+      .col-right {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+      }
     }
 
     @media (max-width: 820px) {
       body {
-        padding-bottom: calc(var(--mobile-nav-h) + 14px);
+        padding-bottom: calc(var(--mobile-nav-h) + 12px);
       }
 
       .app-header {
-        padding: 8px 10px;
-        gap: 6px;
+        padding: 7px 10px;
+        gap: 5px;
       }
 
       .header-left, .header-right {
@@ -795,27 +877,29 @@
       }
 
       #stageSelect {
-        flex: 1 1 180px;
+        flex: 1 1 170px;
         max-width: 100%;
       }
 
       button, select {
-        min-height: 44px;
-        padding: 8px 11px;
-        font-size: 13px;
+        min-height: 42px;
+        padding: 7px 10px;
+        font-size: 12.5px;
+      }
+
+      .top-summary-strip {
+        padding: 0 10px;
       }
 
       .main-layout {
-        padding: 10px;
-        gap: 10px;
+        padding: 8px 10px;
+        gap: 8px;
       }
 
-      .card {
-        padding: 12px;
-        border-radius: 14px;
+      .stat-strip {
+        grid-template-columns: repeat(2, 1fr);
       }
 
-      /* 모바일 탭별 섹션 전환 (한 손 조작 집중) */
       body.mobile-nav-active .col-left,
       body.mobile-nav-active .col-center,
       body.mobile-nav-active .col-right {
@@ -827,24 +911,14 @@
         display: block;
       }
 
-      body.mobile-nav-active[data-mobile-view="brief"] .col-left {
-        display: block;
-      }
-
-      body.mobile-nav-active[data-mobile-view="mass"] .col-left {
-        display: block;
-      }
-
+      body.mobile-nav-active[data-mobile-view="brief"] .col-left,
+      body.mobile-nav-active[data-mobile-view="mass"] .col-left,
       body.mobile-nav-active[data-mobile-view="client"] .col-left {
         display: block;
       }
 
       .grid-wrap {
-        max-width: min(92vw, 430px);
-      }
-
-      .grid-cell {
-        font-size: 11px;
+        max-width: min(92vw, 420px);
       }
 
       .mobile-bottom-nav {
@@ -859,13 +933,13 @@
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 4px;
-        padding: 6px 8px env(safe-area-inset-bottom, 6px);
+        padding: 5px 8px env(safe-area-inset-bottom, 5px);
         z-index: 45;
         box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
       }
 
       .mobile-nav-btn {
-        min-height: 46px;
+        min-height: 44px;
         border: none;
         background: transparent;
         border-radius: 10px;
@@ -877,11 +951,11 @@
         font-size: 11px;
         font-weight: 700;
         color: var(--ink-muted);
-        padding: 4px;
+        padding: 3px;
       }
 
       .mobile-nav-btn .nav-ico {
-        font-size: 16px;
+        font-size: 15px;
         line-height: 1;
       }
 
@@ -891,7 +965,7 @@
       }
 
       .toast {
-        bottom: calc(var(--mobile-nav-h) + 14px);
+        bottom: calc(var(--mobile-nav-h) + 12px);
       }
     }
   </style>
@@ -931,17 +1005,27 @@
     </div>
   </header>
 
+  <!-- 상단 1줄 요약 지문 스트립 -->
+  <div class="top-summary-strip">
+    <div class="summary-strip-inner">
+      <div id="lawBanner" class="summary-law-text"><span>⚖️ 법규 및 대지 조건 로딩 중...</span></div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+        <div id="siteFeatureBar" class="site-feature-bar" style="margin-bottom:0;"></div>
+        <div id="quickChecks"></div>
+      </div>
+    </div>
+  </div>
+
   <main class="main-layout">
     <!-- 좌측 컬럼: 과제 지문 / 검토 피드백 / 3D 매스 뷰 -->
     <section class="col-left">
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
           <span id="typologyPill" class="pill blind-badge"></span>
+          <span id="stageClearedBadge" style="font-size:11px; color:var(--success); font-weight:700;"></span>
         </div>
-        <h2 id="clientName" style="margin:6px 0 8px; font-size:16px; letter-spacing:-0.02em;"></h2>
-        <div id="lawBanner" class="hint-item" style="margin-bottom:8px; font-weight:600;"><div>⚖️</div></div>
-        <div id="siteFeatureBar" class="site-feature-bar"></div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 id="clientName" style="margin:4px 0 8px; font-size:15px; letter-spacing:-0.02em;"></h2>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
           <button type="button" id="pcHintBtn">추가 지문</button>
           <button type="button" id="peekBtn">엿보기 (-3)</button>
           <button type="button" class="btn-submit" id="pcSubmitBtn">제출 및 채점</button>
@@ -954,35 +1038,35 @@
 
         <div id="panel-brief" class="panel active">
           <ul id="hintList" class="hint-list"></ul>
-          <div style="margin-top:12px;">
-            <label for="reviewMemoInput" style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">설계 의도 & 복기 메모</label>
-            <textarea id="reviewMemoInput" rows="2" placeholder="핵심 조닝, 단면 위계, 법규 체크 포인트를 메모하세요." style="width:100%; border:1px solid var(--line); border-radius:9px; padding:8px; font-size:12px;"></textarea>
-            <div style="display:flex; gap:6px; margin-top:6px;">
+          <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);">
+            <label for="reviewMemoInput" style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">설계 의도 & 복기 메모</label>
+            <textarea id="reviewMemoInput" rows="2" placeholder="핵심 조닝, 단면 위계, 법규 체크 포인트를 메모하세요." style="width:100%; border:1px solid var(--line); border-radius:8px; padding:7px; font-size:12px;"></textarea>
+            <div style="display:flex; gap:5px; margin-top:5px;">
               <button type="button" id="saveMemoBtn">메모 저장</button>
               <button type="button" id="saveSnapshotBtn">도면 스냅샷 저장</button>
             </div>
-            <div id="snapshotList" style="margin-top:8px;"></div>
+            <div id="snapshotList" style="margin-top:6px;"></div>
           </div>
         </div>
 
         <div id="panel-client" class="panel">
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:8px; background:var(--surface-soft); border-radius:12px; border:1px solid var(--line);">
-            <div id="characterFrame" style="width:68px; height:68px; flex-shrink:0; border-radius:12px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center;">
-              <svg id="clientSvg" viewBox="0 0 80 86" width="62" height="66"></svg>
+          <div style="display:flex; align-items:center; gap:9px; margin-bottom:8px; padding:7px; background:var(--surface-soft); border-radius:10px; border:1px solid var(--line);">
+            <div id="characterFrame" style="width:62px; height:62px; flex-shrink:0; border-radius:10px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center;">
+              <svg id="clientSvg" viewBox="0 0 80 86" width="56" height="60"></svg>
             </div>
             <div>
               <span id="moodChip" class="pill mood-chip">검토 대기</span>
-              <p id="clientComment" style="margin:5px 0 0; font-size:12.5px;"></p>
+              <p id="clientComment" style="margin:4px 0 0; font-size:12px;"></p>
             </div>
           </div>
-          <div id="revealedTypologyBox" style="display:none; margin-bottom:8px; padding:8px 10px; border-radius:9px; background:#eef2ff; border:1px solid #c7d2fe; font-size:12px; color:#1e3a8a; font-weight:700;"></div>
+          <div id="revealedTypologyBox" style="display:none; margin-bottom:8px; padding:7px 9px; border-radius:8px; background:#eef2ff; border:1px solid #c7d2fe; font-size:11.5px; color:#1e3a8a; font-weight:700;"></div>
           <div id="praiseBadges"></div>
-          <ul id="feedbackList" class="feedback-list" style="margin-top:8px;"></ul>
+          <ul id="feedbackList" class="feedback-list" style="margin-top:6px;"></ul>
         </div>
 
         <div id="panel-mass" class="panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <span style="font-size:12px; font-weight:700;">등각 3D 매스 뷰 (드래그 회전 · 휠/핀치 확대)</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:11.5px; font-weight:700;">등각 3D 매스 뷰 (드래그 회전 · 휠 확대)</span>
             <div style="display:flex; gap:4px;">
               <button type="button" id="toggle3DFlowBtn" class="active-toggle">3D 동선 ON</button>
               <button type="button" id="resetViewBtn">시점 초기화</button>
@@ -991,24 +1075,37 @@
           <canvas id="massCanvas"></canvas>
         </div>
       </div>
+
+      <!-- 점수 및 1·2·3교시 세부 채점 카드 -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <span id="scorePill" class="pill">종합 점수 <strong id="currentScore">0%</strong></span>
+          <span style="font-size:11.5px;">제출 시도: <strong id="attemptCount">0</strong>회</span>
+        </div>
+        <div id="scoreBreakdown" style="display:none; flex-direction:column; gap:5px; margin-top:8px; font-size:11.5px;">
+          <div>1교시 법규·현장: <strong id="scoreSession1">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession1" style="height:100%; width:0; background:#366ca8; border-radius:4px;"></div></div></div>
+          <div>2교시 배치·동선: <strong id="scoreSession2">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession2" style="height:100%; width:0; background:#eb9e38; border-radius:4px;"></div></div></div>
+          <div>3교시 매스·단면: <strong id="scoreSession3">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession3" style="height:100%; width:0; background:#1f7a56; border-radius:4px;"></div></div></div>
+          <div>보너스(시간·힌트): <strong id="scoreBonus">0 / 10</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barBonus" style="height:100%; width:0; background:#7c3aed; border-radius:4px;"></div></div></div>
+        </div>
+      </div>
     </section>
 
     <!-- 중앙 컬럼: 8x8 건축 배치 제도판 -->
     <section class="col-center">
       <div class="card">
         <div id="quickBriefCard" class="quick-brief-card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
-            <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:2px 6px; min-height:28px; font-weight:800;">
-              <span id="quickBriefArrow">▾</span> 요약 지문
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">
+            <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:1px 5px; min-height:26px; font-weight:800;">
+              <span id="quickBriefArrow">▾</span> 핵심 조건 요약
             </button>
-            <div id="quickChecks"></div>
             <div style="display:flex; gap:4px;">
-              <button type="button" class="quick-view-btn" data-jump="brief" style="min-height:28px; padding:3px 8px;">지문</button>
-              <button type="button" class="quick-view-btn" data-jump="client" style="min-height:28px; padding:3px 8px;">피드백</button>
-              <button type="button" class="quick-view-btn" data-jump="mass" style="min-height:28px; padding:3px 8px;">3D</button>
+              <button type="button" class="quick-view-btn" data-jump="brief" style="min-height:26px; padding:2px 7px;">지문</button>
+              <button type="button" class="quick-view-btn" data-jump="client" style="min-height:26px; padding:2px 7px;">피드백</button>
+              <button type="button" class="quick-view-btn" data-jump="mass" style="min-height:26px; padding:2px 7px;">3D</button>
             </div>
           </div>
-          <div id="quickBriefBody" class="quick-brief-body" style="font-size:12px;"></div>
+          <div id="quickBriefBody" class="quick-brief-body" style="font-size:11.5px; margin-top:4px;"></div>
         </div>
 
         <div class="stat-strip">
@@ -1026,11 +1123,15 @@
           </div>
           <div class="stat-box">
             <span>최고층 · 현장상태</span>
-            <strong id="statMaxFloor">-</strong> · <strong id="lawViolationBadge" style="font-size:11px;">준수 중</strong>
+            <strong id="statMaxFloor">-</strong> · <strong id="lawViolationBadge" style="font-size:10.5px;">준수 중</strong>
           </div>
         </div>
 
-        <div id="floorConditionBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:11px; padding:7px 8px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--line);"></div>
+        <div class="area-gauge-wrap">
+          <div id="areaGaugeFill" class="area-gauge-fill"></div>
+        </div>
+
+        <div id="floorConditionBar" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; font-size:10.5px; padding:6px 7px; border-radius:9px; background:var(--surface-soft); border:1px solid var(--line);"></div>
 
         <div class="grid-stage-shell">
           <div class="compass-bar">
@@ -1042,12 +1143,12 @@
             <div id="planGrid" class="plan-grid"></div>
             <svg id="flowOverlaySvg" class="flow-overlay-svg" viewBox="0 0 800 800"></svg>
           </div>
-          <div class="compass-bar" style="margin-top:6px; margin-bottom:0; justify-content:center;">
+          <div class="compass-bar" style="margin-top:4px; margin-bottom:0; justify-content:center;">
             <span>▼ S (남측 · 전면도로 방향)</span>
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:10px;">
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
           <button type="button" id="mobileHintBtn">추가 지문</button>
           <button type="button" id="undoBtn" disabled>실행 취소</button>
           <button type="button" id="resetGridBtn">초기화</button>
@@ -1056,80 +1157,72 @@
       </div>
     </section>
 
-    <!-- 우측 컬럼: 조닝 도구 / 층수 / 단면도 / 채점 결과 -->
-    <section class="col-right">
+    <!-- 우측 컬럼: 스크롤 추종(Sticky) 조닝 · 층수 · 필터 · 단면도 팔레트 -->
+    <aside class="col-right">
       <div class="card">
-        <div class="section-title"><span>공간 조닝 선택 (단축키 1~4)</span></div>
-        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:12px;">
-          <button type="button" class="zone-btn selected" data-zone="entry"><span class="zone-swatch" style="background:#eb9e38;"></span>1. 진입/로비</button>
-          <button type="button" class="zone-btn" data-zone="main"><span class="zone-swatch" style="background:#366ca8;"></span>2. 메인 공간</button>
-          <button type="button" class="zone-btn" data-zone="sub"><span class="zone-swatch" style="background:#666e7c;"></span>3. 서브/코어</button>
-          <button type="button" class="zone-btn" data-zone="garden"><span class="zone-swatch" style="background:#60b67e;"></span>4. 정원/중정</button>
+        <div class="section-title">
+          <span>공간 조닝 팔레트</span>
+          <span style="font-size:10.5px; font-weight:600;">키보드 1~4</span>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:5px; margin-bottom:10px;">
+          <button type="button" class="zone-btn selected" data-zone="entry"><span class="zone-swatch" style="background:#eb9e38;"></span>진입/로비<span class="kbd-tag">1</span></button>
+          <button type="button" class="zone-btn" data-zone="main"><span class="zone-swatch" style="background:#366ca8;"></span>메인<span class="kbd-tag">2</span></button>
+          <button type="button" class="zone-btn" data-zone="sub"><span class="zone-swatch" style="background:#666e7c;"></span>서브/코어<span class="kbd-tag">3</span></button>
+          <button type="button" class="zone-btn" data-zone="garden"><span class="zone-swatch" style="background:#60b67e;"></span>정원/중정<span class="kbd-tag">4</span></button>
         </div>
 
-        <div class="section-title"><span>층수 및 지우개 (Q, W, E, R)</span></div>
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:12px;">
-          <button type="button" class="height-btn selected" data-height="1">1F</button>
-          <button type="button" class="height-btn" data-height="2">2F</button>
-          <button type="button" class="height-btn" data-height="3">3F</button>
-          <button type="button" class="height-btn" data-height="0">지우개</button>
+        <div class="section-title">
+          <span>층수 및 지우개</span>
+          <span style="font-size:10.5px; font-weight:600;">Q · W · E · R</span>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; margin-bottom:10px;">
+          <button type="button" class="height-btn selected" data-height="1">1F<span class="kbd-tag">Q</span></button>
+          <button type="button" class="height-btn" data-height="2">2F<span class="kbd-tag">W</span></button>
+          <button type="button" class="height-btn" data-height="3">3F<span class="kbd-tag">E</span></button>
+          <button type="button" class="height-btn" data-height="0">지우개<span class="kbd-tag">R</span></button>
         </div>
 
-        <div class="section-title"><span>적층 방식 & 평면 층 필터</span></div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <div class="section-title"><span>적층 방식 & 층별 필터</span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:6px;">
           <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별</button>
           <button type="button" class="f-mode-btn" data-bmode="stack">1F~선택층 적층</button>
         </div>
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; margin-bottom:8px;">
           <button type="button" class="layer-btn active" data-layer="all">전체층</button>
           <button type="button" class="layer-btn" data-layer="1">1F만</button>
           <button type="button" class="layer-btn" data-layer="2">2F만</button>
           <button type="button" class="layer-btn" data-layer="3">3F만</button>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px; margin-bottom:10px;">
           <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선선 ON</button>
           <button type="button" id="toggleRuleOverlayBtn" class="active-toggle">법규·단절경고 ON</button>
         </div>
 
-        <div style="border-top:1px solid var(--line); padding-top:10px;">
-          <div class="section-title" style="margin-bottom:6px;">
+        <div style="border-top:1px solid var(--line); padding-top:8px;">
+          <div class="section-title" style="margin-bottom:5px;">
             <span>실시간 단면도</span>
             <div style="display:flex; gap:4px;">
-              <button type="button" id="toggleDualSectionBtn" style="min-height:30px; padding:3px 8px;">A/B 비교</button>
-              <button type="button" id="toggleSectionBtn" class="active-toggle" style="min-height:30px; padding:3px 8px;">표시 ON</button>
+              <button type="button" id="toggleDualSectionBtn" style="min-height:28px; padding:2px 7px;">A/B 비교</button>
+              <button type="button" id="toggleSectionBtn" class="active-toggle" style="min-height:28px; padding:2px 7px;">표시 ON</button>
             </div>
           </div>
-          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
-            <select id="sectionAxisSelect" style="min-height:32px; padding:4px 8px;">
+          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
+            <select id="sectionAxisSelect" style="min-height:30px; padding:3px 7px;">
               <option value="row">행 단면 (동-서)</option>
               <option value="col">열 단면 (남-북)</option>
             </select>
-            <select id="sectionIndexSelect" style="min-height:32px; padding:4px 8px;"></select>
-            <select id="sectionIndexSelectB" style="display:none; min-height:32px; padding:4px 8px;"></select>
+            <select id="sectionIndexSelect" style="min-height:30px; padding:3px 7px;"></select>
+            <select id="sectionIndexSelectB" style="display:none; min-height:30px; padding:3px 7px;"></select>
           </div>
-          <div id="sectionSummary" style="font-size:11px; color:var(--ink-muted); margin-bottom:6px;"></div>
+          <div id="sectionSummary" style="font-size:10.5px; color:var(--ink-muted); margin-bottom:5px;"></div>
           <div id="sectionCanvases" class="section-canvases">
             <div id="sectionCanvasWrapA" class="section-canvas-wrap"><canvas id="sectionCanvasA"></canvas></div>
             <div id="sectionCanvasWrapB" class="section-canvas-wrap" style="display:none;"><canvas id="sectionCanvasB"></canvas></div>
           </div>
         </div>
       </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span id="scorePill" class="pill">점수 <strong id="currentScore">0%</strong></span>
-          <span style="font-size:12px;">시도: <strong id="attemptCount">0</strong>회</span>
-          <span id="stageClearedBadge" style="font-size:11px; color:var(--success); font-weight:700;"></span>
-        </div>
-        <div id="scoreBreakdown" style="display:none; flex-direction:column; gap:6px; margin-top:10px; font-size:11.5px;">
-          <div>1교시 법규·현장: <strong id="scoreSession1">0 / 30</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession1" style="height:100%; width:0; background:#366ca8; border-radius:4px;"></div></div></div>
-          <div>2교시 배치·동선: <strong id="scoreSession2">0 / 30</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession2" style="height:100%; width:0; background:#eb9e38; border-radius:4px;"></div></div></div>
-          <div>3교시 매스·단면: <strong id="scoreSession3">0 / 30</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession3" style="height:100%; width:0; background:#1f7a56; border-radius:4px;"></div></div></div>
-          <div>보너스(시간·힌트): <strong id="scoreBonus">0 / 10</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barBonus" style="height:100%; width:0; background:#7c3aed; border-radius:4px;"></div></div></div>
-        </div>
-      </div>
-    </section>
+    </aside>
   </main>
 
   <!-- 모바일 전용 하단 고정 탭 내비게이션 -->
@@ -1318,7 +1411,7 @@
   function updateBlindTypologyButtonUI() {
     const btn = document.getElementById("blindTypologyBtn");
     if (!btn) return;
-    btn.textContent = blindTypologyMode ? "🙈 유형 힌트 숨김(실전)" : "👁️ 유형 힌트 표시";
+    btn.textContent = blindTypologyMode ? "🙈 유형 힌트 숨김(실전)" : "👁 유형 힌트 표시(연습)";
     btn.classList.toggle("active-toggle", blindTypologyMode);
   }
 
@@ -2198,9 +2291,9 @@
       const checked = evalResults ? evalResults.find((r) => r.floor === fNum) : null;
       const statusIcon = checked ? (checked.passed ? "✓" : "✕") : "•";
       const isSelected = activeFloor === fNum;
-      return `<div style="flex:1; min-width:170px; padding:5px 7px; border-radius:7px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
-        <div style="font-weight:700; color:${checked ? (checked.passed ? "#166534" : "#991b1b") : "var(--ink)"};">${statusIcon} ${fNum}F 개별 조건${isSelected ? " [선택중]" : ""}</div>
-        <div style="color:var(--ink-muted); margin-top:2px;">${formatHintByMode(rule.text.replace(/^\dF 조건:\s*/, ""))}</div>
+      return `<div style="flex:1; min-width:150px; padding:4px 6px; border-radius:7px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
+        <div style="font-weight:700; color:${checked ? (checked.passed ? "#166534" : "#991b1b") : "var(--ink)"};">${statusIcon} ${fNum}F 조건${isSelected ? " [선택]" : ""}</div>
+        <div style="color:var(--ink-muted); margin-top:1px;">${formatHintByMode(rule.text.replace(/^\dF 조건:\s*/, ""))}</div>
       </div>`;
     });
     bar.innerHTML = items.join("");
@@ -2403,10 +2496,10 @@
     const chips = [];
 
     if ((st.protectedTrees || []).length > 0) {
-      chips.push(`<span class="feature-chip tree">🌳 보호수목 ${st.protectedTrees.length}칸 보존</span>`);
+      chips.push(`<span class="feature-chip tree">🌳 보호수목 ${st.protectedTrees.length}칸</span>`);
     }
     if ((st.pondCoords || []).length > 0) {
-      chips.push(`<span class="feature-chip pond">💧 기존 연못 ${st.pondCoords.length}칸 보존</span>`);
+      chips.push(`<span class="feature-chip pond">💧 연못 ${st.pondCoords.length}칸</span>`);
     }
 
     if (chips.length > 0) {
@@ -2473,14 +2566,14 @@
     canvasEl.height = Math.max(80, rect.height) * dpr;
     ctxEl.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const w = rect.width || 320;
-    const h = rect.height || 126;
+    const w = rect.width || 300;
+    const h = rect.height || 112;
     ctxEl.clearRect(0, 0, w, h);
 
-    const groundY = h - 20;
+    const groundY = h - 18;
     const padX = 12;
     const stepW = (w - padX * 2) / GRID_SIZE;
-    const floorH = Math.max(16, Math.floor((h - 32) / 3));
+    const floorH = Math.max(15, Math.floor((h - 28) / 3));
 
     ctxEl.strokeStyle = "#1b2028";
     ctxEl.lineWidth = 1.5;
@@ -2528,11 +2621,11 @@
         ctxEl.lineWidth = 2;
         ctxEl.beginPath();
         ctxEl.moveTo(tx, groundY);
-        ctxEl.lineTo(tx, groundY - 13);
+        ctxEl.lineTo(tx, groundY - 12);
         ctxEl.stroke();
         ctxEl.fillStyle = "#1f7a56";
         ctxEl.beginPath();
-        ctxEl.arc(tx, groundY - 17, 6.5, 0, Math.PI * 2);
+        ctxEl.arc(tx, groundY - 16, 6, 0, Math.PI * 2);
         ctxEl.fill();
       }
 
@@ -2560,7 +2653,7 @@
       ctxEl.font = "9px sans-serif";
       ctxEl.textAlign = "center";
       const axisTag = sectionAxis === "row" ? `X${i}` : `Y${i}`;
-      ctxEl.fillText(axisTag, x0 + bw / 2, h - 5);
+      ctxEl.fillText(axisTag, x0 + bw / 2, h - 4);
     }
     return { builtCount, maxH, zoneSet };
   }
@@ -2911,6 +3004,14 @@
     document.getElementById("statMaxFootprint").textContent = maxFp;
     document.getElementById("statGross").textContent = grossFloors;
     document.getElementById("statMaxFloor").textContent = maxFloor > 0 ? `${maxFloor}F` : "-";
+
+    const gaugeFill = document.getElementById("areaGaugeFill");
+    if (gaugeFill) {
+      const pct = Math.min(100, Math.round((footprint / Math.max(1, maxFp)) * 100));
+      gaugeFill.style.width = `${pct}%`;
+      gaugeFill.style.backgroundColor = footprint > maxFp ? "var(--danger)" : pct >= 85 ? "#d97706" : "var(--success)";
+    }
+
     renderFloorConditionBar();
 
     const { lawViolations, natureViolations } = countSiteViolations(st, gridState);
@@ -2925,7 +3026,7 @@
       badge.textContent = `건폐초과 +${footprint - maxFp}칸`;
       badge.style.color = "var(--danger)";
     } else {
-      badge.textContent = "법규·현장 준수";
+      badge.textContent = "준수 중";
       badge.style.color = "var(--success)";
     }
   }
@@ -3719,7 +3820,7 @@
     const rect = canvas.getBoundingClientRect();
     const fallbackRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 };
     const w = rect.width || fallbackRect.width;
-    const h = rect.height || 300;
+    const h = rect.height || 270;
     if (w <= 0 || h <= 0) return;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(100, Math.round(w * dpr));
@@ -3745,7 +3846,7 @@
     const rect = canvas.getBoundingClientRect();
     const parentRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 };
     const w = rect.width || parentRect.width;
-    const h = rect.height || 300;
+    const h = rect.height || 270;
     if (w <= 0 || h <= 0) return;
 
     const dpr = window.devicePixelRatio || 1;
@@ -4060,14 +4161,12 @@
   }, { passive: false });
   canvas.addEventListener("touchend", () => { pinchDist = 0; });
 
-  /* 모바일 하단 내비게이션 연결 */
   document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       setMobileView(btn.dataset.mview);
     });
   });
 
-  /* 유형 블라인드 모드 토글 */
   document.getElementById("blindTypologyBtn").addEventListener("click", () => {
     blindTypologyMode = !blindTypologyMode;
     storageSet("arch_mock_blind_typology", blindTypologyMode);
@@ -4076,7 +4175,7 @@
     showToast(
       blindTypologyMode
         ? "🙈 실전 블라인드 모드: 배치 유형 힌트를 숨기고 지문 조건만 표시합니다."
-        : "👁️ 연습 표시 모드: 과제 유형 명칭을 함께 표시합니다."
+        : "👁 연습 표시 모드: 과제 유형 명칭을 함께 표시합니다."
     );
   });
 
@@ -4361,10 +4460,10 @@
       tag: "트레이너 안내",
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
+        <li><strong>우측 고정 팔레트 & 한눈에 보는 제도판</strong>: 우측 조닝·층수·단면도 팔레트가 스크롤 시 상단을 따라오며 고정되어 지문 확인과 배치를 동시에 수행할 수 있습니다.</li>
         <li><strong>유형 블라인드 모드(실전 기본)</strong>: 상단 배지와 제목에서 배치 형태 키워드를 가려 지문 독해만으로 형태를 추론하게 합니다. 채점 통과 후 출제 의도와 유형이 공개됩니다.</li>
-        <li><strong>모바일 하단 내비게이션 & 방향 전환</strong>: 스마트폰에서는 하단 바(도면 배치 / 과제 지문 / 3D 매스 / 검토 결과)와 가로·세로모드·전체화면 버튼으로 한 손 조작이 가능합니다.</li>
         <li><strong>층별 개별 계획</strong>: '선택 층만 개별' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 정원/중정(조경)은 건축면적에서 제외됩니다.</li>
-        <li><strong>실시간 오버레이 & 다중 단면</strong>: 동선선, 법규·단절 경고, A-A' / B-B' 단면 비교, 층별 평면 필터(1F만/2F만/3F만)를 활용할 수 있습니다.</li>
+        <li><strong>모바일 & 방향 전환</strong>: 스마트폰에서는 하단 바(도면 배치 / 과제 지문 / 3D 매스 / 검토 결과)와 가로·세로모드·전체화면 버튼으로 한 손 조작이 가능합니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
     });
