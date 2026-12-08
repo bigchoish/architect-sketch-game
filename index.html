@@ -1827,11 +1827,15 @@
           bestRule = rule;
         }
       });
-      if (bestRule) {
-        const foundIdx = BASE_STAGES.findIndex((s) => s.ruleType === bestRule);
-        if (foundIdx >= 0) templateIdx = foundIdx;
+     if (bestRule) {
+        const matchingIndices = BASE_STAGES
+          .map((s, idx) => (s.ruleType === bestRule ? idx : -1))
+          .filter((idx) => idx >= 0);
+        if (matchingIndices.length > 0) {
+          templateIdx = matchingIndices[Math.floor(Math.random() * matchingIndices.length)];
+        }
       }
-    }
+    
 
     const base = BASE_STAGES[templateIdx];
     let mirrorH = Math.random() < 0.5;
