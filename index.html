@@ -1125,7 +1125,11 @@
       <span class="contract-tag" style="background: var(--ink);">계획 랭킹 · LEADERBOARD</span>
       <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">건축계획 모의 STUDIO</span>
     </div>
-    <h2>내 기록 & 친구 기록 경쟁</h2>
+    <h2>내 기록 & 전체 온라인 랭킹</h2>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 12px;">
+      <p id="lbOnlineStatus" aria-live="polite" style="font-size:11px; color:var(--ink-muted); margin:0;">온라인 랭킹 연결 준비 중...</p>
+      <button class="btn-ghost" id="refreshOnlineBtn" type="button" style="padding:7px 10px; white-space:nowrap;">↻ 순위 새로고침</button>
+    </div>
     <div class="lb-input-row">
       <input type="text" id="playerNickInput" class="lb-input" maxlength="12" placeholder="내 닉네임 입력" />
       <button class="btn-ghost" id="saveNickBtn" type="button">닉네임 저장</button>
@@ -1145,7 +1149,7 @@
     </table>
     <p class="lb-empty-note" id="lbEmptyNote"></p>
     <div class="lb-share-box">
-      <strong>기록 코드로 친구와 기록 경쟁하기</strong>
+      <strong>기록 코드로 친구와 기록 경쟁하기 (선택 기능)</strong>
       <div class="lb-input-row">
         <button class="btn-ghost" id="copyShareCodeBtn" type="button" style="flex:1;">📋 내 기록 코드 복사</button>
       </div>
@@ -1175,6 +1179,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const GRID_SIZE = 8;
 
@@ -1767,6 +1772,15 @@
   let bestScores = storageGet("arch_mock_scores", {});
   let playerNick = storageGet("arch_mock_nick", "내 기록");
   let importedRivals = storageGet("arch_mock_rivals", []);
+  // Supabase 온라인 랭킹 설정: 브라우저 공개용 Publishable Key만 사용한다.
+  const SUPABASE_URL = "https://zlkvaamynyjksdihwajz.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zJ8ztrfhlEv8YYHuDm3vrw_0quLqt2U";
+  let supabaseClient = null;
+  let supabaseUser = null;
+  let supabaseInitPromise = null;
+  let onlineLeaderboard = [];
+  let onlineStatus = "온라인 랭킹 연결 준비 중...";
+  let onlineRefreshBusy = false;
   const MAX_TRUST = 5;
   let trust = MAX_TRUST;
   let peekUsed = false;
@@ -1822,27 +1836,118 @@
     document.getElementById("starTotal").textContent = `★${t}`;
   }
 
-  // 순위표 렌더링 (기본 라이벌 없이 내 기록 + 친구 코드로 등록한 기록만 표시)
-  function renderLeaderboard() {
-    document.getElementById("playerNickInput").value = playerNick;
-    const myStars = totalStars();
-    const myAvg = avgBestScore();
-    const entries = [
-      ...importedRivals.map((r, idx) => ({ ...r, isMe: false, rivalIdx: idx })),
-      { name: `${playerNick} (나)`, stars: myStars, avg: myAvg, isMe: true, rivalIdx: -1 }
-    ];
+  // Supabase 익명 로그인: 이메일 가입 없이 브라우저별 사용자 ID를 발급한다.
+  async function ensureSupabaseUser() {
+    if (supabaseUser && supabaseClient) return supabaseUser;
+    if (supabaseInitPromise) return supabaseInitPromise;
+    supabaseInitPromise = (async () => {
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        throw new Error("Supabase 라이브러리를 불러오지 못했습니다. 인터넷 연결 또는 CDN 접근을 확인해 주세요.");
+      }
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
+        });
+      }
+      const sessionResult = await supabaseClient.auth.getSession();
+      if (sessionResult.error) throw sessionResult.error;
+      let session = sessionResult.data.session;
+      if (!session) {
+        const signInResult = await supabaseClient.auth.signInAnonymously();
+        if (signInResult.error) throw signInResult.error;
+        session = signInResult.data.session;
+      }
+      if (!session || !session.user) throw new Error("익명 사용자 인증에 실패했습니다.");
+      supabaseUser = session.user;
+      return supabaseUser;
+    })();
+    try {
+      return await supabaseInitPromise;
+    } finally {
+      supabaseInitPromise = null;
+    }
+  }
 
+  async function saveOnlineRecord() {
+    const user = await ensureSupabaseUser();
+    const stars = totalStars();
+    const avg = avgBestScore();
+    // 아직 채점 기록이 없는 이용자는 랭킹에 빈 항목으로 등록하지 않는다.
+    if (stars <= 0 && avg <= 0) return;
+    const { error } = await supabaseClient.from("leaderboard").upsert({
+      user_id: user.id,
+      nickname: String(playerNick || "건축가").trim().slice(0, 12) || "건축가",
+      total_stars: stars,
+      avg_score: avg,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+  }
+
+  async function refreshOnlineLeaderboard() {
+    if (onlineRefreshBusy) return;
+    onlineRefreshBusy = true;
+    onlineStatus = "Supabase에 연결하는 중...";
+    renderLeaderboard();
+    try {
+      await ensureSupabaseUser();
+      await saveOnlineRecord();
+      const { data, error } = await supabaseClient
+        .from("leaderboard")
+        .select("user_id,nickname,total_stars,avg_score,updated_at")
+        .order("total_stars", { ascending: false })
+        .order("avg_score", { ascending: false })
+        .order("updated_at", { ascending: true })
+        .limit(100);
+      if (error) throw error;
+      onlineLeaderboard = Array.isArray(data) ? data : [];
+      onlineStatus = `온라인 연결됨 · 전체 ${onlineLeaderboard.length}명`;
+    } catch (error) {
+      console.error("Supabase leaderboard error:", error);
+      const message = error && error.message ? error.message : String(error);
+      if (/anonymous|anonymous sign-ins|signup/i.test(message)) {
+        onlineStatus = "익명 로그인이 비활성화되어 있습니다. Supabase Authentication 설정을 확인해 주세요.";
+      } else if (/leaderboard|relation|schema cache|does not exist/i.test(message)) {
+        onlineStatus = "leaderboard 테이블을 찾을 수 없습니다. 제공된 SQL 설정을 먼저 실행해 주세요.";
+      } else {
+        onlineStatus = `온라인 연결 실패: ${message.slice(0, 110)}`;
+      }
+    } finally {
+      onlineRefreshBusy = false;
+      renderLeaderboard();
+    }
+  }
+
+  // 순위표: 온라인 전체 기록 + 이 브라우저에 가져온 친구 코드 기록을 함께 표시한다.
+  function renderLeaderboard() {
+    const nickInput = document.getElementById("playerNickInput");
+    if (nickInput) nickInput.value = playerNick;
+    const currentUserId = supabaseUser ? supabaseUser.id : null;
+    const onlineEntries = onlineLeaderboard.map((r) => ({
+      name: String(r.nickname || "건축가").slice(0, 12),
+      stars: Math.max(0, Number(r.total_stars) || 0),
+      avg: Math.max(0, Number(r.avg_score) || 0),
+      isMe: !!currentUserId && r.user_id === currentUserId,
+      source: "online",
+      rivalIdx: -1
+    }));
+    const hasMyOnlineRecord = onlineEntries.some((e) => e.isMe);
+    const entries = [
+      ...onlineEntries,
+      ...importedRivals.map((r, idx) => ({ ...r, isMe: false, source: "code", rivalIdx: idx })),
+      ...(!hasMyOnlineRecord ? [{ name: `${playerNick} (나)`, stars: totalStars(), avg: avgBestScore(), isMe: true, source: "local", rivalIdx: -1 }] : [])
+    ];
     entries.sort((a, b) => (b.stars - a.stars) || (b.avg - a.avg));
 
     const tbody = document.getElementById("lbTableBody");
     tbody.innerHTML = entries.map((e, i) => `
       <tr class="${e.isMe ? "lb-row-me" : ""}">
         <td>${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
-        <td>${escapeHtml(e.name)}</td>
+        <td>${escapeHtml(e.name)}${e.source === "online" ? " <span style=\"font-size:9px;color:var(--success);\">● 온라인</span>" : e.source === "code" ? " <span style=\"font-size:9px;color:var(--ink-muted);\">코드</span>" : ""}</td>
         <td>${rankFor(e.stars)}</td>
         <td>★ ${e.stars}</td>
         <td>${e.avg > 0 ? e.avg + "%" : "-"}</td>
-        <td>${!e.isMe ? `<button type="button" class="lb-del-btn" data-del-idx="${e.rivalIdx}" title="기록 삭제">×</button>` : ""}</td>
+        <td>${e.source === "code" ? `<button type="button" class="lb-del-btn" data-del-idx="${e.rivalIdx}" title="기록 삭제">×</button>` : ""}</td>
       </tr>
     `).join("");
 
@@ -1858,10 +1963,14 @@
       });
     });
 
+    const statusEl = document.getElementById("lbOnlineStatus");
+    if (statusEl) statusEl.textContent = onlineStatus;
     const emptyNote = document.getElementById("lbEmptyNote");
-    emptyNote.textContent = importedRivals.length === 0
-      ? "아직 등록된 친구 기록이 없습니다. 아래에서 내 기록 코드를 복사해 공유하거나 친구 코드를 등록해 보세요."
-      : `총 ${entries.length}명의 기록이 비교되고 있습니다.`;
+    if (emptyNote) {
+      emptyNote.textContent = onlineLeaderboard.length === 0 && importedRivals.length === 0
+        ? "아직 온라인 기록이 없습니다. 과제를 채점해 별을 획득하면 전체 랭킹에 자동 등록됩니다."
+        : `온라인 ${onlineLeaderboard.length}명 · 기록 코드 ${importedRivals.length}건이 표시됩니다. 순위는 누적 별 개수, 평균 유사도 순입니다.`;
+    }
   }
 
   function escapeHtml(str) {
@@ -2393,6 +2502,10 @@
         const prevRank = rankFor(totalStars());
         bestScores[st.id] = finalScore;
         storageSet("arch_mock_scores", bestScores);
+        saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch((error) => {
+          console.error("온라인 기록 저장 실패:", error);
+          onlineStatus = "점수는 기기에 저장됐지만 온라인 반영에 실패했습니다. 순위표에서 새로고침해 주세요.";
+        });
         initStageSelect();
         stageSelect.value = currentStageIdx;
         updateClearedBadge();
@@ -2851,7 +2964,9 @@
   document.getElementById("leaderboardBtn").addEventListener("click", () => {
     renderLeaderboard();
     document.getElementById("leaderboardModal").classList.add("open");
+    refreshOnlineLeaderboard();
   });
+  document.getElementById("refreshOnlineBtn").addEventListener("click", () => refreshOnlineLeaderboard());
   document.getElementById("closeLbBtn").addEventListener("click", () => {
     document.getElementById("leaderboardModal").classList.remove("open");
   });
@@ -2861,6 +2976,11 @@
       playerNick = val;
       storageSet("arch_mock_nick", playerNick);
       renderLeaderboard();
+      saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch((error) => {
+        console.error("온라인 닉네임 저장 실패:", error);
+        onlineStatus = "닉네임은 이 기기에 저장됐지만 온라인 반영에 실패했습니다.";
+        renderLeaderboard();
+      });
       showToast("닉네임이 저장되었습니다.");
     }
   });
@@ -2891,7 +3011,7 @@
         <li><strong>8개 창작 모의과제</strong>: 중정형, 분절·브릿지형, 경사 스텝형, L자 코너형, 코어 확장형, 동선 분리형, 저층 개방·상부 확장형, 이중 외부공간형 등 건축계획 핵심 논리를 재구성한 문제들입니다.</li>
         <li><strong>동선 및 인접성 검증</strong>: 주출입구(로비)와 메인 공간의 연결, 관리·반입 동선 분리, 외부공간과 매스의 관계를 함께 평가합니다.</li>
         <li><strong>무한 창작 변형</strong>: 상단 <b>[+ 새 창작 모의과제]</b>를 누르면 좌우 반전·대지 조건이 변형된 새 모의과제가 계속 생성됩니다.</li>
-        <li><strong>순위표 경쟁</strong>: <b>[🏆 순위표]</b>에서 내 기록 코드를 복사해 공유하거나 친구 코드를 등록해 랭킹 경쟁을 할 수 있습니다.</li>
+        <li><strong>순위표 경쟁</strong>: <b>[🏆 순위표]</b>에서 Supabase 온라인 전체 랭킹을 확인할 수 있으며, 기록 코드로 친구 기록을 별도로 등록할 수도 있습니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
     });
