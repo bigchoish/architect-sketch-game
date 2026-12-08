@@ -2,1880 +2,604 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ARCHITECT'S SKETCH — 건축사시험 1·2·3교시 복합 모의 트레이너</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>건축사시험 1·2·3교시 복합 모의 트레이너</title>
   <style>
     :root {
-      --bg: #efeae0;
-      --surface: #fffdf9;
-      --surface-sub: #e5dfd3;
+      --bg: #f6f4ef;
+      --surface: #ffffff;
       --ink: #1e2229;
       --ink-muted: #5b626e;
-      --border: #cfc7b8;
+      --line: #d8d2c5;
       --accent: #c85a32;
-      --accent-dark: #a64623;
+      --accent-dark: #9e3f1d;
       --success: #2a7b5c;
-
-      --zone-empty: #faf8f3;
-      --zone-entry: #e89b3c;
-      --zone-main: #3b6ea5;
-      --zone-sub: #6b7280;
-      --zone-garden: #4c9a68;
+      --warn: #b45309;
+      --danger: #c82d2d;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(120, 110, 95, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(120, 110, 95, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
       color: var(--ink);
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-      padding-top: env(safe-area-inset-top);
-      padding-left: env(safe-area-inset-left);
-      padding-right: env(safe-area-inset-right);
-      overflow-x: hidden;
-    }
-
-    header {
-      background: rgba(255, 253, 249, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .brand-badge {
-      background: var(--ink);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 5px;
-      letter-spacing: 0.05em;
-    }
-
-    .stage-select {
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-sub);
-      color: var(--ink);
-      max-width: 220px;
-    }
-
-    .btn-gen {
-      border: 1.5px solid var(--accent);
-      background: #fff6f2;
-      color: var(--accent-dark);
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 5px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .btn-gen.weak-btn {
-      border-color: var(--ink);
-      background: #f4f0e8;
-      color: var(--ink);
-    }
-
-    .hud-stats {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      flex-wrap: wrap;
-    }
-
-    .stat-pill {
-      background: var(--surface-sub);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .stat-pill strong {
-      color: var(--accent);
-      font-size: 12.5px;
-    }
-
-    .stat-pill.cleared {
-      background: #dff2ea;
-    }
-
-    .stat-pill.cleared strong {
-      color: var(--success);
-    }
-
-    .stat-pill.rank strong {
-      color: var(--ink);
-    }
-
-    .stat-pill.timer-warn {
-      background: #fde5e5;
-      color: #b42318;
-    }
-
-    .trust-hearts {
-      letter-spacing: 1px;
-      color: var(--accent);
-      font-size: 12.5px;
-    }
-
-    .trust-hearts .lost {
-      color: #c9c1b2;
-    }
-
-    .sound-toggle {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* 모바일 세로모드 전용 탭 */
-    .mobile-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 10px 6px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--ink-muted);
-      border-bottom: 3px solid transparent;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      color: var(--ink);
-      border-bottom-color: var(--accent);
-      background: #fff9f5;
-    }
-
-    /* 모바일 상단 접이식 지문 요약 카드 */
-    .quick-brief-card {
-      background: #fffaf2;
-      border: 1px solid #e3c89e;
-      border-radius: 10px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .quick-brief-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .quick-brief-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #7c4a12;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .quick-checks {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .q-chip {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: #efeae0;
-      color: var(--ink-muted);
-    }
-
-    .q-chip.ok {
-      background: #dff2ea;
-      color: var(--success);
-    }
-
-    .q-chip.fail {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .quick-brief-body {
-      font-size: 11.5px;
       line-height: 1.45;
-      color: var(--ink);
-      border-top: 1px dashed #e3c89e;
-      padding-top: 6px;
+    }
+    .app-header {
       display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .quick-brief-card.collapsed .quick-brief-body {
-      display: none;
-    }
-
-    .quick-view-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-
-    .quick-view-btn {
-      border: 1px solid var(--border);
-      background: #faf8f3;
-      color: var(--ink);
-      border-radius: 8px;
-      padding: 7px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      padding: 10px 12px calc(84px + env(safe-area-inset-bottom));
-      max-width: 1420px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 9px;
-      box-shadow: 0 4px 14px rgba(30, 34, 41, 0.05);
-    }
-
-    .panel.active {
-      display: flex;
-      animation: fadeSlide 0.2s ease;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 1) 데스크톱 (980px 이상): 3단 스튜디오 */
-    @media (min-width: 980px) {
-      .mobile-tabs { display: none; }
-      .quick-brief-card, .quick-view-bar { display: none; }
-      main {
-        grid-template-columns: 1.05fr 1fr 1.1fr;
-        padding: 12px 14px 24px;
-      }
-      .panel { display: flex !important; padding: 14px; gap: 10px; }
-      .mobile-bottom-bar { display: none !important; }
-    }
-
-    /* 2) 모바일·태블릿 가로모드 (979px 이하 & landscape): 좌·우 2단 스플릿 */
-    @media (max-width: 979px) and (orientation: landscape) {
-      header { padding: 5px 10px; gap: 4px; }
-      .brand-badge { display: none; }
-      .stage-select { font-size: 11.5px; padding: 3px 6px; max-width: 155px; }
-      .btn-gen { font-size: 10.5px; padding: 3px 6px; }
-      .hud-stats { gap: 4px; font-size: 10.5px; }
-      .stat-pill { padding: 2px 7px; }
-      .stat-pill strong { font-size: 11px; }
-      .sound-toggle { padding: 3px 7px; font-size: 10.5px; }
-      .mobile-tabs { display: none !important; }
-      .quick-view-bar { display: none !important; }
-
-      main {
-        grid-template-columns: 1.02fr 0.98fr;
-        grid-template-rows: auto auto;
-        gap: 8px;
-        padding: 8px 10px calc(64px + env(safe-area-inset-bottom));
-        align-items: start;
-      }
-      #panel-plan { display: flex !important; grid-column: 1; grid-row: 1 / span 2; padding: 9px; gap: 6px; }
-      #panel-client { display: flex !important; grid-column: 2; grid-row: 1; padding: 9px; gap: 6px; }
-      #panel-mass { display: flex !important; grid-column: 2; grid-row: 2; padding: 9px; gap: 6px; }
-
-      .panel-title { font-size: 13px; }
-      .law-banner { padding: 4px 8px; font-size: 10.5px; }
-      .area-strip { padding: 4px 6px; font-size: 10.5px; }
-      .plan-grid { max-width: min(310px, 44vw); }
-      .cell-floor { font-size: 10.5px; }
-      .cell-tag { font-size: 8px; }
-      .zone-btn { padding: 5px 2px; font-size: 10.5px; gap: 2px; }
-      .zone-swatch { width: 14px; height: 14px; }
-      .height-btn { padding: 5px 2px; font-size: 11px; }
-      .canvas-box { max-height: 195px; }
-      .section-canvas-wrap { height: 96px; }
-      .client-stage-card { padding: 7px; gap: 8px; }
-      .character-frame { width: 52px; height: 58px; }
-      .client-comment { font-size: 11px; padding: 5px 7px; }
-      .hint-item { padding: 5px 7px; font-size: 11px; }
-      .mobile-bottom-bar { padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
-      .btn-hint, .btn-submit { padding: 7px 10px; font-size: 12.5px; }
-    }
-
-    /* 3) 모바일 세로모드 (979px 이하 & portrait) */
-    @media (max-width: 979px) and (orientation: portrait) {
-      header { padding: 7px 10px; gap: 5px; }
-      .brand-badge { font-size: 10px; padding: 3px 6px; }
-      .stage-select { font-size: 12px; padding: 4px 7px; max-width: 170px; }
-      .hud-stats { width: 100%; justify-content: space-between; gap: 4px; }
-      .stat-pill { padding: 3px 7px; font-size: 11px; }
-      .plan-grid { max-width: min(370px, calc(100vw - 48px)); }
-    }
-
-    .panel-header {
-      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--surface-sub);
-      padding-bottom: 6px;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .header-btns {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .btn-ghost {
-      border: 1px solid var(--border);
+      gap: 10px;
+      padding: 10px 16px;
       background: var(--surface);
-      color: var(--ink);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 7px;
-      cursor: pointer;
+      border-bottom: 1px solid var(--line);
     }
-
-    .btn-ghost.active-toggle {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
-
-    .btn-ghost:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .law-banner {
-      background: #fff8ee;
-      border: 1px solid #e6c58e;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #6d4714;
+    .header-left, .header-right {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
-
-    /* 현장 특수 제약 배지 (보호수목·연못·남북/동서 연결통로) */
-    .site-feature-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .feature-chip {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
+    .pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-    }
-    .feature-chip.tree { background: #e3f5e8; color: #1e6638; border: 1px solid #a8d8b7; }
-    .feature-chip.pond { background: #e1f1fb; color: #1d5d8c; border: 1px solid #9ec9e6; }
-    .feature-chip.corridor { background: #f3e8ff; color: #5b21b6; border: 1px solid #cbb2f6; }
-
-    .area-strip {
-      display: flex;
-      justify-content: space-around;
-      background: var(--surface-sub);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-
-    .area-strip strong { color: var(--ink); }
-    .area-strip strong.over-limit { color: #c82d2d; }
-
-    .palette-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .zone-btn {
-      border: 2px solid var(--border);
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 7px 4px;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #efeae0;
       font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      font-weight: 600;
     }
-
-    .zone-swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
-      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
-    }
-
-    .zone-btn.selected {
-      border-color: var(--ink);
-      background: #f4f0e8;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
-    .height-row {
+    .pill.cleared { background: #dcfce7; color: #166534; }
+    .timer-warn { background: #fee2e2; color: #991b1b; }
+    .lost { opacity: 0.25; }
+    .main-layout {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: 340px 1fr 340px;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1480px;
+      margin: 0 auto;
     }
-
-    .height-btn {
-      border: 1px solid var(--border);
+    @media (max-width: 1120px) {
+      .main-layout { grid-template-columns: 1fr; }
+    }
+    .card {
       background: var(--surface);
-      border-radius: 8px;
-      padding: 7px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
-
-    .height-btn.selected {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
+    .grid-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
     }
-
-    .height-btn.eraser.selected {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .grid-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .compass-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      color: var(--ink-muted);
-      letter-spacing: 0.05em;
-    }
-
     .plan-grid {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
       width: 100%;
-      max-width: 390px;
-      aspect-ratio: 1 / 1;
+      height: 100%;
       border: 2px solid var(--ink);
-      border-radius: 4px;
-      background: var(--zone-empty);
-      touch-action: none;
+      background: #faf8f4;
       user-select: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+      touch-action: none;
     }
-
     .grid-cell {
-      border: 1px solid #dfd9cc;
+      position: relative;
+      border: 1px solid rgba(30, 34, 41, 0.14);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       font-size: 11px;
       font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .grid-cell.restricted {
-      background-color: #f3ece1;
-      background-image: repeating-linear-gradient(
-        -45deg,
-        rgba(180, 83, 9, 0.14),
-        rgba(180, 83, 9, 0.14) 4px,
-        transparent 4px,
-        transparent 8px
-      );
-    }
-
-    /* 보호수목 보존 구역 */
-    .grid-cell.site-tree {
-      background-color: #e4f5e9;
-      background-image: radial-gradient(circle, rgba(42, 123, 92, 0.22) 2px, transparent 2px);
-      background-size: 8px 8px;
-      color: #1e6638;
-    }
-
-    /* 연못(수공간) 구역 */
-    .grid-cell.site-pond {
-      background-color: #dff0fa;
-      background-image: repeating-linear-gradient(
-        0deg,
-        rgba(59, 110, 165, 0.18),
-        rgba(59, 110, 165, 0.18) 3px,
-        transparent 3px,
-        transparent 7px
-      );
-      color: #1d5d8c;
-    }
-
-    .site-marker {
-      font-size: 13px;
-      line-height: 1;
-      pointer-events: none;
-    }
-    .site-marker-sub {
-      font-size: 8px;
-      font-weight: 800;
-      margin-top: 1px;
-      pointer-events: none;
-    }
-
-    .grid-cell.violated {
-      outline: 2.5px solid #dc2626;
-      outline-offset: -2.5px;
-    }
-
-    .grid-cell.section-line-row {
-      box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent);
-    }
-
-    .grid-cell.section-line-col {
-      box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent);
-    }
-
-    .grid-cell[data-zone="entry"] { background: var(--zone-entry); color: #fff; }
-    .grid-cell[data-zone="main"] { background: var(--zone-main); color: #fff; }
-    .grid-cell[data-zone="sub"] { background: var(--zone-sub); color: #fff; }
-    .grid-cell[data-zone="garden"] {
-      background: repeating-linear-gradient(45deg, #4c9a68, #4c9a68 5px, #5db07b 5px, #5db07b 10px);
-      color: #fff;
-    }
-
-    .grid-cell.placed { animation: cellPlace 0.18s ease; }
-    @keyframes cellPlace { from { transform: scale(0.84); } to { transform: scale(1); } }
-
-    .grid-cell.peek::after {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      border: 2px dashed var(--accent);
-      border-radius: 3px;
-      background: rgba(200, 90, 50, 0.2);
-      pointer-events: none;
-    }
-
-    .cell-floor {
-      font-size: 12px;
-      font-weight: 800;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    }
-
-    .cell-tag {
-      font-size: 9px;
-      font-weight: 700;
-      opacity: 0.95;
-    }
-
-    .under-dots {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      display: flex;
-      gap: 2px;
-    }
-
-    .under-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-    }
-
-    .shortcut-help {
-      font-size: 11px;
-      color: var(--ink-muted);
-      text-align: center;
-      display: none;
-    }
-    @media (min-width: 980px) { .shortcut-help { display: block; } }
-
-    .canvas-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 290px;
-      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #ebe5d8 100%);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    #massCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .canvas-hint {
-      position: absolute;
-      bottom: 8px;
-      left: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      background: rgba(255, 255, 255, 0.88);
-      padding: 4px 9px;
-      border-radius: 6px;
-      pointer-events: none;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-    }
-
-    .section-box {
-      background: #faf8f3;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .section-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .section-select {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 7px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-    }
-
-    .section-canvas-wrap {
-      width: 100%;
-      height: 132px;
-      background: #fffdf9;
-      border: 1px solid #dfd9cc;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    #sectionCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .section-summary {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      line-height: 1.4;
-    }
-
-    .typology-pill {
-      display: inline-block;
-      background: #ece5d5;
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-      width: fit-content;
-    }
-
-    .client-stage-card {
-      background: linear-gradient(135deg, #f6f2e9 0%, #ece5d5 100%);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .character-frame {
-      width: 72px;
-      height: 80px;
-      flex-shrink: 0;
-      background: #fffdf9;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 0 var(--ink);
-    }
-
-    .character-frame.bob { animation: charBounce 0.6s ease; }
-    @keyframes charBounce {
-      0%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-6px); }
-      70% { transform: translateY(-2px); }
-    }
-
-    .shake { animation: shake 0.42s ease; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-6px); }
-      40% { transform: translateX(5px); }
-      60% { transform: translateX(-4px); }
-      80% { transform: translateX(3px); }
-    }
-
-    .client-speech-box {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .client-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .client-name {
-      font-weight: 800;
-      font-size: 12.5px;
-      color: var(--ink);
-    }
-
-    .mood-chip {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #fff;
-    }
-    .mood-chip.happy { background: var(--success); }
-    .mood-chip.thinking { background: var(--accent); }
-
-    .client-comment {
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.84);
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid rgba(0, 0, 0, 0.06);
-    }
-
-    .praise-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .praise-badge {
-      background: #dff2ea;
-      color: var(--success);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-
-    .feedback-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .feedback-item {
-      font-size: 11.5px;
-      line-height: 1.4;
-      background: #fff6f2;
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 6px 8px;
-    }
-    .feedback-item::before { content: "✎ "; color: var(--accent); font-weight: 800; }
-
-    .hint-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .hint-item {
-      background: #faf8f3;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--ink);
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
-      line-height: 1.42;
-    }
-
-    .hint-item.ok { border-left-color: var(--success); }
-    .hint-item.fail { border-left-color: #dc2626; }
-
-    .hint-item.bonus {
-      border-left-color: var(--accent);
-      background: #fff6f2;
-      animation: fadeSlide 0.25s ease;
-    }
-
-    .hint-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2px;
-    }
-
-    .hint-badge {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--ink-muted);
-    }
-
-    .check-pill {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
-    .check-pill.ok { background: #dff2ea; color: var(--success); }
-    .check-pill.fail { background: #fee2e2; color: #b91c1c; }
-
-    .score-breakdown {
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .score-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      font-size: 11.5px;
-    }
-
-    .score-row-top {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-    }
-
-    .bar-track {
-      height: 7px;
-      background: var(--surface-sub);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--ink);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .pc-actions {
-      display: none;
-      gap: 8px;
-      margin-top: auto;
-    }
-    @media (min-width: 980px) {
-      .pc-actions { display: grid; grid-template-columns: 1fr 1.4fr; }
-    }
-
-    .mobile-bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 253, 249, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: 8px;
-      z-index: 25;
-    }
-
-    .btn-hint {
-      border: 1.5px solid var(--ink);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 9px;
-      border-radius: 9px;
       cursor: pointer;
     }
-    .btn-hint:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-submit {
-      border: none;
+    .grid-cell[data-zone="entry"] { background: rgba(232, 155, 60, 0.85); color: #1e2229; }
+    .grid-cell[data-zone="main"] { background: rgba(59, 110, 165, 0.85); color: #ffffff; }
+    .grid-cell[data-zone="sub"] { background: rgba(107, 114, 128, 0.85); color: #ffffff; }
+    .grid-cell[data-zone="corridor"] { background: rgba(139, 92, 246, 0.85); color: #ffffff; }
+    .grid-cell[data-zone="garden"] { background: rgba(104, 186, 132, 0.85); color: #1e2229; }
+    .grid-cell.restricted { background-image: repeating-linear-gradient(45deg, rgba(200,90,50,0.16) 0, rgba(200,90,50,0.16) 4px, transparent 4px, transparent 8px); }
+    .grid-cell.violated { outline: 2px solid var(--danger); outline-offset: -2px; }
+    .grid-cell.disconnected-mass { box-shadow: inset 0 0 0 2px #f59e0b; }
+    .grid-cell.peek { outline: 3px dashed var(--accent); outline-offset: -2px; }
+    .grid-cell.section-line-row { border-top: 2px solid #c82d2d; border-bottom: 2px solid #c82d2d; }
+    .grid-cell.section-line-col { border-left: 2px solid #c82d2d; border-right: 2px solid #c82d2d; }
+    .grid-cell.section-line-b-row { border-top: 2px dashed #2563eb; border-bottom: 2px dashed #2563eb; }
+    .grid-cell.section-line-b-col { border-left: 2px dashed #2563eb; border-right: 2px dashed #2563eb; }
+    .under-dots { position: absolute; top: 2px; left: 2px; display: flex; gap: 2px; }
+    .under-dot { width: 5px; height: 5px; border-radius: 50%; }
+    .flow-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .zone-btn.selected, .height-btn.selected, .f-mode-btn.active, .layer-btn.active, .active-toggle {
       background: var(--accent);
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 9px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      box-shadow: 0 2px 0 var(--accent-dark);
+      color: #ffffff;
+      border-color: var(--accent-dark);
     }
-    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-    .btn-submit:active:not(:disabled) { transform: translateY(1px); background: var(--accent-dark); }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 22, 26, 0.62);
-      display: none;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 14px;
-      z-index: 50;
-      overflow-y: auto;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .contract-card {
-      background: #fffdf8;
-      border: 2px solid var(--ink);
-      border-radius: 14px;
-      max-width: 470px;
-      width: 100%;
-      margin: auto;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-      position: relative;
-      z-index: 52;
-    }
-
-    .contract-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid var(--ink);
-      padding-bottom: 8px;
-    }
-
-    .contract-tag {
-      background: var(--success);
-      color: #fff;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 5px;
-    }
-
-    .contract-card h2 { margin: 0; font-size: 18px; }
-    .contract-summary { font-size: 13px; line-height: 1.5; color: var(--ink-muted); margin: 0; }
-    .contract-terms {
-      background: var(--surface-sub);
+    button, select, input, textarea { font: inherit; }
+    button {
+      padding: 6px 10px;
       border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 12px;
-      line-height: 1.55;
+      border: 1px solid var(--line);
+      background: var(--surface);
       color: var(--ink);
-    }
-
-    .star-row { font-size: 26px; letter-spacing: 4px; text-align: center; color: #e0a526; min-height: 32px; }
-    .star-row .off { color: #d8d0c2; }
-
-    .compare-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .compare-col { display: flex; flex-direction: column; gap: 4px; align-items: center; font-size: 11px; font-weight: 800; color: var(--ink-muted); }
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border: 1.5px solid var(--ink);
-      border-radius: 3px;
-      background: var(--zone-empty);
-    }
-    .mini-cell {
-      border: 0.5px solid #e4ded2;
-      font-size: 8px;
-      font-weight: 800;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sign-box-wrap {
-      position: relative;
-      border: 1.5px dashed var(--ink);
-      border-radius: 10px;
-      background: #ffffff;
-      overflow: hidden;
-    }
-    .sign-label {
-      position: absolute;
-      top: 6px;
-      left: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-muted);
-      pointer-events: none;
-    }
-    #signCanvas {
-      width: 100%;
-      height: 106px;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-    }
-    .stamp-badge {
-      position: absolute;
-      right: 12px;
-      bottom: 10px;
-      border: 2.5px solid var(--accent);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 900;
-      padding: 4px 8px;
-      border-radius: 6px;
-      transform: rotate(-10deg) scale(0.7);
-      opacity: 0;
-      background: rgba(255, 253, 248, 0.92);
-      pointer-events: none;
-      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .stamp-badge.stamped { opacity: 1; transform: rotate(-10deg) scale(1); }
-
-    .sign-tools {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
-    .lb-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    .lb-table th, .lb-table td {
-      padding: 7px 6px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    .lb-table th {
-      background: var(--surface-sub);
-      font-weight: 800;
-      font-size: 11.5px;
-    }
-    .lb-row-me {
-      background: #fff6f2;
-      font-weight: 800;
-    }
-    .lb-del-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink-muted);
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 4px;
       cursor: pointer;
-    }
-    .lb-empty-note {
       font-size: 12px;
-      color: var(--ink-muted);
-      margin: 0;
+      font-weight: 600;
     }
-    .lb-share-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: var(--surface-sub);
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 12px;
-    }
-    .lb-input-row {
-      display: flex;
-      gap: 6px;
-    }
-    .lb-input {
-      flex: 1;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 12px;
-      background: #fff;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      top: 64px;
-      transform: translateX(-50%) translateY(-10px);
-      background: var(--ink);
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 60;
-      white-space: nowrap;
-    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-submit { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+    .btn-ghost { background: transparent; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .tab-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tab-btn.active { background: var(--ink); color: #fff; }
+    .site-feature-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .feature-chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef2ff; }
+    .quick-brief-card.collapsed .quick-brief-body { display: none; }
+    .q-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #eee; margin-right: 4px; }
+    .q-chip.ok { background: #dcfce7; color: #166534; }
+    .q-chip.fail { background: #fee2e2; color: #991b1b; }
+    .over-limit { color: var(--danger); font-weight: 700; }
+    .hint-list, .feedback-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    .hint-item, .feedback-item { padding: 8px; border-radius: 8px; background: #faf8f4; border: 1px solid var(--line); font-size: 12px; }
+    .hint-item.ok { border-color: #22c55e; background: #f0fdf4; }
+    .hint-item.fail { border-color: #ef4444; background: #fef2f2; }
+    .check-pill.ok { color: #166534; font-weight: 700; }
+    .check-pill.fail { color: #991b1b; font-weight: 700; }
+    .praise-badge { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; }
+    .mood-chip.happy { background: #dcfce7; color: #166534; }
+    .mood-chip.thinking { background: #fef3c7; color: #92400e; }
+    .section-canvases { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+    .section-canvases.dual { grid-template-columns: 1fr 1fr; }
+    .section-canvas-wrap { position: relative; height: 118px; border: 1px solid var(--line); border-radius: 8px; background: #faf8f4; }
+    .section-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    #massCanvas { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: 8px; background: #faf8f4; display: block; }
+    .snap-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; font-size: 11px; margin: 2px; cursor: pointer; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border-radius: 14px; padding: 18px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; }
+    .mini-grid { display: grid; grid-template-columns: repeat(8, 20px); grid-template-rows: repeat(8, 20px); gap: 1px; margin: 6px auto; width: fit-content; }
+    .mini-cell { width: 20px; height: 20px; font-size: 9px; display: flex; align-items: center; justify-content: center; color: #fff; border: 1px solid rgba(0,0,0,0.1); }
+    .stamp-badge { display: none; padding: 4px 10px; border: 2px solid var(--danger); color: var(--danger); border-radius: 6px; font-weight: 800; font-size: 12px; }
+    .stamp-badge.stamped { display: inline-block; }
+    .lb-row-me { background: #fffbeb; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; transition: all 0.25s ease; z-index: 100; pointer-events: none; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 51;
-    }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+    .shake { animation: shakeAnim 0.35s ease; }
+    .bob { animation: bobAnim 0.35s ease; }
+    .placed { animation: popAnim 0.2s ease; }
+    @keyframes shakeAnim { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+    @keyframes bobAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    @keyframes popAnim { 0%{transform:scale(0.92)} 100%{transform:scale(1)} }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toast" class="toast"></div>
 
-<canvas id="confettiCanvas"></canvas>
-
-<header>
-  <div class="brand">
-    <span class="brand-badge">1·2·3교시 복합 STUDIO</span>
-    <select id="trackModeSelect" class="stage-select" aria-label="전공자·비전공자 모드 선택" style="max-width: 118px;">
-      <option value="major">전공자 모드</option>
-      <option value="nonmajor">비전공자 모드</option>
-    </select>
-    <select id="stageSelect" class="stage-select" aria-label="복합 모의과제 선택"></select>
-    <button class="btn-gen" id="newRandomBtn" type="button">+ 새 과제</button>
-    <button class="btn-gen weak-btn" id="weakRandomBtn" type="button">🎯 약점 집중</button>
-  </div>
-  <div class="hud-stats">
-    <div class="stat-pill" id="timerPill" title="실전 타이머(클릭 시 10:00 리셋)" style="cursor:pointer;">⏱ <strong id="timerText">10:00</strong></div>
-    <div class="stat-pill" id="scorePill">종합 <strong id="currentScore">0%</strong> / <span id="passTargetText">80%</span></div>
-    <div class="stat-pill" id="trustPill" title="검토 신뢰도">신뢰 <span class="trust-hearts" id="trustHearts"></span></div>
-    <div class="stat-pill">제출 <strong id="attemptCount">0</strong>회</div>
-    <div class="stat-pill rank" id="rankPill"><strong id="rankLabel">인턴</strong> <span id="starTotal">★0</span></div>
-    <button class="sound-toggle" id="leaderboardBtn" type="button">🏆 순위</button>
-    <button class="sound-toggle" id="helpBtn" type="button">❔ 도움</button>
-    <button class="sound-toggle" id="soundToggleBtn" type="button">🔊</button>
-  </div>
-</header>
-
-<nav class="mobile-tabs">
-  <button class="tab-btn active" data-tab="plan">1. 대지·조닝</button>
-  <button class="tab-btn" data-tab="mass">2. 3D 매스·단면</button>
-  <button class="tab-btn" data-tab="client">3. 복합지문·검토</button>
-</nav>
-
-<main>
-  <section class="panel active" id="panel-plan">
-    <div class="panel-header">
-      <h2 class="panel-title">배치·조닝·법규 계획 (8×8 대지)</h2>
-      <div class="header-btns">
-        <button class="btn-ghost" id="peekBtn">엿보기 (-3)</button>
-        <button class="btn-ghost" id="undoBtn" disabled>되돌리기</button>
-        <button class="btn-ghost" id="resetGridBtn">초기화</button>
-      </div>
+  <header class="app-header">
+    <div class="header-left">
+      <select id="stageSelect"></select>
+      <button type="button" id="newRandomBtn">+ 새 과제</button>
+      <button type="button" id="weakRandomBtn">🎯 약점 집중</button>
+      <select id="trackModeSelect">
+        <option value="major">전공자 모드 (80%)</option>
+        <option value="nonmajor">비전공자 모드 (70%)</option>
+      </select>
+      <select id="timerPresetSelect">
+        <option value="600">10분</option>
+        <option value="900">15분</option>
+        <option value="0">무제한</option>
+      </select>
+      <span id="timerPill" class="pill">⏱ <span id="timerText">10:00</span></span>
     </div>
+    <div class="header-right">
+      <span class="pill">직급: <span id="rankLabel">인턴</span></span>
+      <span class="pill" id="starTotal">★0</span>
+      <span class="pill" id="trustPill">신뢰도 <span id="trustHearts">♥♥♥♥♥</span></span>
+      <button type="button" id="leaderboardBtn">🏆 순위표</button>
+      <button type="button" id="helpBtn">?</button>
+      <button type="button" id="soundToggleBtn">🔊</button>
+    </div>
+  </header>
 
-    <div class="quick-brief-card" id="quickBriefCard">
-      <div class="quick-brief-top" id="quickBriefToggle">
-        <span class="quick-brief-title">📋 설계 지문 요약 <span id="quickBriefArrow">▾</span></span>
-        <div class="quick-checks" id="quickChecks">
-          <span class="q-chip">1교시 법규</span>
-          <span class="q-chip">2교시 동선</span>
-          <span class="q-chip">3교시 단면</span>
+  <main class="main-layout">
+    <section>
+      <div class="card">
+        <div><span id="typologyPill" class="pill"></span></div>
+        <h2 id="clientName" style="margin:6px 0 4px; font-size:16px;"></h2>
+        <div id="lawBanner" class="hint-item" style="margin-bottom:8px;"><div>⚖️</div></div>
+        <div id="siteFeatureBar" class="site-feature-bar"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <button type="button" id="pcHintBtn">추가 지문</button>
+          <button type="button" id="peekBtn">엿보기 (-3)</button>
+          <button type="button" class="btn-submit" id="pcSubmitBtn">제출 및 채점</button>
+        </div>
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" data-tab="brief">과제 지문</button>
+          <button type="button" class="tab-btn" data-tab="client">검토 피드백</button>
+          <button type="button" class="tab-btn" data-tab="mass">3D·단면</button>
+        </div>
+
+        <div id="panel-brief" class="panel active">
+          <ul id="hintList" class="hint-list"></ul>
+          <div style="margin-top:10px;">
+            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">복기 메모</label>
+            <textarea id="reviewMemoInput" rows="2" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px; font-size:12px;"></textarea>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <button type="button" id="saveMemoBtn">메모 저장</button>
+              <button type="button" id="saveSnapshotBtn">스냅샷 저장</button>
+            </div>
+            <div id="snapshotList" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div id="panel-client" class="panel">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <div id="characterFrame" style="width:68px; height:68px; border-radius:10px; border:1px solid var(--line); background:#faf8f4; display:flex; align-items:center; justify-content:center;">
+              <svg id="clientSvg" viewBox="0 0 80 86" width="62" height="66"></svg>
+            </div>
+            <div>
+              <span id="moodChip" class="pill mood-chip">검토 대기</span>
+              <p id="clientComment" style="margin:4px 0 0; font-size:12px;"></p>
+            </div>
+          </div>
+          <div id="praiseBadges"></div>
+          <ul id="feedbackList" class="feedback-list" style="margin-top:8px;"></ul>
+        </div>
+
+        <div id="panel-mass" class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700;">3D 매스 뷰</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" id="toggle3DFlowBtn" class="active-toggle">3D 동선선 ON</button>
+              <button type="button" id="resetViewBtn">시점 초기화</button>
+            </div>
+          </div>
+          <canvas id="massCanvas"></canvas>
         </div>
       </div>
-      <div class="quick-brief-body" id="quickBriefBody"></div>
-    </div>
+    </section>
 
-    <div class="law-banner" id="lawBanner">
-      <span>⚖️ 대지 법규·제한 조건</span>
-      <span id="lawViolationBadge" style="font-size:11px;">준수 중</span>
-    </div>
+    <section>
+      <div class="card">
+        <div id="quickBriefCard" class="quick-brief-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:2px 6px;">
+              <span id="quickBriefArrow">▾</span> 요약 지문
+            </button>
+            <div id="quickChecks"></div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="quick-view-btn" data-jump="brief">지문</button>
+              <button type="button" class="quick-view-btn" data-jump="client">피드백</button>
+              <button type="button" class="quick-view-btn" data-jump="mass">3D</button>
+            </div>
+          </div>
+          <div id="quickBriefBody" class="quick-brief-body" style="font-size:12px;"></div>
+        </div>
 
-    <!-- 보호수목 / 연못 / 남북·동서 연결통로 현장 제약 배지 -->
-    <div class="site-feature-bar" id="siteFeatureBar" style="display:none;"></div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:8px; font-size:12px;">
+          <span>건폐: <strong id="statFootprint">0</strong>/<span id="statMaxFootprint">18</span>칸</span>
+          <span>연면적환산: <strong id="statGross">0</strong>칸</span>
+          <span>최고층: <strong id="statMaxFloor">-</strong></span>
+          <span id="lawViolationBadge">법규·현장 준수 중</span>
+        </div>
 
-    <div class="area-strip" id="areaStrip">
-      <span>건축면적 <strong id="statFootprint">0</strong>/<span id="statMaxFootprint">18</span>칸</span>
-      <span>연면적 <strong id="statGross">0</strong>칸·층</span>
-      <span>최고층 <strong id="statMaxFloor">-</strong></span>
-    </div>
+        <div class="grid-wrap">
+          <div id="planGrid" class="plan-grid"></div>
+          <svg id="flowOverlaySvg" class="flow-overlay-svg" viewBox="0 0 800 800"></svg>
+        </div>
 
-    <div class="palette-row" id="zonePalette">
-      <button class="zone-btn selected" data-zone="entry">
-        <span class="zone-swatch" style="background: var(--zone-entry);"></span>
-        진입/로비
-      </button>
-      <button class="zone-btn" data-zone="main">
-        <span class="zone-swatch" style="background: var(--zone-main);"></span>
-        메인 공간
-      </button>
-      <button class="zone-btn" data-zone="sub">
-        <span class="zone-swatch" style="background: var(--zone-sub);"></span>
-        서브/코어
-      </button>
-      <button class="zone-btn" data-zone="garden">
-        <span class="zone-swatch" style="background: var(--zone-garden);"></span>
-        중정/외부
-      </button>
-    </div>
-
-    <div class="height-row" id="heightPalette">
-      <button class="height-btn selected" data-height="1">1F (단층)</button>
-      <button class="height-btn" data-height="2">2F (2층)</button>
-      <button class="height-btn" data-height="3">3F (3층)</button>
-      <button class="height-btn eraser" data-height="0">지우개(상층순)</button>
-    </div>
-
-    <div class="grid-wrapper">
-      <div class="compass-label">▲ NORTH (북측 · 배면/일조기준)</div>
-      <div class="plan-grid" id="planGrid"></div>
-      <div class="compass-label">▼ SOUTH (남측 · 전면도로/채광)</div>
-    </div>
-
-    <div class="quick-view-bar">
-      <button class="quick-view-btn" type="button" data-jump="mass">🧊 3D 매스·단면 확인</button>
-      <button class="quick-view-btn" type="button" data-jump="client">📝 전체 지문·검토 결과</button>
-    </div>
-
-    <div class="shortcut-help">단축키 · 1~4 조닝 · Q/W/E 층수 · R 지우개 · Ctrl+Z 되돌리기 · H 지문 · Enter 제출</div>
-  </section>
-
-  <section class="panel" id="panel-mass">
-    <div class="panel-header">
-      <h2 class="panel-title">3D 매스·단면 위계 스터디</h2>
-      <button class="btn-ghost" id="resetViewBtn">시점 리셋</button>
-    </div>
-    <div class="canvas-box" id="canvasBox">
-      <canvas id="massCanvas"></canvas>
-      <div class="canvas-hint">드래그: 회전 · 핀치/휠: 줌 · 빗금/수목/연못: 보존·제한구역</div>
-    </div>
-
-    <div class="section-box" id="sectionBox">
-      <div class="section-controls">
-        <strong style="font-size:12px;">✂ 단면도 뷰어</strong>
-        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-          <select id="sectionAxisSelect" class="section-select" aria-label="단면 절단 방향">
-            <option value="row">남-북 절단 (행)</option>
-            <option value="col">동-서 절단 (열)</option>
-          </select>
-          <select id="sectionIndexSelect" class="section-select" aria-label="단면 절단 라인 번호"></select>
-          <button class="btn-ghost active-toggle" id="toggleSectionBtn" type="button">단면 표시 ON</button>
+        <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
+          <button type="button" id="mobileHintBtn">추가 지문</button>
+          <button type="button" id="undoBtn" disabled>실행 취소 (Ctrl+Z)</button>
+          <button type="button" id="resetGridBtn">초기화</button>
+          <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
         </div>
       </div>
-      <div class="section-canvas-wrap" id="sectionCanvasWrap">
-        <canvas id="sectionCanvas"></canvas>
-      </div>
-      <div class="section-summary" id="sectionSummary">절단선 기준 층고·기능 분포를 표시합니다.</div>
-    </div>
-  </section>
+    </section>
 
-  <section class="panel" id="panel-client">
-    <div class="panel-header">
-      <h2 class="panel-title">1·2·3교시 복합지문 & 검토</h2>
-      <span id="stageClearedBadge" style="font-size: 12px; font-weight: 800; color: var(--success);"></span>
-    </div>
-
-    <div class="typology-pill" id="typologyPill">유형 ① 중정형 · 1·2·3교시 복합</div>
-
-    <div class="client-stage-card">
-      <div class="character-frame" id="characterFrame">
-        <svg id="clientSvg" viewBox="0 0 80 88" width="74" height="82" aria-label="복합 검토위원"></svg>
-      </div>
-      <div class="client-speech-box">
-        <div class="client-meta">
-          <span class="client-name" id="clientName">복합 출제위원</span>
-          <span class="mood-chip" id="moodChip">검토 대기</span>
+    <section>
+      <div class="card">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">공간 조닝 (1~5)</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <button type="button" class="zone-btn selected" data-zone="entry">1. 진입/로비</button>
+          <button type="button" class="zone-btn" data-zone="main">2. 메인</button>
+          <button type="button" class="zone-btn" data-zone="sub">3. 서브/코어</button>
+          <button type="button" class="zone-btn" data-zone="corridor">4. 연결통로</button>
+          <button type="button" class="zone-btn" data-zone="garden">5. 정원/중정</button>
         </div>
-        <div class="client-comment" id="clientComment">1교시 법규 제한, 2교시 배치·동선, 3교시 매스·단면 조건을 종합해 계획해 주세요!</div>
+
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">층수 / 지우개 (Q, W, E, R)</div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button type="button" class="height-btn selected" data-height="1">1F</button>
+          <button type="button" class="height-btn" data-height="2">2F</button>
+          <button type="button" class="height-btn" data-height="3">3F</button>
+          <button type="button" class="height-btn" data-height="0">지우개</button>
+        </div>
+
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">적층 방식 & 층 필터</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별 배치</button>
+          <button type="button" class="f-mode-btn" data-bmode="stack">1F~선택층 적층</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <button type="button" class="layer-btn active" data-layer="all">전체층</button>
+          <button type="button" class="layer-btn" data-layer="1">1F만</button>
+          <button type="button" class="layer-btn" data-layer="2">2F만</button>
+          <button type="button" class="layer-btn" data-layer="3">3F만</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선·연결선 ON</button>
+          <button type="button" id="toggleRuleOverlayBtn" class="active-toggle">법규·단절경고 ON</button>
+        </div>
+
+        <div style="border-top:1px solid var(--line); padding-top:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700;">단면도</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" id="toggleDualSectionBtn">A/B 비교</button>
+              <button type="button" id="toggleSectionBtn" class="active-toggle">표시 ON</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
+            <select id="sectionAxisSelect">
+              <option value="row">행 단면</option>
+              <option value="col">열 단면</option>
+            </select>
+            <select id="sectionIndexSelect"></select>
+            <select id="sectionIndexSelectB" style="display:none;"></select>
+          </div>
+          <div id="sectionSummary" style="font-size:11px; color:var(--ink-muted); margin-bottom:4px;"></div>
+          <div id="sectionCanvases" class="section-canvases">
+            <div id="sectionCanvasWrapA" class="section-canvas-wrap"><canvas id="sectionCanvasA"></canvas></div>
+            <div id="sectionCanvasWrapB" class="section-canvas-wrap" style="display:none;"><canvas id="sectionCanvasB"></canvas></div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="praise-badges" id="praiseBadges"></div>
-    <ul class="feedback-list" id="feedbackList"></ul>
-    <ul class="hint-list" id="hintList"></ul>
-
-    <div class="score-breakdown" id="scoreBreakdown" style="display: none;">
-      <div class="score-row">
-        <div class="score-row-top"><span>① 1교시 법규·대지/건폐 준수</span><span id="scoreSession1">0 / 30</span></div>
-        <div class="bar-track"><div class="bar-fill" id="barSession1" style="width: 0%;"></div></div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span id="scorePill" class="pill">점수 <strong id="currentScore">0%</strong></span>
+          <span style="font-size:12px;">시도: <strong id="attemptCount">0</strong>회</span>
+          <span id="stageClearedBadge" style="font-size:11px; color:var(--success); font-weight:700;"></span>
+        </div>
+        <div id="scoreBreakdown" style="display:none; flex-direction:column; gap:4px; margin-top:8px; font-size:11px;">
+          <div>1교시 법규·현장: <strong id="scoreSession1">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barSession1" style="height:100%; width:0; background:#3b6ea5; border-radius:4px;"></div></div></div>
+          <div>2교시 배치·동선: <strong id="scoreSession2">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barSession2" style="height:100%; width:0; background:#e89b3c; border-radius:4px;"></div></div></div>
+          <div>3교시 매스·단면: <strong id="scoreSession3">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barSession3" style="height:100%; width:0; background:#2a7b5c; border-radius:4px;"></div></div></div>
+          <div>보너스: <strong id="scoreBonus">0 / 10</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barBonus" style="height:100%; width:0; background:#8b5cf6; border-radius:4px;"></div></div></div>
+        </div>
       </div>
-      <div class="score-row">
-        <div class="score-row-top"><span>② 2교시 배치·방위·동선·조경</span><span id="scoreSession2">0 / 30</span></div>
-        <div class="bar-track"><div class="bar-fill" id="barSession2" style="width: 0%;"></div></div>
+    </section>
+  </main>
+
+  <div id="winModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="winTitle" style="margin:0 0 6px;"></h3>
+      <p id="winDesc" style="margin:0 0 8px; font-size:12px;"></p>
+      <p id="winScoreSummary" style="margin:0 0 8px; font-size:12px;"></p>
+      <div id="winStars" style="font-size:20px; color:#f59e0b; margin-bottom:8px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; text-align:center; font-size:11px;">
+        <div>내 계획안<div id="miniMine" class="mini-grid"></div></div>
+        <div>기준 배치안<div id="miniTarget" class="mini-grid"></div></div>
       </div>
-      <div class="score-row">
-        <div class="score-row-top"><span>③ 3교시 매스·층별위계·공간논리</span><span id="scoreSession3">0 / 30</span></div>
-        <div class="bar-track"><div class="bar-fill" id="barSession3" style="width: 0%;"></div></div>
+      <div style="border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:12px; font-weight:700;">설계자 서명</span>
+          <span id="stampBadge" class="stamp-badge">합격 날인</span>
+        </div>
+        <canvas id="signCanvas" style="width:100%; height:106px; border:1px dashed var(--line); border-radius:6px; touch-action:none;"></canvas>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+          <span id="signStatusText" style="font-size:11px; color:var(--ink-muted);"></span>
+          <button type="button" id="clearSignBtn">서명 지우기</button>
+        </div>
       </div>
-      <div class="score-row">
-        <div class="score-row-top"><span>④ 실전 페이싱·효율 보너스</span><span id="scoreBonus">10 / 10</span></div>
-        <div class="bar-track"><div class="bar-fill" id="barBonus" style="width: 100%;"></div></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" id="closeModalBtn">도면 더 다듬기</button>
+        <button type="button" id="nextStageBtn" class="btn-submit" disabled>다음 과제</button>
       </div>
-    </div>
-
-    <div class="pc-actions">
-      <button class="btn-hint" id="pcHintBtn">추가 지문 (2개 남음)</button>
-      <button class="btn-submit" id="pcSubmitBtn">복합 계획안 제출</button>
-    </div>
-  </section>
-</main>
-
-<div class="mobile-bottom-bar">
-  <button class="btn-hint" id="mobileHintBtn">추가 지문 (2)</button>
-  <button class="btn-submit" id="mobileSubmitBtn">복합 계획안 제출</button>
-</div>
-
-<div class="modal-backdrop" id="winModal">
-  <div class="contract-card">
-    <div class="contract-header">
-      <span class="contract-tag">복합 계획 채택 · 설계 계약 체결</span>
-      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">1·2·3교시 통합</span>
-    </div>
-    <div class="star-row" id="winStars"></div>
-    <h2 id="winTitle">1. 도심지 중정형 복합주택</h2>
-    <p class="contract-summary" id="winDesc"></p>
-    <div class="contract-terms" id="winScoreSummary"></div>
-    <div class="compare-wrap">
-      <div class="compare-col">내 계획안<div class="mini-grid" id="miniMine"></div></div>
-      <div class="compare-col">기준 배치안<div class="mini-grid" id="miniTarget"></div></div>
-    </div>
-
-    <div class="sign-box-wrap">
-      <span class="sign-label">책임 건축가 서명란 (아래에 서명해 주세요)</span>
-      <canvas id="signCanvas"></canvas>
-      <div class="stamp-badge" id="stampBadge">복합 승인 완료 ✓</div>
-    </div>
-
-    <div class="sign-tools">
-      <span id="signStatusText">서명을 입력하면 다음 과제 버튼이 활성화됩니다.</span>
-      <button class="btn-ghost" id="clearSignBtn" type="button">서명 지우기</button>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn-ghost" id="closeModalBtn" type="button" style="padding: 10px;">도면 더 다듬기</button>
-      <button class="btn-submit" id="nextStageBtn" type="button" style="padding: 10px;" disabled>계약 체결 및 다음 과제</button>
     </div>
   </div>
-</div>
 
-<div class="modal-backdrop" id="leaderboardModal">
-  <div class="contract-card">
-    <div class="contract-header">
-      <span class="contract-tag" style="background: var(--ink);">계획 랭킹 · LEADERBOARD</span>
-      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">1·2·3교시 복합 STUDIO</span>
-    </div>
-    <h2>내 기록 & 전체 온라인 랭킹</h2>
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 12px;">
-      <p id="lbOnlineStatus" aria-live="polite" style="font-size:11px; color:var(--ink-muted); margin:0;">온라인 랭킹 연결 준비 중...</p>
-      <button class="btn-ghost" id="refreshOnlineBtn" type="button" style="padding:7px 10px; white-space:nowrap;">↻ 순위 새로고침</button>
-    </div>
-    <div class="lb-input-row">
-      <input type="text" id="playerNickInput" class="lb-input" maxlength="12" placeholder="내 닉네임 입력" />
-      <button class="btn-ghost" id="saveNickBtn" type="button">닉네임 저장</button>
-    </div>
-    <table class="lb-table">
-      <thead>
-        <tr>
-          <th>순위</th>
-          <th>건축가</th>
-          <th>직급</th>
-          <th>누적 별</th>
-          <th>평균 점수</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="lbTableBody"></tbody>
-    </table>
-    <p class="lb-empty-note" id="lbEmptyNote"></p>
-    <div class="lb-share-box">
-      <strong>기록 코드로 친구와 기록 경쟁하기 (선택 기능)</strong>
-      <div class="lb-input-row">
-        <button class="btn-ghost" id="copyShareCodeBtn" type="button" style="flex:1;">📋 내 기록 코드 복사</button>
+  <div id="leaderboardModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0;">순위표</h3>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="refreshOnlineBtn">새로고침</button>
+          <button type="button" id="closeLbBtn">닫기</button>
+        </div>
       </div>
-      <div class="lb-input-row">
-        <input type="text" id="importCodeInput" class="lb-input" placeholder="친구 기록 코드(ARCH-...) 붙여넣기..." />
-        <button class="btn-submit" id="importCodeBtn" type="button" style="padding: 6px 10px; font-size: 12px;">등록</button>
+      <div id="lbOnlineStatus" style="font-size:11px; color:var(--ink-muted); margin-bottom:8px;"></div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input id="playerNickInput" type="text" placeholder="닉네임" style="flex:1; padding:6px; border:1px solid var(--line); border-radius:6px;" />
+        <button type="button" id="saveNickBtn">저장</button>
+        <button type="button" id="copyShareCodeBtn">내 코드 복사</button>
       </div>
-    </div>
-    <div class="modal-actions" style="grid-template-columns: 1fr;">
-      <button class="btn-ghost" id="closeLbBtn" type="button" style="padding: 10px;">닫기</button>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input id="importCodeInput" type="text" placeholder="ARCH-... 기록 코드 붙여넣기" style="flex:1; padding:6px; border:1px solid var(--line); border-radius:6px;" />
+        <button type="button" id="importCodeBtn">등록</button>
+      </div>
+      <table>
+        <thead><tr><th>순위</th><th>이름</th><th>직급</th><th>별</th><th>평균</th><th></th></tr></thead>
+        <tbody id="lbTableBody"></tbody>
+      </table>
+      <p id="lbEmptyNote" style="font-size:11px; color:var(--ink-muted); margin-top:8px;"></p>
     </div>
   </div>
-</div>
 
-<div class="modal-backdrop" id="infoModal">
-  <div class="contract-card">
-    <div class="contract-header">
-      <span class="contract-tag" id="infoTag">안내</span>
-      <span style="font-size: 11px; font-weight: 700; color: var(--ink-muted);">1·2·3교시 STUDIO</span>
+  <div id="infoModal" class="modal-backdrop">
+    <div class="modal-card">
+      <span id="infoTag" class="pill"></span>
+      <h3 id="infoTitle" style="margin:8px 0 6px;"></h3>
+      <div id="infoBody" style="font-size:12px; margin-bottom:12px;"></div>
+      <div id="infoActions" style="display:grid; gap:8px;"></div>
     </div>
-    <h2 id="infoTitle"></h2>
-    <div id="infoBody" style="font-size: 13px; line-height: 1.6;"></div>
-    <div class="modal-actions" id="infoActions"></div>
   </div>
-</div>
 
-<div class="toast" id="toast"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+  <script>
   const GRID_SIZE = 8;
-
+  let trackMode = localStorage.getItem("arch_mock_track_mode") || "major";
   let soundEnabled = true;
-  let audioCtx = null;
-  function ensureAudio() {
-    if (!soundEnabled) return null;
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    return audioCtx;
-  }
-  function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.08, delay = 0) {
-    const ctxAudio = ensureAudio();
-    if (!ctxAudio) return;
-    const now = ctxAudio.currentTime + delay;
-    const osc = ctxAudio.createOscillator();
-    const gain = ctxAudio.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(gainVal, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-    osc.connect(gain);
-    gain.connect(ctxAudio.destination);
-    osc.start(now);
-    osc.stop(now + duration);
-  }
-  const sfxPlace = (fl = 1) => playTone(320 + fl * 70, 0.065, "triangle", 0.07);
-  const sfxErase = () => playTone(240, 0.06, "sine", 0.06);
-  const sfxHint = () => { playTone(523.25, 0.09, "sine", 0.07, 0); playTone(659.25, 0.12, "sine", 0.07, 0.08); };
-  const sfxSubmit = (ok) => ok
-    ? (playTone(523.25, 0.11, "triangle", 0.08, 0), playTone(659.25, 0.11, "triangle", 0.08, 0.1), playTone(783.99, 0.22, "triangle", 0.09, 0.2))
-    : (playTone(310, 0.11, "sawtooth", 0.04, 0), playTone(260, 0.14, "sawtooth", 0.04, 0.11));
-  const sfxStamp = () => { playTone(150, 0.14, "square", 0.06, 0); playTone(880, 0.12, "sine", 0.06, 0.07); };
 
   const CHARACTER_STYLES = [
-    { hair: "#2b2d34", shirt: "#3b6ea5", glasses: true,  style: "bob" },
-    { hair: "#5a3d2b", shirt: "#2a7b5c", glasses: false, style: "side" },
-    { hair: "#1e2024", shirt: "#8c4a6b", glasses: true,  style: "bun" },
-    { hair: "#4a4e58", shirt: "#c85a32", glasses: false, style: "short" },
-    { hair: "#27374d", shirt: "#364f6b", glasses: true,  style: "spiky" }
+    { hair: "#2b2d42", shirt: "#3b6ea5", glasses: true, style: "short" },
+    { hair: "#4a2c18", shirt: "#2a7b5c", glasses: false, style: "bun" },
+    { hair: "#1e2229", shirt: "#c85a32", glasses: true, style: "short" },
+    { hair: "#3d314a", shirt: "#6b7280", glasses: false, style: "short" }
   ];
-
-  function createEmptyCell() {
-    return { floors: [null, null, null], garden: false };
-  }
-  function createEmptyGrid() {
-    return Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => createEmptyCell()));
-  }
-  function cloneGrid(grid) {
-    return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], garden: cell.garden })));
-  }
-  function getTopFloorIndex(cell) {
-    for (let f = 2; f >= 0; f--) if (cell.floors[f]) return f;
-    return -1;
-  }
-  function getCellHeight(cell) {
-    const idx = getTopFloorIndex(cell);
-    return idx >= 0 ? idx + 1 : 0;
-  }
-  function getCellPrimaryZone(cell) {
-    const idx = getTopFloorIndex(cell);
-    if (idx >= 0) return cell.floors[idx];
-    if (cell.garden) return "garden";
-    return "empty";
-  }
-  function cellHasZone(cell, zone) {
-    if (zone === "garden") return !!cell.garden && getCellHeight(cell) === 0;
-    return Array.isArray(cell.floors) && cell.floors.includes(zone);
-  }
 
   function storageGet(key, fallback) {
-    try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
-  }
-  function storageSet(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
   }
 
-  let trackMode = storageGet("arch_mock_track_mode", "major");
-  const NONMAJOR_GLOSS = [
-    ["가각정리", "교차로 모서리 시야 확보를 위해 비워두는 구역"],
-    ["공개공지", "보행자가 쉬거나 지나갈 수 있게 열어두는 마당"],
-    ["이격", "옆 건물이나 도로·경계에서 일정 거리 떨어지는 것"],
-    ["건축면적", "건물을 위에서 내려다볼 때 차지하는 바닥 면적"],
-    ["단면 위계", "건물을 옆에서 잘랐을 때 층수와 높이의 높낮이 구성"],
-    ["보호수목", "베거나 훼손하지 않고 그대로 보존해야 하는 큰 나무"],
-    ["연결통로", "양쪽 공간 또는 건물 사이를 끊김 없이 이어주는 통로"]
-  ];
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {}
+  }
+
+  function createEmptyGrid() {
+    return Array.from({ length: GRID_SIZE }, () =>
+      Array.from({ length: GRID_SIZE }, () => ({ floors: [null, null, null], garden: false }))
+    );
+  }
+
+  function cloneGrid(grid) {
+    return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], garden: !!cell.garden })));
+  }
+
+  function getCellHeight(cell) {
+    if (!cell || !Array.isArray(cell.floors)) return 0;
+    let maxF = 0;
+    for (let i = 0; i < 3; i++) {
+      if (cell.floors[i]) maxF = i + 1;
+    }
+    return maxF;
+  }
+
+  function getTopFloorIndex(cell) {
+    if (!cell || !Array.isArray(cell.floors)) return -1;
+    for (let i = 2; i >= 0; i--) {
+      if (cell.floors[i]) return i;
+    }
+    return -1;
+  }
+
+  function getLowestFloorIndex(cell) {
+    if (!cell || !Array.isArray(cell.floors)) return -1;
+    for (let i = 0; i < 3; i++) {
+      if (cell.floors[i]) return i;
+    }
+    return -1;
+  }
+
+  function getCellPrimaryZone(cell) {
+    const topIdx = getTopFloorIndex(cell);
+    if (topIdx >= 0) return cell.floors[topIdx];
+    return cell && cell.garden ? "garden" : "empty";
+  }
+
+  function cellHasZone(cell, z) {
+    if (!cell) return false;
+    if (z === "garden") return !!cell.garden;
+    return Array.isArray(cell.floors) && cell.floors.includes(z);
+  }
 
   function getPassThreshold() {
     return trackMode === "nonmajor" ? 70 : 80;
   }
 
-  function formatHintByMode(hintText) {
-    if (trackMode === "major") return hintText;
-    let converted = hintText
-      .replace("[1교시·법규]", "[법규·땅 조건]")
-      .replace("[1교시·현장]", "[현장 보존 조건]")
-      .replace("[2교시·배치]", "[배치·위치]")
-      .replace("[2교시·분절]", "[건물 나누기]")
-      .replace("[2교시·동선]", "[사람·짐 이동길]")
-      .replace("[2교시·관통]", "[양방향 연결길]")
-      .replace("[2교시·조경]", "[마당·정원]")
-      .replace("[3교시·설계]", "[공간 구성]")
-      .replace("[3교시·단면]", "[옆모습·층 높이]")
-      .replace("[3교시·매스]", "[건물 덩어리]")
-      .replace("[3교시·연결]", "[통로·연계]")
-      .replace("[3교시·위계]", "[층수 차이]")
-      .replace("[3교시·코어]", "[계단·설비 중심부]");
-
-    NONMAJOR_GLOSS.forEach(([term, desc]) => {
-      if (converted.includes(term) && !converted.includes(desc)) {
-        converted = converted.replace(term, `${term}(${desc})`);
-      }
-    });
-    return converted;
-  }
-
-  function formatFeedbackByMode(tipText) {
-    if (trackMode === "major") return tipText;
-    let out = tipText
-      .replace("[1교시 법규위반]", "[땅 조건 위반]")
-      .replace("[1교시 보존위반]", "[나무·연못 침범]")
-      .replace("[1교시 건폐초과]", "[바닥 면적 초과]")
-      .replace("[2교시 동선]", "[이동 연결]")
-      .replace("[2교시 연결통로]", "[양쪽 연결길 부족]")
-      .replace("[2교시 동선분리]", "[공간 분리]")
-      .replace("[2교시 조닝누락]", "[영역 빠짐]")
-      .replace("[2교시 방위]", "[위치 방향]")
-      .replace("[3교시 단면·층수]", "[층 높이 구성]");
-    NONMAJOR_GLOSS.forEach(([term, desc]) => {
-      if (out.includes(term) && !out.includes(desc)) {
-        out = out.replace(term, `${term}(${desc})`);
-      }
-    });
-    return out;
-  }
-
   function updatePassTargetUI() {
-    const passLine = getPassThreshold();
-    const el = document.getElementById("passTargetText");
-    if (el) el.textContent = `${passLine}%`;
+    const line = getPassThreshold();
+    const badge = document.getElementById("stageClearedBadge");
+    if (badge && !badge.textContent) badge.textContent = `합격선 ${line}%`;
   }
+
+  function formatHintByMode(txt) {
+    if (trackMode !== "nonmajor") return txt;
+    return String(txt || "")
+      .replace(/건폐 상한|건축면적/g, "건물 바닥면적")
+      .replace(/방화구획|건축한계선|후퇴선/g, "건물 금지선")
+      .replace(/매스/g, "건물 덩어리")
+      .replace(/코어/g, "계단·설비 묶음");
+  }
+
+  function formatFeedbackByMode(txt) {
+    return formatHintByMode(txt);
+  }
+
+  function playTone(freq, duration, type = "sine", vol = 0.05) {
+    if (!soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = vol;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function sfxPlace(h) { playTone(320 + h * 90, 0.07, "triangle", 0.05); }
+  function sfxErase() { playTone(220, 0.07, "sine", 0.04); }
+  function sfxHint() { playTone(580, 0.11, "sine", 0.05); }
+  function sfxSubmit(ok) {
+    if (ok) {
+      playTone(523, 0.1, "triangle", 0.06);
+      setTimeout(() => playTone(659, 0.14, "triangle", 0.06), 110);
+    } else {
+      playTone(190, 0.16, "sawtooth", 0.04);
+    }
+  }
+  function sfxStamp() { playTone(440, 0.12, "square", 0.04); }
 
   const BASE_STAGES = [
     {
-      id: "mock_01_courtyard",
-      typology: "유형 ① 중정형 · 보호수목·1·2·3교시",
-      title: "1. 도심지 중정형 복합주택",
-      client: "복합 모의과제 01 · 도심 내측 대지",
-      lawNote: "남측 일조·전면공지 이격(최하단 7행 건축금지) · 보호수목 1칸 보존 / 최대 건축면적 16칸",
+      id: "mock_05_core",
+      typology: "유형 ⑤ 코어집약·외곽확장형 · 중앙코어",
+      title: "5. 도심 소형 오피스·공방",
+      client: "복합 모의과제 05 · 중앙 코어 집약형 대지",
+      lawNote: "대지 외곽 1열 이격 및 전면 완충정원 확보 · 최대 건축면적 16칸",
       maxFootprint: 16,
       restrictedRows: [7],
       restrictedCoords: [],
-      protectedTrees: [[5, 6]],
-      pondCoords: [],
-      corridorAxis: null,
-      baseHints: [
-        "[1교시·법규] 남측 최하단(7행) 일조·공지 제한선과 남동측 보호수목(🌳)을 준수하고, 건축면적은 16칸 이하로 계획합니다.",
-        "[2교시·배치] 북측 이면도로에서 진입하여 대지 내부에 중정을 두고, 3면 이상 매스로 중정을 감쌉니다.",
-        "[3교시·설계] 일조가 좋은 남·중정 면에 메인 공간을 배치하고, 서측에 서브·코어를 집약하되 서측 모서리 1칸은 2층으로 올립니다."
-      ],
-      extraHints: [
-        "[2교시·동선] 북측 중앙 로비 → 서측 서브·코어 → 남측 메인 공간이 중정을 감싸며 순환합니다.",
-        "[3교시·단면] 1층 위주의 저층 중정형 매스로 채광과 프라이버시를 동시에 확보하세요."
-      ],
-      revealSummary: "복합 계획 논리: [1교시] 남측 일조이격·보호수목 보존·건폐 16칸 준수 + [2교시] 북측 진입·중정 3면 포위 + [3교시] 남측 메인·서측 서브 및 2F 포인트 위계.",
-      target: [
-        "..EE....",
-        ".SMMG...",
-        ".SMGG...",
-        ".SMMM...",
-        "..MMM...",
-        "........",
-        "........",
-        "........"
-      ],
-      heights: [
-        [0,0,1,1,0,0,0,0],
-        [0,2,1,1,0,0,0,0],
-        [0,1,1,0,0,0,0,0],
-        [0,1,1,1,1,0,0,0],
-        [0,0,1,1,1,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0]
-      ],
-      ruleType: "courtyard"
-    },
-    {
-      id: "mock_02_bridge",
-      typology: "유형 ② 분절·브릿지형 · 연못·동서연결통로",
-      title: "2. 수변공원 전시·관리동",
-      client: "복합 모의과제 02 · 녹지축 보전 대지",
-      lawNote: "북측 수변 완충선(최상단 0행 건축금지) · 연못 2칸 보존 · 동서 연결통로 / 최대 건축면적 20칸",
-      maxFootprint: 20,
-      restrictedRows: [0],
-      restrictedCoords: [],
-      protectedTrees: [],
-      pondCoords: [[5, 5], [5, 6]],
-      corridorAxis: "ew",
-      baseHints: [
-        "[1교시·법규] 북측 최상단(0행) 수변 완충 구역과 기존 연못(💧) 2칸을 비워두고, 건축면적은 20칸 이하로 제한합니다.",
-        "[2교시·분절] 주요 전시(메인)와 관리·지원(서브)을 좌우 두 동으로 분절하고, 동·서 양측 매스가 연결통로로 이어지게 합니다.",
-        "[3교시·연결] 1층 진입 로비 연결통로로 두 동을 잇고, 서측 메인은 2층·동측 서브는 1층으로 층고 위계를 줍니다."
-      ],
-      extraHints: [
-        "[3교시·매스] 서측 메인 전시동은 2층 볼륨, 동측 서브 관리동은 1층으로 계획해 매스 대비를 명확히 합니다.",
-        "[2교시·조경] 남측 전면에 정원을 확보해 연못과 연계된 수변·녹지 조망을 극대화하세요."
-      ],
-      revealSummary: "복합 계획 논리: [1교시] 수변 완충선·연못 보존·건폐 제한 준수 + [2교시] 좌우 기능 분절 및 동-서 연결통로 + [3교시] 1층 브릿지 연결 및 2F/1F 층고 위계.",
-      target: [
-        "........",
-        ".MM..SS.",
-        ".MMESSS.",
-        ".MM.....",
-        ".GGGGGG.",
-        ".GGGGGG.",
-        "........",
-        "........"
-      ],
-      heights: [
-        [0,0,0,0,0,0,0,0],
-        [0,2,2,0,0,1,1,0],
-        [0,2,2,1,1,1,1,0],
-        [0,2,2,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0]
-      ],
-      ruleType: "bridge"
-    },
-    {
-      id: "mock_03_stepped",
-      typology: "유형 ③ 경사지 스텝형 · 남북연결통로",
-      title: "3. 구릉지 계단형 미술관",
-      client: "복합 모의과제 03 · 남저북고 경사대지",
-      lawNote: "동·서 인접대지 이격(양끝 세로 2열씩 건축금지) · 남북 연결통로 / 최대 건축면적 18칸",
-      maxFootprint: 18,
-      restrictedRows: [],
-      restrictedCoords: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7]],
-      protectedTrees: [],
-      pondCoords: [],
-      corridorAxis: "ns",
-      baseHints: [
-        "[1교시·법규] 동·서측 인접대지 경계선 이격(최좌측·최우측 세로열 건축금지)을 준수하고, 건축면적은 18칸 이하로 제한합니다.",
-        "[2교시·배치] 남저북고 경사지에 순응해 남측 전면 테라스 정원에서 1층 진입 로비로 접근하고, 남북 연결통로로 연속 연결합니다.",
-        "[3교시·단면] 남측에서 북측으로 갈수록 1F 로비 → 2F 전시(메인) → 3F 전시·수장고(서브) 순으로 계단형 상승 단면을 구성합니다."
-      ],
-      extraHints: [
-        "[3교시·배면] 가장 높은 북측 끝단(3층)에는 수장고·설비(서브)를 배치해 배면 완충 역할을 하게 합니다.",
-        "[2교시·적층] 남→북 방향으로 [정원 → 1F 로비 → 2F 메인 → 3F 메인·서브] 순으로 단면 위계를 잡으세요."
-      ],
-      revealSummary: "복합 계획 논리: [1교시] 인접대지 이격선 준수 + [2교시] 경사지 진입·남북 연결통로 + [3교시] 남→북 1F·2F·3F 스텝 단면 구성.",
-      target: [
-        "..SSSS..",
-        "..MMMM..",
-        "..MMMM..",
-        "..EEEE..",
-        "..GGGG..",
-        "........",
-        "........",
-        "........"
-      ],
-      heights: [
-        [0,0,3,3,3,3,0,0],
-        [0,0,3,3,3,3,0,0],
-        [0,0,2,2,2,2,0,0],
-        [0,0,1,1,1,1,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0]
-      ],
-      ruleType: "stepped"
-    },
-    {
-      id: "mock_04_lshape",
-      typology: "유형 ④ L자 코너형 · 1·2·3교시 복합",
-      title: "4. 모서리 대지 마을도서관",
-      client: "복합 모의과제 04 · 북서측 교차로 접도",
-      lawNote: "남동측 가각정리·공개공지 확보(우하단 코너 영역 건축금지) / 최대 건축면적 18칸",
-      maxFootprint: 18,
-      restrictedRows: [],
-      restrictedCoords: [[6,6],[6,7],[7,6],[7,7],[5,7],[7,5]],
       protectedTrees: [],
       pondCoords: [],
       corridorAxis: null,
       baseHints: [
-        "[1교시·법규] 남동측 교차로 가각정리 및 공개공지 구역(우하단 코너 빗금 셀)에는 건축물을 배치할 수 없습니다.",
-        "[2교시·배치] 북측·서측 도로변을 따라 'ㄱ(L)'자형으로 배치하고, 교차 코너(북서측) 진입 로비와 남동측 야외 독서정원을 둡니다.",
-        "[3교시·설계] 서측 세로 날개는 2층 보존서가·사무(서브)동으로, 북측 가로 날개는 1층 개방형 열람실(메인)로 계획해 정원과 면하게 합니다."
-      ],
-      extraHints: [
-        "[2교시·채광] 남동쪽 안마당을 정원으로 채워 열람실 남측 면이 막히지 않도록 하세요.",
-        "[3교시·위계] 서측 서브동(2F)과 북측 열람실(1F)의 층고 위계를 구분합니다."
-      ],
-      revealSummary: "복합 계획 논리: [1교시] 가각정리·공개공지 이격 준수 + [2교시] L자 가로대응 및 코너 진입 + [3교시] 2F 서가동·1F 열람실 위계 분리.",
-      target: [
-        ".EEMMMM.",
-        ".SMMMMM.",
-        ".SSGGGG.",
-        ".SSGGGG.",
-        ".SSGGGG.",
-        "........",
-        "........",
-        "........"
-      ],
-      heights: [
-        [0,1,1,1,1,1,1,0],
-        [0,2,1,1,1,1,1,0],
-        [0,2,2,0,0,0,0,0],
-        [0,2,2,0,0,0,0,0],
-        [0,2,2,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0],
-        [0,0,0,0,0,0,0,0]
-      ],
-      ruleType: "lshape"
-    },
-    {
-      id: "mock_05_core",
-      typology: "유형 ⑤ 코어집약·상부확장형 · 보호수목",
-      title: "5. 도심 소규모 창작 아틀리에",
-      client: "복합 모의과제 05 · 협소대지 입체화",
-      lawNote: "대지 외곽 1줄 방화·피난 이격 · 보호수목 1칸 보존 / 최대 건축면적 14칸",
-      maxFootprint: 14,
-      restrictedRows: [0, 7],
-      restrictedCoords: [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
-      protectedTrees: [[4, 1]],
-      pondCoords: [],
-      corridorAxis: null,
-      baseHints: [
-        "[1교시·법규] 최외곽 1줄과 보호수목(🌳)을 보존하고, 건축면적은 14칸 이하로 계획합니다.",
-        "[2교시·배치] 지상층 중앙에 진입 로비와 설비·계단실(서브)을 코어처럼 콤팩트하게 묶고, 코어 남측에 소규모 휴게정원을 둡니다.",
-        "[3교시·설계] 3층 높이의 메인 작업실(아틀리에)이 중앙 코어를 ㄷ자 형태로 감싸며 상부 조망과 면적을 확보합니다."
+        "[1교시·법규] 남측 최하단 1열은 완충 정원으로 비워두고, 건축면적은 16칸 이내로 계획합니다.",
+        "[2교시·동선] 중앙에 로비·코어를 집중 배치하고 남측 전면 정원과 자연스럽게 연결합니다.",
+        "[3교시·매스] 3층 작업실(메인)이 코어를 감싸며 상부 조망과 면적을 확보합니다."
       ],
       extraHints: [
         "[3교시·코어] 중앙에 1층 진입 로비 2칸과 그 바로 남측 2층 서브 코어 2칸을 집중 배치합니다.",
@@ -1962,17 +686,17 @@
       corridorAxis: "ew",
       baseHints: [
         "[1교시·법규] 남측 수변 경관지구 건축한계선(하단 2열)을 준수하고, 건축면적은 18칸 이하로 제한합니다.",
-        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 1층 중앙 진입 로비 연결통로가 동·서 양익 매스를 연결하도록 배치합니다.",
+        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 연결통로(🔗)가 동·서 양익 매스를 연결하도록 배치합니다.",
         "[3교시·설계] 설비·계단·관리(서브)는 북측 배면 중앙에 3층 수직 코어로 집약하고, 3층 대강당·북카페(메인)는 동·서 양익 상부로 뻗어 조망을 극대화합니다."
       ],
       extraHints: [
-        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
-        "[2교시·동선] 중앙 1F 진입 로비는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 허브 역할을 합니다."
+        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비/연결통로, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
+        "[2교시·동선] 중앙 진입·연결통로는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 허브 역할을 합니다."
       ],
       revealSummary: "복합 계획 논리: [1교시] 수변 건축한계선 준수 + [2교시] 전면 수변광장·동서 연결통로 + [3교시] 배면 3F 수직코어 집약 및 양익 조망 확장.",
       target: [
         ".MMSSMM.",
-        ".MMEEMM.",
+        ".MMCCMM.",
         ".MM..MM.",
         ".GGGGGG.",
         ".GGGGGG.",
@@ -2006,7 +730,7 @@
       corridorAxis: "ns",
       baseHints: [
         "[1교시·법규] 남측 전면도로 건축후퇴선(하단 2열) 내 건축을 금지하며, 최대 건축면적 22칸 이내로 계획합니다.",
-        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 건물 내부 치유 중정(정원)의 이중 외부공간을 두고, 남북 연결통로로 매스를 이어지게 합니다.",
+        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 내부 치유 중정(정원)의 이중 외부공간을 두고, 남북 연결통로(🔗)로 매스를 이어지게 합니다.",
         "[3교시·단면] 남측 1층 진입 로비 → 좌우 2층 상담·프로그램실(메인) → 북측 3층 재활실(메인)·의무지원(서브) 순으로 단차에 맞춰 상승합니다."
       ],
       extraHints: [
@@ -2053,10 +777,12 @@
 
   let weaknessStats = storageGet("arch_mock_weakness", {});
   let areaWeakness = storageGet("arch_mock_area_weakness", { law: 0, flow: 0, section: 0 });
+  let stageMemos = storageGet("arch_mock_memos", {});
+  let stageSnapshots = storageGet("arch_mock_snapshots", {});
 
   function getWeakAreaLabel(areaKey) {
-    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·동선", section: "3교시 매스·단면" };
-    const mapNonMajor = { law: "땅 조건·면적", flow: "배치·이동길", section: "층 높이·모양" };
+    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·연결통로", section: "3교시 층별·단면" };
+    const mapNonMajor = { law: "땅 조건·면적", flow: "배치·연결길", section: "층 높이·모양" };
     return (trackMode === "nonmajor" ? mapNonMajor : mapMajor)[areaKey] || areaKey;
   }
 
@@ -2091,49 +817,114 @@
     return set;
   }
 
-  /* ============================================================
-     남북 / 동서 연결통로(매스 연속 관통 경로) 검증 유틸리티
-     ============================================================ */
-  function checkCorridorConnection(grid, axis) {
-    if (!axis) return { required: false, connected: true };
+  function analyzeConnectivity(grid, axis) {
     const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
     const builtCells = [];
+    const corridorCells = [];
+    const entryCells = [];
+    const mainCells = [];
+    const gardenCells = [];
+
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
-        if (getCellHeight(grid[y][x]) > 0) builtCells.push([y, x]);
+        const c = grid[y][x];
+        if (getCellHeight(c) > 0) builtCells.push([y, x]);
+        if (cellHasZone(c, "corridor")) corridorCells.push([y, x]);
+        if (cellHasZone(c, "entry")) entryCells.push([y, x]);
+        if (cellHasZone(c, "main")) mainCells.push([y, x]);
+        if (cellHasZone(c, "garden")) gardenCells.push([y, x]);
       }
     }
-    if (builtCells.length < 2) return { required: true, connected: false };
 
-    let minV = Infinity, maxV = -Infinity;
-    builtCells.forEach(([y, x]) => {
-      const val = axis === "ns" ? y : x;
-      if (val < minV) minV = val;
-      if (val > maxV) maxV = val;
-    });
-    if (maxV - minV < 2) return { required: true, connected: false };
-
-    const startNodes = builtCells.filter(([y, x]) => (axis === "ns" ? y : x) === minV);
-    const visited = new Set(startNodes.map(([y, x]) => `${y},${x}`));
-    const queue = [...startNodes];
-
-    while (queue.length > 0) {
-      const [cy, cx] = queue.shift();
-      const curVal = axis === "ns" ? cy : cx;
-      if (curVal === maxV) return { required: true, connected: true };
-
-      dirs.forEach(([dy, dx]) => {
-        const ny = cy + dy, nx = cx + dx;
-        const key = `${ny},${nx}`;
-        if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && !visited.has(key)) {
-          if (getCellHeight(grid[ny][nx]) > 0) {
-            visited.add(key);
-            queue.push([ny, nx]);
+    const visited = new Set();
+    const components = [];
+    builtCells.forEach(([sy, sx]) => {
+      const skey = `${sy},${sx}`;
+      if (visited.has(skey)) return;
+      const comp = [];
+      const q = [[sy, sx]];
+      visited.add(skey);
+      while (q.length > 0) {
+        const [cy, cx] = q.shift();
+        comp.push([cy, cx]);
+        const curFloors = grid[cy][cx].floors;
+        dirs.forEach(([dy, dx]) => {
+          const ny = cy + dy, nx = cx + dx;
+          const nkey = `${ny},${nx}`;
+          if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE && !visited.has(nkey)) {
+            const nFloors = grid[ny][nx].floors;
+            const sameFloorTouch = [0, 1, 2].some((f) => curFloors[f] && nFloors[f]);
+            const verticalHub = cellHasZone(grid[cy][cx], "sub") || cellHasZone(grid[ny][nx], "sub") ||
+                                cellHasZone(grid[cy][cx], "entry") || cellHasZone(grid[ny][nx], "entry") ||
+                                cellHasZone(grid[cy][cx], "corridor") || cellHasZone(grid[ny][nx], "corridor");
+            if (getCellHeight(grid[ny][nx]) > 0 && (sameFloorTouch || verticalHub)) {
+              visited.add(nkey);
+              q.push([ny, nx]);
+            }
           }
-        }
-      });
+        });
+      }
+      components.push(comp);
+    });
+
+    components.sort((a, b) => b.length - a.length);
+    const disconnectedSet = new Set();
+    if (components.length > 1) {
+      for (let i = 1; i < components.length; i++) {
+        components[i].forEach(([y, x]) => disconnectedSet.add(`${y},${x}`));
+      }
     }
-    return { required: true, connected: false };
+
+    let axisConnected = true;
+    if (axis) {
+      axisConnected = false;
+      if (builtCells.length >= 2) {
+        let minV = Infinity, maxV = -Infinity;
+        builtCells.forEach(([y, x]) => {
+          const val = axis === "ns" ? y : x;
+          if (val < minV) minV = val;
+          if (val > maxV) maxV = val;
+        });
+        if (maxV - minV >= 2) {
+          axisConnected = components.some((comp) => {
+            let cMin = Infinity, cMax = -Infinity;
+            comp.forEach(([y, x]) => {
+              const v = axis === "ns" ? y : x;
+              if (v < cMin) cMin = v;
+              if (v > cMax) cMax = v;
+            });
+            return cMin === minV && cMax === maxV;
+          });
+        }
+      }
+    }
+
+    const centroid = (arr) => {
+      if (!arr.length) return null;
+      return {
+        y: arr.reduce((s, p) => s + p[0], 0) / arr.length,
+        x: arr.reduce((s, p) => s + p[1], 0) / arr.length
+      };
+    };
+
+    const routePoints = [];
+    const cEntry = centroid(entryCells);
+    const cCorridor = centroid(corridorCells);
+    const cMain = centroid(mainCells);
+    const cGarden = centroid(gardenCells);
+
+    if (cEntry) routePoints.push({ ...cEntry, label: "진입" });
+    if (cCorridor) routePoints.push({ ...cCorridor, label: "통로" });
+    if (cMain) routePoints.push({ ...cMain, label: "메인" });
+    if (cGarden && cMain) routePoints.push({ ...cGarden, label: "조망/정원" });
+
+    return {
+      required: !!axis,
+      connected: axisConnected,
+      corridorCount: corridorCells.length,
+      disconnectedSet,
+      routePoints
+    };
   }
 
   function generateRandomExamStage(preferWeakness = false) {
@@ -2272,13 +1063,13 @@
     }
 
     let corridorAxis = base.corridorAxis || null;
-    if (!corridorAxis && Math.random() < 0.6) {
+    if (!corridorAxis && Math.random() < 0.65) {
       corridorAxis = Math.random() < 0.5 ? "ns" : "ew";
     }
     const corridorNote = corridorAxis === "ns"
-      ? "[2교시·관통] 남측과 북측 매스 영역이 단절되지 않도록 실내 연결통로(브릿지·복도)로 연속 연결해야 합니다."
+      ? "[2교시·관통] 남측과 북측 매스가 단절되지 않도록 연결통로(🔗)를 직접 배치해 연속 연결해야 합니다."
       : corridorAxis === "ew"
-      ? "[2교시·관통] 동측과 서측 매스 영역이 끊김 없이 이어지도록 실내 연결통로(브릿지·복도)로 연결해야 합니다."
+      ? "[2교시·관통] 동측과 서측 매스가 끊김 없이 이어지도록 연결통로(🔗)를 직접 배치해 연결해야 합니다."
       : null;
 
     const projectNames = [
@@ -2377,7 +1168,7 @@
               const ny = y + dy, nx = x + dx;
               if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
                 const neighbor = grid[ny][nx];
-                if (cellHasZone(neighbor, "entry") || cellHasZone(neighbor, "main") || cellHasZone(neighbor, "sub")) walls++;
+                if (getCellHeight(neighbor) > 0) walls++;
               }
             });
             if (walls >= 3) enclosed++;
@@ -2387,19 +1178,19 @@
       return enclosed >= 1 ? 15 : 4;
     }
     if (st.ruleType === "bridge") {
-      let mainCnt = 0, subCnt = 0, entryCnt = 0, gardenCnt = 0;
+      let mainCnt = 0, subCnt = 0, corridorCnt = 0, gardenCnt = 0;
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
           const cell = grid[y][x];
           if (cellHasZone(cell, "main")) mainCnt++;
           if (cellHasZone(cell, "sub")) subCnt++;
-          if (cellHasZone(cell, "entry")) entryCnt++;
+          if (cellHasZone(cell, "corridor") || cellHasZone(cell, "entry")) corridorCnt++;
           if (cellHasZone(cell, "garden")) gardenCnt++;
         }
       }
       let pts = 0;
       if (mainCnt >= 4 && subCnt >= 3) pts += 6;
-      if (entryCnt >= 1 && entryCnt <= 3) pts += 5;
+      if (corridorCnt >= 1 && corridorCnt <= 4) pts += 5;
       if (gardenCnt >= 4) pts += 4;
       return pts;
     }
@@ -2425,8 +1216,7 @@
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
           const cell = grid[y][x];
-          if ((y <= 1 || y >= 6 || x <= 2 || x >= 5) &&
-              (cellHasZone(cell, "entry") || cellHasZone(cell, "main") || cellHasZone(cell, "sub"))) buildEdge++;
+          if ((y <= 1 || y >= 6 || x <= 2 || x >= 5) && getCellHeight(cell) > 0) buildEdge++;
           if (cellHasZone(cell, "garden")) gardenCnt++;
           if (cellHasZone(cell, "main")) {
             dirs.forEach(([dy, dx]) => {
@@ -2450,7 +1240,7 @@
         for (let x = 0; x < GRID_SIZE; x++) {
           const c = grid[y][x];
           if (Array.isArray(c.floors) && c.floors[2] === "main") h3Main++;
-          if (cellHasZone(c, "entry") || cellHasZone(c, "sub")) coreCnt++;
+          if (cellHasZone(c, "entry") || cellHasZone(c, "sub") || cellHasZone(c, "corridor")) coreCnt++;
         }
       }
       let pts = 0;
@@ -2487,6 +1277,12 @@
   let currentStageIdx = 0;
   let selectedZone = "entry";
   let selectedHeight = 1;
+  let floorBuildMode = "single";
+  let viewLayerFilter = "all";
+  let showFlowOverlay = true;
+  let showRuleOverlay = true;
+  let show3DFlow = true;
+
   let isDrawing = false;
   let lastPaintKey = null;
   let pendingSnapshot = null;
@@ -2498,14 +1294,17 @@
   let lastHintChecks = null;
 
   let sectionVisible = true;
+  let dualSectionMode = false;
   let sectionAxis = "row";
-  let sectionIndex = 2;
+  let sectionIndexA = 2;
+  let sectionIndexB = 4;
 
-  const STAGE_TIME_LIMIT = 600;
-  let remainingSeconds = STAGE_TIME_LIMIT;
+  let stageTimeLimit = 600;
+  let remainingSeconds = 600;
   let timerInterval = null;
 
   function formatTime(sec) {
+    if (stageTimeLimit === 0) return "∞";
     const abs = Math.abs(sec);
     const m = String(Math.floor(abs / 60)).padStart(2, "0");
     const s = String(abs % 60).padStart(2, "0");
@@ -2514,10 +1313,11 @@
 
   function startStageTimer() {
     clearInterval(timerInterval);
-    remainingSeconds = STAGE_TIME_LIMIT;
+    remainingSeconds = stageTimeLimit;
     updateTimerDisplay();
+    if (stageTimeLimit === 0) return;
     timerInterval = setInterval(() => {
-      if (stageSolved || trust <= 0) return;
+      if (stageSolved || trust <= 0 || stageTimeLimit === 0) return;
       remainingSeconds--;
       updateTimerDisplay();
     }, 1000);
@@ -2526,8 +1326,9 @@
   function resumeStageTimer() {
     clearInterval(timerInterval);
     updateTimerDisplay();
+    if (stageTimeLimit === 0) return;
     timerInterval = setInterval(() => {
-      if (stageSolved || trust <= 0) return;
+      if (stageSolved || trust <= 0 || stageTimeLimit === 0) return;
       remainingSeconds--;
       updateTimerDisplay();
     }, 1000);
@@ -2538,7 +1339,7 @@
     const pill = document.getElementById("timerPill");
     if (!el || !pill) return;
     el.textContent = formatTime(remainingSeconds);
-    pill.classList.toggle("timer-warn", remainingSeconds <= 60);
+    pill.classList.toggle("timer-warn", stageTimeLimit > 0 && remainingSeconds <= 60);
   }
 
   let bestScores = storageGet("arch_mock_scores", {});
@@ -2574,14 +1375,18 @@
   const attemptCountEl = document.getElementById("attemptCount");
   const stageClearedBadgeEl = document.getElementById("stageClearedBadge");
   const undoBtn = document.getElementById("undoBtn");
-  const sectionCanvas = document.getElementById("sectionCanvas");
-  const secCtx = sectionCanvas.getContext("2d");
+  const sectionCanvasA = document.getElementById("sectionCanvasA");
+  const secCtxA = sectionCanvasA.getContext("2d");
+  const sectionCanvasB = document.getElementById("sectionCanvasB");
+  const secCtxB = sectionCanvasB.getContext("2d");
 
   function renderSiteFeatureBar() {
     const st = STAGES[currentStageIdx];
     const bar = document.getElementById("siteFeatureBar");
     if (!bar) return;
+    const conn = analyzeConnectivity(gridState, st.corridorAxis);
     const chips = [];
+
     if ((st.protectedTrees || []).length > 0) {
       chips.push(`<span class="feature-chip tree">🌳 보호수목 ${st.protectedTrees.length}칸 보존</span>`);
     }
@@ -2589,10 +1394,13 @@
       chips.push(`<span class="feature-chip pond">💧 기존 연못 ${st.pondCoords.length}칸 보존</span>`);
     }
     if (st.corridorAxis === "ns") {
-      chips.push(`<span class="feature-chip corridor">↕ 남·북 연결통로 필수</span>`);
+      chips.push(`<span class="feature-chip corridor ${conn.connected ? "ok" : "warn"}">↕ 남·북 연결통로 ${conn.connected ? "연결됨 ✓" : "미연결"}</span>`);
     } else if (st.corridorAxis === "ew") {
-      chips.push(`<span class="feature-chip corridor">↔ 동·서 연결통로 필수</span>`);
+      chips.push(`<span class="feature-chip corridor ${conn.connected ? "ok" : "warn"}">↔ 동·서 연결통로 ${conn.connected ? "연결됨 ✓" : "미연결"}</span>`);
+    } else if (conn.corridorCount > 0) {
+      chips.push(`<span class="feature-chip corridor">🔗 배치된 연결통로 ${conn.corridorCount}칸</span>`);
     }
+
     if (chips.length > 0) {
       bar.style.display = "flex";
       bar.innerHTML = chips.join("");
@@ -2628,53 +1436,50 @@
   }
 
   function initSectionControls() {
-    const idxSel = document.getElementById("sectionIndexSelect");
-    idxSel.innerHTML = "";
+    const idxSelA = document.getElementById("sectionIndexSelect");
+    const idxSelB = document.getElementById("sectionIndexSelectB");
+    idxSelA.innerHTML = "";
+    idxSelB.innerHTML = "";
     for (let i = 0; i < GRID_SIZE; i++) {
-      const opt = document.createElement("option");
-      opt.value = i;
-      opt.textContent = sectionAxis === "row" ? `행 ${i} (${i === 0 ? "북측" : i === 7 ? "남측" : "내부"})` : `열 ${i} (${i === 0 ? "서측" : i === 7 ? "동측" : "내부"})`;
-      if (i === sectionIndex) opt.selected = true;
-      idxSel.appendChild(opt);
+      const label = sectionAxis === "row"
+        ? `행 ${i} (${i === 0 ? "북측" : i === 7 ? "남측" : "내부"})`
+        : `열 ${i} (${i === 0 ? "서측" : i === 7 ? "동측" : "내부"})`;
+      const optA = document.createElement("option");
+      optA.value = i;
+      optA.textContent = `A: ${label}`;
+      if (i === sectionIndexA) optA.selected = true;
+      idxSelA.appendChild(optA);
+
+      const optB = document.createElement("option");
+      optB.value = i;
+      optB.textContent = `B: ${label}`;
+      if (i === sectionIndexB) optB.selected = true;
+      idxSelB.appendChild(optB);
     }
   }
 
-  function resizeSectionCanvas() {
-    const wrap = document.getElementById("sectionCanvasWrap");
-    if (!wrap) return;
-    const rect = wrap.getBoundingClientRect();
+  function drawSingleSection(canvasEl, ctxEl, wrapEl, lineIdx) {
+    const rect = wrapEl.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    sectionCanvas.width = Math.max(100, rect.width) * dpr;
-    sectionCanvas.height = Math.max(80, rect.height) * dpr;
-    secCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+    canvasEl.width = Math.max(100, rect.width) * dpr;
+    canvasEl.height = Math.max(80, rect.height) * dpr;
+    ctxEl.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  function drawSectionView() {
-    const wrap = document.getElementById("sectionCanvasWrap");
-    const summaryEl = document.getElementById("sectionSummary");
-    if (!wrap || !sectionVisible) {
-      if (wrap) wrap.style.display = "none";
-      if (summaryEl) summaryEl.textContent = "단면 뷰가 숨겨져 있습니다.";
-      return;
-    }
-    wrap.style.display = "block";
-    resizeSectionCanvas();
-    const rect = wrap.getBoundingClientRect();
     const w = rect.width || 320;
-    const h = rect.height || 132;
-    secCtx.clearRect(0, 0, w, h);
+    const h = rect.height || 118;
+    ctxEl.clearRect(0, 0, w, h);
 
-    const groundY = h - 22;
-    const padX = 14;
+    const groundY = h - 20;
+    const padX = 12;
     const stepW = (w - padX * 2) / GRID_SIZE;
-    const floorH = Math.max(16, Math.floor((h - 34) / 3));
+    const floorH = Math.max(15, Math.floor((h - 32) / 3));
 
-    secCtx.strokeStyle = "#1e2229";
-    secCtx.lineWidth = 1.5;
-    secCtx.beginPath();
-    secCtx.moveTo(padX - 6, groundY);
-    secCtx.lineTo(w - padX + 6, groundY);
-    secCtx.stroke();
+    ctxEl.strokeStyle = "#1e2229";
+    ctxEl.lineWidth = 1.5;
+    ctxEl.beginPath();
+    ctxEl.moveTo(padX - 4, groundY);
+    ctxEl.lineTo(w - padX + 4, groundY);
+    ctxEl.stroke();
 
     const st = STAGES[currentStageIdx];
     const restrictedSet = getStageRestrictedSet(st);
@@ -2689,69 +1494,136 @@
       entry: "#e89b3c",
       main: "#3b6ea5",
       sub: "#6b7280",
+      corridor: "#8b5cf6",
       garden: "#68ba84"
     };
 
     for (let i = 0; i < GRID_SIZE; i++) {
-      const y = sectionAxis === "row" ? sectionIndex : i;
-      const x = sectionAxis === "row" ? i : sectionIndex;
+      const y = sectionAxis === "row" ? lineIdx : i;
+      const x = sectionAxis === "row" ? i : lineIdx;
       const cell = gridState[y][x];
       const cellH = getCellHeight(cell);
       const x0 = padX + i * stepW + 2;
-      const bw = Math.max(8, stepW - 4);
+      const bw = Math.max(7, stepW - 4);
       const key = `${y},${x}`;
 
       if (restrictedSet.has(key)) {
-        secCtx.fillStyle = "rgba(200, 90, 50, 0.14)";
-        secCtx.fillRect(x0, groundY - 8, bw, 8);
+        ctxEl.fillStyle = "rgba(200, 90, 50, 0.14)";
+        ctxEl.fillRect(x0, groundY - 8, bw, 8);
       }
       if (pondSet.has(key)) {
-        secCtx.fillStyle = "#4fa3db";
-        secCtx.fillRect(x0, groundY - 5, bw, 7);
+        ctxEl.fillStyle = "#4fa3db";
+        ctxEl.fillRect(x0, groundY - 5, bw, 7);
       }
       if (treeSet.has(key)) {
         const tx = x0 + bw / 2;
-        secCtx.strokeStyle = "#5c3d28";
-        secCtx.lineWidth = 2;
-        secCtx.beginPath();
-        secCtx.moveTo(tx, groundY);
-        secCtx.lineTo(tx, groundY - 14);
-        secCtx.stroke();
-        secCtx.fillStyle = "#2a7b5c";
-        secCtx.beginPath();
-        secCtx.arc(tx, groundY - 18, 7, 0, Math.PI * 2);
-        secCtx.fill();
+        ctxEl.strokeStyle = "#5c3d28";
+        ctxEl.lineWidth = 2;
+        ctxEl.beginPath();
+        ctxEl.moveTo(tx, groundY);
+        ctxEl.lineTo(tx, groundY - 13);
+        ctxEl.stroke();
+        ctxEl.fillStyle = "#2a7b5c";
+        ctxEl.beginPath();
+        ctxEl.arc(tx, groundY - 17, 6.5, 0, Math.PI * 2);
+        ctxEl.fill();
       }
 
       if (cellH > 0) {
         builtCount++;
         if (cellH > maxH) maxH = cellH;
-        for (let f = 0; f < cellH; f++) {
-          const z = cell.floors[f] || getCellPrimaryZone(cell);
-          if (z) zoneSet.add(z);
+        for (let f = 0; f < 3; f++) {
+          const z = cell.floors[f];
+          if (!z) continue;
+          zoneSet.add(z);
           const by = groundY - (f + 1) * floorH;
-          secCtx.fillStyle = fillMap[z] || "#3b6ea5";
-          secCtx.fillRect(x0, by, bw, floorH - 2);
-          secCtx.strokeStyle = "#1e2229";
-          secCtx.lineWidth = 1;
-          secCtx.strokeRect(x0, by, bw, floorH - 2);
+          ctxEl.fillStyle = fillMap[z] || "#3b6ea5";
+          ctxEl.fillRect(x0, by, bw, floorH - 2);
+          ctxEl.strokeStyle = "#1e2229";
+          ctxEl.lineWidth = 1;
+          ctxEl.strokeRect(x0, by, bw, floorH - 2);
         }
       } else if (cell.garden && !pondSet.has(key)) {
         zoneSet.add("garden");
-        secCtx.fillStyle = "#68ba84";
-        secCtx.fillRect(x0, groundY - 6, bw, 6);
+        ctxEl.fillStyle = "#68ba84";
+        ctxEl.fillRect(x0, groundY - 6, bw, 6);
       }
 
-      secCtx.fillStyle = "#5b626e";
-      secCtx.font = "9.5px sans-serif";
-      secCtx.textAlign = "center";
+      ctxEl.fillStyle = "#5b626e";
+      ctxEl.font = "9px sans-serif";
+      ctxEl.textAlign = "center";
       const axisTag = sectionAxis === "row" ? `X${i}` : `Y${i}`;
-      secCtx.fillText(axisTag, x0 + bw / 2, h - 6);
+      ctxEl.fillText(axisTag, x0 + bw / 2, h - 5);
+    }
+    return { builtCount, maxH, zoneSet };
+  }
+
+  function drawSectionView() {
+    const container = document.getElementById("sectionCanvases");
+    const wrapA = document.getElementById("sectionCanvasWrapA");
+    const wrapB = document.getElementById("sectionCanvasWrapB");
+    const summaryEl = document.getElementById("sectionSummary");
+    if (!container || !sectionVisible) {
+      if (container) container.style.display = "none";
+      if (summaryEl) summaryEl.textContent = "단면 뷰가 숨겨져 있습니다.";
+      return;
+    }
+    container.style.display = "grid";
+    container.classList.toggle("dual", dualSectionMode);
+    wrapB.style.display = dualSectionMode ? "block" : "none";
+
+    const resA = drawSingleSection(sectionCanvasA, secCtxA, wrapA, sectionIndexA);
+    const lineLabelA = sectionAxis === "row" ? `A-A'(행 ${sectionIndexA})` : `A-A'(열 ${sectionIndexA})`;
+    const zNames = { entry: "로비", main: "메인", sub: "서브", corridor: "통로", garden: "정원" };
+    const zonesTextA = resA.zoneSet.size > 0 ? Array.from(resA.zoneSet).map((z) => zNames[z] || z).join("·") : "없음";
+
+    if (dualSectionMode) {
+      const resB = drawSingleSection(sectionCanvasB, secCtxB, wrapB, sectionIndexB);
+      const lineLabelB = sectionAxis === "row" ? `B-B'(행 ${sectionIndexB})` : `B-B'(열 ${sectionIndexB})`;
+      summaryEl.textContent = `${lineLabelA}: 최고 ${resA.maxH || 0}F(${zonesTextA}) | ${lineLabelB}: 최고 ${resB.maxH || 0}F`;
+    } else {
+      summaryEl.textContent = `${lineLabelA} · 매스 ${resA.builtCount}칸 · 최고 ${resA.maxH > 0 ? resA.maxH + "F" : "-"} · 구성: ${zonesTextA}`;
+    }
+  }
+
+  function renderFlowOverlay() {
+    const svg = document.getElementById("flowOverlaySvg");
+    if (!svg) return;
+    if (!showFlowOverlay) {
+      svg.innerHTML = "";
+      return;
+    }
+    const st = STAGES[currentStageIdx];
+    const conn = analyzeConnectivity(gridState, st.corridorAxis);
+    const pts = conn.routePoints;
+    let html = "";
+
+    const dirs = [[1,0],[0,1]];
+    for (let y = 0; y < GRID_SIZE; y++) {
+      for (let x = 0; x < GRID_SIZE; x++) {
+        if (!cellHasZone(gridState[y][x], "corridor")) continue;
+        const cx = x * 100 + 50, cy = y * 100 + 50;
+        dirs.forEach(([dy, dx]) => {
+          const ny = y + dy, nx = x + dx;
+          if (ny < GRID_SIZE && nx < GRID_SIZE && getCellHeight(gridState[ny][nx]) > 0) {
+            const nxC = nx * 100 + 50, nyC = ny * 100 + 50;
+            html += `<line x1="${cx}" y1="${cy}" x2="${nxC}" y2="${nyC}" stroke="#ffffff" stroke-width="6" stroke-dasharray="10 6" stroke-linecap="round" opacity="0.92"/>`;
+          }
+        });
+      }
     }
 
-    const lineLabel = sectionAxis === "row" ? `남-북 절단(행 ${sectionIndex})` : `동-서 절단(열 ${sectionIndex})`;
-    const zonesText = zoneSet.size > 0 ? Array.from(zoneSet).map((z) => ({ entry: "로비", main: "메인", sub: "서브", garden: "정원" }[z] || z)).join("·") : "없음";
-    summaryEl.textContent = `${lineLabel} · 매스 ${builtCount}칸 · 최고 ${maxH > 0 ? maxH + "F" : "-"} · 구성: ${zonesText}`;
+    if (pts.length >= 2) {
+      const polyPts = pts.map((p) => `${p.x * 100 + 50},${p.y * 100 + 50}`).join(" ");
+      html += `<polyline points="${polyPts}" fill="none" stroke="#1e2229" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>`;
+      pts.forEach((p, idx) => {
+        const px = p.x * 100 + 50, py = p.y * 100 + 50;
+        const fill = idx === 0 ? "#e89b3c" : idx === pts.length - 1 ? "#2a7b5c" : "#8b5cf6";
+        html += `<circle cx="${px}" cy="${py}" r="14" fill="${fill}" stroke="#ffffff" stroke-width="3"/>`;
+      });
+    }
+
+    svg.innerHTML = html;
   }
 
   const RANKS = [[0, "인턴"], [4, "사원"], [8, "주임"], [13, "대리"], [18, "과장"], [22, "건축사(소장)"]];
@@ -2936,6 +1808,52 @@
     }
   }
 
+  function renderReviewMemoAndSnapshots() {
+    const st = STAGES[currentStageIdx];
+    const memoInput = document.getElementById("reviewMemoInput");
+    const snapListEl = document.getElementById("snapshotList");
+    if (memoInput) memoInput.value = stageMemos[st.id] || "";
+    if (!snapListEl) return;
+
+    const list = stageSnapshots[st.id] || [];
+    if (list.length === 0) {
+      snapListEl.innerHTML = `<span style="font-size:10.5px; color:var(--ink-muted);">저장된 도면 스냅샷이 없습니다.</span>`;
+      return;
+    }
+    snapListEl.innerHTML = list.map((snap, i) => `
+      <span class="snap-chip" data-snap-idx="${i}">
+        📐 ${escapeHtml(snap.label)}
+        <button type="button" data-del-snap="${i}" style="border:none;background:none;color:var(--ink-muted);cursor:pointer;padding:0 2px;">×</button>
+      </span>
+    `).join("");
+
+    snapListEl.querySelectorAll(".snap-chip").forEach((chip) => {
+      chip.addEventListener("click", (e) => {
+        if (e.target.dataset.delSnap !== undefined) {
+          const delIdx = Number(e.target.dataset.delSnap);
+          stageSnapshots[st.id].splice(delIdx, 1);
+          storageSet("arch_mock_snapshots", stageSnapshots);
+          renderReviewMemoAndSnapshots();
+          showToast("저장된 도면 스냅샷을 삭제했습니다.");
+          return;
+        }
+        const idx = Number(chip.dataset.snapIdx);
+        const snap = (stageSnapshots[st.id] || [])[idx];
+        if (snap && Array.isArray(snap.grid)) {
+          pushUndoSnapshot();
+          gridState = cloneGrid(snap.grid);
+          updateAreaStats();
+          renderSiteFeatureBar();
+          renderGrid();
+          renderFlowOverlay();
+          draw3DMass();
+          drawSectionView();
+          showToast(`'${snap.label}' 도면을 불러왔습니다.`);
+        }
+      });
+    });
+  }
+
   function pushUndoSnapshot(snapshot) {
     undoStack.push(snapshot || cloneGrid(gridState));
     if (undoStack.length > 30) undoStack.shift();
@@ -2948,7 +1866,9 @@
     undoBtn.disabled = undoStack.length === 0;
     sfxErase();
     updateAreaStats();
+    renderSiteFeatureBar();
     renderGrid();
+    renderFlowOverlay();
     draw3DMass();
     drawSectionView();
   }
@@ -3097,8 +2017,8 @@
     clientNameEl.textContent = st.client;
     document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(st.lawNote)}`;
     clientCommentEl.textContent = trackMode === "nonmajor"
-      ? "빗금·보호수목·연못 구역을 피하고, 공간 배치와 층 높이를 자유롭게 구성해 제출해 보세요!"
-      : "1교시 법규·현장 보존, 2교시 배치·연결통로, 3교시 매스·단면 조건을 종합해 계획해 주세요!";
+      ? "빗금·보호수목·연못을 피하고, 각 층(1F~3F)과 연결통로를 직접 배치해 제출해 보세요!"
+      : "1교시 법규·현장 보존, 2교시 배치·연결통로, 3교시 층별 매스·단면 조건을 종합해 계획해 주세요!";
     praiseBadgesEl.innerHTML = "";
     currentScoreEl.textContent = "0%";
     scorePillEl.classList.remove("cleared");
@@ -3106,10 +2026,12 @@
     document.getElementById("scoreBreakdown").style.display = "none";
 
     renderSiteFeatureBar();
+    renderReviewMemoAndSnapshots();
     updateClearedBadge();
     updateAreaStats();
     renderCharacter("idle");
     renderGrid();
+    renderFlowOverlay();
     renderHints();
     renderQuickBriefCard();
     updateHintButtons();
@@ -3165,7 +2087,7 @@
     planGridEl.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
-  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", corridor: "#8b5cf6", garden: "#4c9a68" };
 
   function applyCellPaint(y, x) {
     const key = y * GRID_SIZE + x;
@@ -3177,16 +2099,26 @@
     const erasing = strokeErase || eraseModeActive || selectedHeight === 0;
 
     if (erasing) {
-      const topIdx = getTopFloorIndex(cell);
-      if (topIdx >= 0) cell.floors[topIdx] = null;
-      else cell.garden = false;
+      if (viewLayerFilter !== "all") {
+        const fIdx = Number(viewLayerFilter) - 1;
+        cell.floors[fIdx] = null;
+        if (getCellHeight(cell) === 0) cell.garden = false;
+      } else {
+        const topIdx = getTopFloorIndex(cell);
+        if (topIdx >= 0) cell.floors[topIdx] = null;
+        else cell.garden = false;
+      }
     } else if (selectedZone === "garden") {
       cell.floors = [null, null, null];
       cell.garden = true;
     } else {
       const floorIdx = selectedHeight - 1;
-      for (let f = 0; f <= floorIdx; f++) {
-        if (f === floorIdx || !cell.floors[f]) cell.floors[f] = selectedZone;
+      if (floorBuildMode === "single") {
+        cell.floors[floorIdx] = selectedZone;
+      } else {
+        for (let f = 0; f <= floorIdx; f++) {
+          if (f === floorIdx || !cell.floors[f]) cell.floors[f] = selectedZone;
+        }
       }
       cell.garden = false;
     }
@@ -3201,50 +2133,79 @@
     }
 
     updateAreaStats();
+    renderSiteFeatureBar();
     renderGrid();
+    renderFlowOverlay();
     if (!erasing) replayAnim(planGridEl.children[key], "placed");
     draw3DMass();
     drawSectionView();
   }
 
-  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", garden: "중정" };
+  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", corridor: "통로", garden: "중정" };
 
   function renderGrid() {
     const st = STAGES[currentStageIdx];
     const restrictedSet = getStageRestrictedSet(st);
     const treeSet = getStageTreeSet(st);
     const pondSet = getStagePondSet(st);
+    const conn = showRuleOverlay ? analyzeConnectivity(gridState, st.corridorAxis) : { disconnectedSet: new Set() };
     const cells = planGridEl.children;
 
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
         const cellEl = cells[y * GRID_SIZE + x];
         const data = gridState[y][x];
-        const zone = getCellPrimaryZone(data);
-        const h = getCellHeight(data);
         const coordKey = `${y},${x}`;
+
+        let zone = "empty";
+        let h = 0;
+        let isFloating = false;
+
+        if (viewLayerFilter === "all") {
+          zone = getCellPrimaryZone(data);
+          h = getCellHeight(data);
+          const lowIdx = getLowestFloorIndex(data);
+          isFloating = lowIdx > 0;
+        } else {
+          const fIdx = Number(viewLayerFilter) - 1;
+          if (data.floors[fIdx]) {
+            zone = data.floors[fIdx];
+            h = fIdx + 1;
+          } else if (fIdx === 0 && data.garden) {
+            zone = "garden";
+          }
+        }
 
         const isRestricted = restrictedSet.has(coordKey);
         const isTree = treeSet.has(coordKey);
         const isPond = pondSet.has(coordKey);
-        const isViolated = (isRestricted || isTree || isPond) && h > 0;
+        const isViolated = showRuleOverlay && (isRestricted || isTree || isPond) && getCellHeight(data) > 0;
+        const isDisconnected = showRuleOverlay && conn.disconnectedSet.has(coordKey);
 
         cellEl.dataset.zone = zone;
         cellEl.classList.toggle("restricted", isRestricted);
         cellEl.classList.toggle("site-tree", isTree);
         cellEl.classList.toggle("site-pond", isPond);
         cellEl.classList.toggle("violated", isViolated);
-        cellEl.classList.toggle("section-line-row", sectionVisible && sectionAxis === "row" && y === sectionIndex);
-        cellEl.classList.toggle("section-line-col", sectionVisible && sectionAxis === "col" && x === sectionIndex);
+        cellEl.classList.toggle("disconnected-mass", isDisconnected);
+        cellEl.classList.toggle("floating-mass", isFloating);
+        cellEl.classList.toggle("section-line-row", sectionVisible && sectionAxis === "row" && y === sectionIndexA);
+        cellEl.classList.toggle("section-line-col", sectionVisible && sectionAxis === "col" && x === sectionIndexA);
+        cellEl.classList.toggle("section-line-b-row", sectionVisible && dualSectionMode && sectionAxis === "row" && y === sectionIndexB);
+        cellEl.classList.toggle("section-line-b-col", sectionVisible && dualSectionMode && sectionAxis === "col" && x === sectionIndexB);
 
         const topIdx = getTopFloorIndex(data);
         let dotsHtml = "";
-        const underZones = [];
-        for (let f = 0; f < topIdx; f++) if (data.floors[f]) underZones.push(data.floors[f]);
-        if (underZones.length > 0) {
-          dotsHtml = `<span class="under-dots">${underZones
-            .map((z) => `<span class="under-dot" style="background:${DOT_COLORS[z] || "#fff"}"></span>`)
-            .join("")}</span>`;
+        if (viewLayerFilter === "all") {
+          const underZones = [];
+          for (let f = 0; f < 3; f++) {
+            if (f !== topIdx && data.floors[f]) underZones.push(data.floors[f]);
+          }
+          if (underZones.length > 0) {
+            dotsHtml = `<span class="under-dots">${underZones
+              .map((z) => `<span class="under-dot" style="background:${DOT_COLORS[z] || "#fff"}"></span>`)
+              .join("")}</span>`;
+          }
         }
 
         if (zone === "empty") {
@@ -3254,7 +2215,11 @@
         } else if (zone === "garden") {
           cellEl.innerHTML = `<span class="cell-tag">${isTree ? "🌳정원" : isPond ? "💧수변" : "정원"}</span>`;
         } else {
-          cellEl.innerHTML = `${dotsHtml}<span class="cell-floor">${h}F</span><span class="cell-tag">${ZONE_SHORT[zone]}</span>`;
+          const activeFloors = [0, 1, 2].filter((f) => data.floors[f]).map((f) => f + 1);
+          const floorBadge = viewLayerFilter === "all"
+            ? (activeFloors.length > 1 ? activeFloors.join("·") + "F" : `${h}F`)
+            : `${h}F`;
+          cellEl.innerHTML = `${dotsHtml}<span class="cell-floor">${floorBadge}</span><span class="cell-tag">${ZONE_SHORT[zone]}</span>`;
         }
       }
     }
@@ -3328,7 +2293,7 @@
   }
 
   function targetCellsFor(st) {
-    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", C: "corridor", G: "garden" };
     const out = [];
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) out.push({ zone: charMap[st.target[y][x]], height: st.heights[y][x] });
@@ -3350,7 +2315,7 @@
     }, 2500);
   }
 
-  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", garden: "중정/외부공간이" };
+  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", corridor: "연결통로가", garden: "중정/외부공간이" };
 
   function buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry, corridorStatus) {
     const tips = [];
@@ -3365,10 +2330,10 @@
     }
     if (corridorStatus.required && !corridorStatus.connected) {
       const dirTxt = st.corridorAxis === "ns" ? "남측과 북측" : "동측과 서측";
-      tips.push(formatFeedbackByMode(`[2교시 연결통로] ${dirTxt} 매스 영역이 단절되어 있습니다. 실내 연결통로로 끊김 없이 이어주세요.`));
+      tips.push(formatFeedbackByMode(`[2교시 연결통로] ${dirTxt} 매스가 단절되어 있습니다. 연결통로(🔗)를 배치해 연속 연결해 주세요.`));
     }
     if (!entryConnectedToMain) {
-      tips.push(formatFeedbackByMode("[2교시 동선] 진입/로비가 메인 공간과 직접 연결되지 않았습니다."));
+      tips.push(formatFeedbackByMode("[2교시 동선] 진입/로비가 메인 공간 또는 연결통로와 직접 연결되지 않았습니다."));
     }
     if (st.ruleType === "separation" && !subSeparatedFromEntry) {
       tips.push(formatFeedbackByMode("[2교시 동선분리] 관리·지원(서브) 영역이 주진입 로비와 직접 맞닿아 동선이 혼재되었습니다."));
@@ -3394,7 +2359,7 @@
     if (stageSolved || trust <= 0) return;
     const st = STAGES[currentStageIdx];
     const passLine = getPassThreshold();
-    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", G: "garden" };
+    const charMap = { ".": "empty", E: "entry", M: "main", S: "sub", C: "corridor", G: "garden" };
 
     const targetGrid = Array.from({ length: GRID_SIZE }, (_, y) =>
       Array.from({ length: GRID_SIZE }, (_, x) => ({
@@ -3414,7 +2379,7 @@
 
     if (pBuild === 0) {
       renderCharacter("thinking");
-      clientCommentEl.textContent = "대지 위에 계획된 매스가 없습니다. 대지·조닝 그리드에서 먼저 배치해 주세요.";
+      clientCommentEl.textContent = "대지 위에 계획된 매스가 없습니다. 층별 그리드에서 먼저 배치해 주세요.";
       switchTab("client");
       return;
     }
@@ -3428,7 +2393,7 @@
     const areaRatioScore = (Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild)) * 10;
     const session1Score = Math.max(0, Math.round(20 - lawViolations * 6 - natureViolations * 7 - overFp * 3 + areaRatioScore));
 
-    const zones = ["entry", "main", "sub", "garden"];
+    const zones = ["entry", "main", "sub", "corridor", "garden"];
     let zonePresenceScore = 0;
     let centroidScore = 0;
     const zoneReport = [];
@@ -3442,16 +2407,18 @@
         }
       }
       if (tCoords.length > 0 && pCoords.length > 0) {
-        zonePresenceScore += 3.2;
+        zonePresenceScore += 2.6;
         const pCy = pCoords.reduce((s, c) => s + c[0], 0) / pCoords.length;
         const pCx = pCoords.reduce((s, c) => s + c[1], 0) / pCoords.length;
         const tCy = tCoords.reduce((s, c) => s + c[0], 0) / tCoords.length;
         const tCx = tCoords.reduce((s, c) => s + c[1], 0) / tCoords.length;
         const dist = Math.hypot(pCy - tCy, pCx - tCx);
-        centroidScore += Math.max(0, 2.8 - dist * 0.65);
+        centroidScore += Math.max(0, 2.4 - dist * 0.55);
         zoneReport.push({ z, type: "offset", dist, dy: tCy - pCy, dx: tCx - pCx });
       } else if (tCoords.length > 0) {
         zoneReport.push({ z, type: "missing" });
+      } else if (z === "corridor" && pCoords.length > 0) {
+        zonePresenceScore += 1.0;
       }
     });
 
@@ -3465,14 +2432,14 @@
             const ny = y + dy, nx = x + dx;
             if (ny >= 0 && ny < GRID_SIZE && nx >= 0 && nx < GRID_SIZE) {
               const neighbor = gridState[ny][nx];
-              if (cellHasZone(neighbor, "main")) entryConnectedToMain = true;
+              if (cellHasZone(neighbor, "main") || cellHasZone(neighbor, "corridor")) entryConnectedToMain = true;
               if (cellHasZone(neighbor, "sub")) subSeparatedFromEntry = false;
             }
           });
         }
       }
     }
-    const corridorStatus = checkCorridorConnection(gridState, st.corridorAxis);
+    const corridorStatus = analyzeConnectivity(gridState, st.corridorAxis);
     const corridorPts = !corridorStatus.required ? 2.5 : (corridorStatus.connected ? 2.5 : 0);
     const flowPts = (entryConnectedToMain ? 2.0 : 0) + (st.ruleType === "separation" ? (subSeparatedFromEntry ? 1.5 : 0) : 1.5) + corridorPts;
     const session2Score = Math.min(30, Math.round(zonePresenceScore + centroidScore + flowPts));
@@ -3500,7 +2467,7 @@
     const ruleScore = evaluateStageRule(st, gridState);
     const session3Score = Math.min(30, Math.round(heightScore + bestIoU * 8 + ruleScore));
 
-    const timePenalty = remainingSeconds < 0 ? Math.min(3, Math.ceil(Math.abs(remainingSeconds) / 60)) : 0;
+    const timePenalty = (stageTimeLimit > 0 && remainingSeconds < 0) ? Math.min(3, Math.ceil(Math.abs(remainingSeconds) / 60)) : 0;
     const bonusTotal = Math.max(0, Math.round(10 - unlockedExtraHints * 2.5 - Math.max(0, attempts - 1) * 1 - (peekUsed ? 3 : 0) - timePenalty));
     const finalScore = Math.min(100, session1Score + session2Score + session3Score + bonusTotal);
 
@@ -3526,7 +2493,7 @@
 
     const praises = [];
     if (session1Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 땅·보존 조건 양호" : "✓ 1교시 법규·현장 충족");
-    if (session2Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 배치·연결 양호" : "✓ 2교시 배치·동선 양호");
+    if (session2Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 배치·연결통로 양호" : "✓ 2교시 배치·연결통로 양호");
     if (session3Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 층 높이·형태 양호" : "✓ 3교시 매스·단면 충족");
     praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
 
@@ -3589,7 +2556,7 @@
           openInfoModal({
             tag: "과제 재도전",
             title: "신뢰도 소진 — 대지 및 지문 초기화",
-            body: "제출 기회를 모두 사용했습니다. 제한 구역과 공간 배치·높이 조건을 다시 정리해 도전해 보세요.",
+            body: "제출 기회를 모두 사용했습니다. 제한 구역과 층별 공간·연결통로 조건을 다시 정리해 도전해 보세요.",
             actions: [{ label: "다시 설계하기", primary: true, onClick: () => loadStage(currentStageIdx) }]
           });
         }, 850);
@@ -3668,7 +2635,7 @@
   signCanvas.addEventListener("pointercancel", endSigning);
   document.getElementById("clearSignBtn").addEventListener("click", resetSignaturePad);
 
-  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", corridor: "#8b5cf6", garden: "#4c9a68" };
   function miniGridHTML(cells) {
     return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone]}">${c.height > 0 ? c.height : ""}</div>`).join("");
   }
@@ -3722,6 +2689,7 @@
     entry: { top: "#f4b45e", left: "#d98929", right: "#b86f18", win: "#fff3d6" },
     main: { top: "#558bc6", left: "#38689e", right: "#29507a", win: "#dceeff" },
     sub: { top: "#8a92a0", left: "#666e7a", right: "#4e5560", win: "#eef1f5" },
+    corridor: { top: "#a78bfa", left: "#7c3aed", right: "#5b21b6", win: "#ede9fe" },
     garden: { top: "#68ba84", left: "#4c9a68", right: "#3c8054", win: "#e8f8ee" }
   };
 
@@ -3749,7 +2717,7 @@
     const pondSet = getStagePondSet(st);
 
     for (let gy = 0; gy < GRID_SIZE; gy++) {
-      for (let gx = 0; gx < GRID_SIZE; gx++) {
+      for (let gx = 0; x < GRID_SIZE; gx++) {
         const key = `${gy},${gx}`;
         const wx = gx - half + 0.5, wy = gy - half + 0.5, s = 0.48;
         if (restrictedSet.has(key)) {
@@ -3870,10 +2838,22 @@
         return project3D(wx - s - 0.005, wy + u, zCoord, cx, cy, scale);
       };
 
-      for (let fl = 1; fl <= height; fl++) {
-        const fz = floors[fl - 1] || zone;
+      for (let fl = 1; fl <= 3; fl++) {
+        const fz = floors[fl - 1];
+        if (!fz) continue;
         const fc = ZONE_COLORS[fz];
         const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
+
+        if (fl > 1 && !floors[fl - 2]) {
+          [[-0.36, -0.36], [0.36, 0.36]].forEach(([px, py]) => {
+            const pBot = project3D(wx + px, wy + py, 0, cx, cy, scale);
+            const pTop = project3D(wx + px, wy + py, z0, cx, cy, scale);
+            ctx.strokeStyle = "#4b5563";
+            ctx.lineWidth = Math.max(2, scale * 0.08);
+            ctx.beginPath(); ctx.moveTo(pBot.x, pBot.y); ctx.lineTo(pTop.x, pTop.y); ctx.stroke();
+          });
+        }
+
         sides.forEach((f) => {
           drawPoly([corner(f.a[0], f.a[1], z0), corner(f.b[0], f.b[1], z0), corner(f.b[0], f.b[1], z1), corner(f.a[0], f.a[1], z1)], fc[f.shade], "#2c3038");
           const isEntryDoor = fz === "entry" && fl === 1;
@@ -3881,10 +2861,40 @@
           const wTop = isEntryDoor ? z1 - 0.18 : z1 - 0.12;
           drawPoly([makeWallPt(f.dir, -0.22, wBot), makeWallPt(f.dir, 0.22, wBot), makeWallPt(f.dir, 0.22, wTop), makeWallPt(f.dir, -0.22, wTop)], isEntryDoor ? "#2c241d" : fc.win, "rgba(30,34,41,0.45)");
         });
+
+        if (fl === 3 || !floors[fl]) {
+          drawPoly([corner(-1, -1, z1), corner(1, -1, z1), corner(1, 1, z1), corner(-1, 1, z1)], fc.top, "#2c3038");
+        }
       }
-      const topZ = height * floorUnit;
-      drawPoly([corner(-1, -1, topZ), corner(1, -1, topZ), corner(1, 1, topZ), corner(-1, 1, topZ)], colors.top, "#2c3038");
     });
+
+    if (show3DFlow) {
+      const conn = analyzeConnectivity(gridState, st.corridorAxis);
+      if (conn.routePoints.length >= 2) {
+        const projPts = conn.routePoints.map((p) =>
+          project3D(p.x - half + 0.5, p.y - half + 0.5, 0.9, cx, cy, scale)
+        );
+        ctx.save();
+        ctx.strokeStyle = "#c85a32";
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(projPts[0].x, projPts[0].y);
+        for (let i = 1; i < projPts.length; i++) ctx.lineTo(projPts[i].x, projPts[i].y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        projPts.forEach((pt) => {
+          ctx.fillStyle = "#c85a32";
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+    }
   }
 
   function drawPoly(pts, fill, stroke) {
@@ -3902,7 +2912,7 @@
   let particles = [], confettiAnimId = null;
   function launchConfetti() {
     confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
-    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#8c4a6b"];
+    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#8b5cf6"];
     particles = Array.from({ length: 70 }, () => ({
       x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 120,
       w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
@@ -4015,6 +3025,56 @@
     );
   });
 
+  document.getElementById("timerPresetSelect").addEventListener("change", (e) => {
+    stageTimeLimit = Number(e.target.value);
+    startStageTimer();
+    showToast(stageTimeLimit === 0 ? "타이머가 무제한 모드로 변경되었습니다." : `타이머가 ${stageTimeLimit / 60}분으로 설정되었습니다.`);
+  });
+
+  document.querySelectorAll(".f-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".f-mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      floorBuildMode = btn.dataset.bmode;
+      showToast(floorBuildMode === "single" ? "선택 층(1F/2F/3F)만 개별 배치합니다." : "1층부터 선택 층까지 일괄 적층합니다.");
+    });
+  });
+
+  document.querySelectorAll(".layer-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".layer-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      viewLayerFilter = btn.dataset.layer;
+      if (viewLayerFilter !== "all") {
+        selectedHeight = Number(viewLayerFilter);
+        eraseModeActive = false;
+        document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", b.dataset.height === viewLayerFilter));
+      }
+      renderGrid();
+    });
+  });
+
+  document.getElementById("toggleFlowOverlayBtn").addEventListener("click", (e) => {
+    showFlowOverlay = !showFlowOverlay;
+    e.currentTarget.textContent = showFlowOverlay ? "동선·연결선 ON" : "동선·연결선 OFF";
+    e.currentTarget.classList.toggle("active-toggle", showFlowOverlay);
+    renderFlowOverlay();
+  });
+
+  document.getElementById("toggleRuleOverlayBtn").addEventListener("click", (e) => {
+    showRuleOverlay = !showRuleOverlay;
+    e.currentTarget.textContent = showRuleOverlay ? "법규·단절경고 ON" : "법규·단절경고 OFF";
+    e.currentTarget.classList.toggle("active-toggle", showRuleOverlay);
+    renderGrid();
+  });
+
+  document.getElementById("toggle3DFlowBtn").addEventListener("click", (e) => {
+    show3DFlow = !show3DFlow;
+    e.currentTarget.textContent = show3DFlow ? "3D 동선선 ON" : "3D 동선선 OFF";
+    e.currentTarget.classList.toggle("active-toggle", show3DFlow);
+    draw3DMass();
+  });
+
   document.getElementById("sectionAxisSelect").addEventListener("change", (e) => {
     sectionAxis = e.target.value;
     initSectionControls();
@@ -4023,28 +3083,56 @@
   });
 
   document.getElementById("sectionIndexSelect").addEventListener("change", (e) => {
-    sectionIndex = Number(e.target.value) || 0;
+    sectionIndexA = Number(e.target.value) || 0;
+    renderGrid();
+    drawSectionView();
+  });
+
+  document.getElementById("sectionIndexSelectB").addEventListener("change", (e) => {
+    sectionIndexB = Number(e.target.value) || 0;
+    renderGrid();
+    drawSectionView();
+  });
+
+  document.getElementById("toggleDualSectionBtn").addEventListener("click", (e) => {
+    dualSectionMode = !dualSectionMode;
+    e.currentTarget.classList.toggle("active-toggle", dualSectionMode);
+    document.getElementById("sectionIndexSelectB").style.display = dualSectionMode ? "inline-block" : "none";
     renderGrid();
     drawSectionView();
   });
 
   document.getElementById("toggleSectionBtn").addEventListener("click", (e) => {
     sectionVisible = !sectionVisible;
-    e.currentTarget.textContent = sectionVisible ? "단면 표시 ON" : "단면 표시 OFF";
+    e.currentTarget.textContent = sectionVisible ? "표시 ON" : "표시 OFF";
     e.currentTarget.classList.toggle("active-toggle", sectionVisible);
     renderGrid();
     drawSectionView();
+  });
+
+  document.getElementById("saveMemoBtn").addEventListener("click", () => {
+    const st = STAGES[currentStageIdx];
+    stageMemos[st.id] = document.getElementById("reviewMemoInput").value.trim();
+    storageSet("arch_mock_memos", stageMemos);
+    showToast("설계 의도 & 복기 메모가 저장되었습니다.");
+  });
+
+  document.getElementById("saveSnapshotBtn").addEventListener("click", () => {
+    const st = STAGES[currentStageIdx];
+    const list = stageSnapshots[st.id] || [];
+    const label = `안${list.length + 1}(${new Date().toTimeString().slice(0, 5)})`;
+    list.push({ label, grid: cloneGrid(gridState) });
+    if (list.length > 5) list.shift();
+    stageSnapshots[st.id] = list;
+    storageSet("arch_mock_snapshots", stageSnapshots);
+    renderReviewMemoAndSnapshots();
+    showToast(`현재 배치안이 '${label}'으로 저장되었습니다.`);
   });
 
   document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
     soundEnabled = !soundEnabled;
     e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
     if (soundEnabled) playTone(520, 0.08, "sine", 0.07);
-  });
-
-  document.getElementById("timerPill").addEventListener("click", () => {
-    startStageTimer();
-    showToast("실전 타이머가 10:00으로 리셋되었습니다.");
   });
 
   document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
@@ -4076,7 +3164,9 @@
     gridState = createEmptyGrid();
     sfxErase();
     updateAreaStats();
+    renderSiteFeatureBar();
     renderGrid();
+    renderFlowOverlay();
     draw3DMass();
     drawSectionView();
   });
@@ -4163,20 +3253,20 @@
       tag: "트레이너 안내",
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
-        <li><strong>현장 특수 제약(보호수목·연못)</strong>: 대지 위 🌳 보호수목 및 💧 기존 연못 칸에는 건물 매스를 올릴 수 없으며, 외부 조경·조망과 연계해 보존해야 합니다.</li>
-        <li><strong>남북·동서 연결통로</strong>: 연결통로 조건이 부여된 과제에서는 양쪽 매스가 단절되지 않고 실내 동선으로 연속 연결되어야 합니다.</li>
-        <li><strong>가로·세로 듀얼 반응형</strong>: 모바일 세로모드(접이식 지문 요약 + 탭)와 가로모드(좌우 2단 스플릿)를 모두 지원합니다.</li>
-        <li><strong>약점 집중 출제 & 재도전</strong>: 제출 시 취약 영역(1·2·3교시)을 추적해 조합 출제하며, 합격 후 '도면 더 다듬기'로 고득점 재제출이 가능합니다.</li>
+        <li><strong>층별 개별 계획</strong>: '선택 층만 개별 배치' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 1층을 비우고 2·3층만 배치하면 공중 브릿지·필로티 매스가 만들어집니다.</li>
+        <li><strong>연결통로 직접 배치</strong>: 팔레트의 <strong>연결통로</strong>를 선택해 원하는 위치·층에 실내 복도나 브릿지를 직접 계획해 양측 매스를 연결하세요.</li>
+        <li><strong>실시간 오버레이 & 다중 단면</strong>: 동선 연결선, 법규·단절 경고, A-A' / B-B' 단면 비교, 층별 평면 필터(1F만/2F만/3F만)를 활용할 수 있습니다.</li>
+        <li><strong>복기 노트 & 스냅샷</strong>: 과제별 설계 의도 메모와 도면 스냅샷을 저장해 복습하고, '도면 더 다듬기'로 고득점 재제출이 가능합니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
     });
   });
 
   document.addEventListener("keydown", (e) => {
-    if (document.querySelector(".modal-backdrop.open") || e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if (document.querySelector(".modal-backdrop.open") || e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); performUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "garden" };
+    const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "corridor", Digit5: "garden" };
     const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3", KeyR: "0" };
     if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
     else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
@@ -4206,4 +3296,4 @@
   drawSectionView();
 </script>
 </body>
-</html>vvs
+</html>
