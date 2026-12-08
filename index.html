@@ -156,6 +156,8 @@
     .hint-item, .feedback-item { padding: 8px; border-radius: 8px; background: #faf8f4; border: 1px solid var(--line); font-size: 12px; }
     .hint-item.ok { border-color: #22c55e; background: #f0fdf4; }
     .hint-item.fail { border-color: #ef4444; background: #fef2f2; }
+    .hint-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .hint-badge { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
     .check-pill.ok { color: #166534; font-weight: 700; }
     .check-pill.fail { color: #991b1b; font-weight: 700; }
     .praise-badge { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; }
@@ -1310,7 +1312,7 @@
       return { floor: fNum, text: rule.text, passed: !!rule.check(grid) };
     });
     const passedCount = results.filter((r) => r.passed).length;
-    return { results, passedCount, score: passedCount * 4 }; // max 12 pts
+    return { results, passedCount, score: passedCount * 4 };
   }
 
   function renderFloorConditionBar(evalResults = null) {
@@ -2019,7 +2021,7 @@
         const cell = gridState[y][x];
         const h = getCellHeight(cell);
         if (h > 0) {
-          footprint++; // 조경(정원/중정)은 건축면적에서 제외
+          footprint++;
           if (h > maxFloor) maxFloor = h;
         }
         if (cell.garden) {
@@ -2531,7 +2533,6 @@
     const areaRatioScore = (Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild)) * 10;
     const session1Score = Math.max(0, Math.round(20 - lawViolations * 6 - natureViolations * 7 - overFp * 3 + areaRatioScore));
 
-    // 2교시(30점): 4개 조닝(진입·메인·서브·정원) 존재/방위 적합도(최대 24점) + 진입·분리 동선(6점)
     const zones = ["entry", "main", "sub", "garden"];
     const activeTargetZones = zones.filter((z) => {
       for (let y = 0; y < GRID_SIZE; y++) {
@@ -3444,6 +3445,21 @@
     else if (e.code === "KeyH") requestExtraHint();
     else if (e.code === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); evaluateDesign(); }
   });
+
+  function handleViewportChange() {
+    resizeCanvas();
+    draw3DMass();
+    drawSectionView();
+    if (typeof confettiCanvas !== "undefined" && confettiCanvas) {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    const winModal = document.getElementById("winModal");
+    if (winModal && winModal.classList.contains("open") && typeof resizeSignCanvas === "function") {
+      resizeSignCanvas();
+    }
+  }
+
   if (typeof ResizeObserver !== "undefined" && canvas.parentElement) {
     const ro = new ResizeObserver(() => {
       if (document.getElementById("panel-mass")?.classList.contains("active")) {
@@ -3465,22 +3481,6 @@
   resizeCanvas();
   draw3DMass();
   drawSectionView();
-</script>
+  </script>
 </body>
-function handleViewportChange() {
-    resizeCanvas();
-    draw3DMass();
-    drawSectionView();
-    if (typeof confettiCanvas !== "undefined" && confettiCanvas) {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-    const winModal = document.getElementById("winModal");
-    if (winModal && winModal.classList.contains("open") && typeof resizeSignCanvas === "function") {
-      resizeSignCanvas();
-    }
-  }
-
-  window.addEventListener("resize", handleViewportChange);
-  window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
 </html>
