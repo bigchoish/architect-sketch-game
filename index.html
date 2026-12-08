@@ -1,106 +1,324 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>건축사시험 1·2·3교시 복합 모의 트레이너</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f4ef;
+      --bg: #f3f0e8;
+      --bg-pattern: rgba(30, 34, 41, 0.035);
       --surface: #ffffff;
-      --ink: #1e2229;
-      --ink-muted: #5b626e;
-      --line: #d8d2c5;
-      --accent: #c85a32;
-      --accent-dark: #9e3f1d;
-      --success: #2a7b5c;
+      --surface-soft: #faf8f3;
+      --ink: #1b2028;
+      --ink-muted: #5a6270;
+      --line: #dcd5c7;
+      --line-strong: #b9b09f;
+      --accent: #c45229;
+      --accent-hover: #a9421d;
+      --accent-soft: #fdf1ec;
+      --success: #1f7a56;
+      --success-soft: #e8f7f0;
       --warn: #b45309;
-      --danger: #c82d2d;
+      --warn-soft: #fef3c7;
+      --danger: #c62828;
+      --danger-soft: #fdeaea;
+      --shadow-sm: 0 2px 6px rgba(27, 32, 40, 0.05);
+      --shadow-md: 0 8px 24px rgba(27, 32, 40, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --mobile-nav-h: 64px;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background: var(--bg);
+      font-family: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--bg-pattern) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-pattern) 1px, transparent 1px);
+      background-size: 24px 24px;
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.48;
+      overflow-x: hidden;
     }
+
+    /* 상단 헤더 */
     .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 16px;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
     }
+
     .header-left, .header-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      padding-right: 4px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: #efeae0;
+      color: var(--ink);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .pill.cleared { background: #dcfce7; color: #166534; }
-    .timer-warn { background: #fee2e2; color: #991b1b; }
+
+    .pill.cleared {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill.blind-badge {
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+
+    .timer-warn {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
     .lost { opacity: 0.25; }
+
+    /* 메인 3단 레이아웃 */
     .main-layout {
       display: grid;
-      grid-template-columns: 340px 1fr 340px;
-      gap: 12px;
-      padding: 12px;
-      max-width: 1480px;
+      grid-template-columns: 360px minmax(400px, 1fr) 360px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1540px;
       margin: 0 auto;
     }
+
     body.orientation-landscape .main-layout {
-      grid-template-columns: 300px minmax(360px, 1fr) 320px;
+      grid-template-columns: 320px minmax(380px, 1fr) 330px;
       max-width: 100%;
     }
+
     body.orientation-portrait .main-layout {
       grid-template-columns: 1fr;
-      max-width: 680px;
+      max-width: 720px;
     }
-    @media (max-width: 1120px) {
-      .main-layout { grid-template-columns: 1fr; }
-    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
     }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 버튼 & 폼 컨트롤 */
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    button, select {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: var(--line-strong);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-submit {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-hover);
+      font-weight: 700;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .zone-btn.selected,
+    .height-btn.selected,
+    .f-mode-btn.active,
+    .layer-btn.active,
+    .active-toggle {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-hover);
+    }
+
+    .zone-btn.selected:hover,
+    .height-btn.selected:hover,
+    .f-mode-btn.active:hover,
+    .layer-btn.active:hover,
+    .active-toggle:hover {
+      background: var(--accent-hover);
+    }
+
+    /* 조닝 버튼 컬러 인디케이터 */
+    .zone-swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+    }
+
+    /* 탭 전환 */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* 8x8 건축 배치 그리드 */
+    .grid-stage-shell {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin: 8px 0 12px;
+    }
+
+    .compass-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
     .grid-wrap {
       position: relative;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
     }
+
     .plan-grid {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
       width: 100%;
       height: 100%;
-      border: 2px solid var(--ink);
-      background: #faf8f4;
+      border: 2.5px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fdfcf9;
       user-select: none;
       touch-action: none;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
     }
+
     .grid-cell {
       position: relative;
-      border: 1px solid rgba(30, 34, 41, 0.14);
+      border: 1px solid rgba(27, 32, 40, 0.14);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -108,21 +326,116 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      transition: background-color 0.1s ease;
     }
-    .grid-cell[data-zone="entry"] { background: rgba(232, 155, 60, 0.85); color: #1e2229; }
-    .grid-cell[data-zone="main"] { background: rgba(59, 110, 165, 0.85); color: #ffffff; }
-    .grid-cell[data-zone="sub"] { background: rgba(107, 114, 128, 0.85); color: #ffffff; }
-    .grid-cell[data-zone="garden"] { background: rgba(104, 186, 132, 0.85); color: #1e2229; }
-    .grid-cell.restricted { background-image: repeating-linear-gradient(45deg, rgba(200,90,50,0.16) 0, rgba(200,90,50,0.16) 4px, transparent 4px, transparent 8px); }
-    .grid-cell.violated { outline: 2px solid var(--danger); outline-offset: -2px; }
-    .grid-cell.disconnected-mass { box-shadow: inset 0 0 0 2px #f59e0b; }
-    .grid-cell.peek { outline: 3px dashed var(--accent); outline-offset: -2px; }
-    .grid-cell.section-line-row { border-top: 2px solid #c82d2d; border-bottom: 2px solid #c82d2d; }
-    .grid-cell.section-line-col { border-left: 2px solid #c82d2d; border-right: 2px solid #c82d2d; }
-    .grid-cell.section-line-b-row { border-top: 2px dashed #2563eb; border-bottom: 2px dashed #2563eb; }
-    .grid-cell.section-line-b-col { border-left: 2px dashed #2563eb; border-right: 2px dashed #2563eb; }
-    .under-dots { position: absolute; top: 2px; left: 2px; display: flex; gap: 2px; }
-    .under-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+    .grid-cell[data-zone="entry"] {
+      background: rgba(235, 158, 56, 0.9);
+      color: #1b2028;
+    }
+    .grid-cell[data-zone="main"] {
+      background: rgba(54, 108, 168, 0.9);
+      color: #ffffff;
+    }
+    .grid-cell[data-zone="sub"] {
+      background: rgba(102, 110, 124, 0.9);
+      color: #ffffff;
+    }
+    .grid-cell[data-zone="garden"] {
+      background: rgba(96, 182, 126, 0.88);
+      color: #163020;
+    }
+
+    .grid-cell.restricted {
+      background-image: repeating-linear-gradient(
+        45deg,
+        rgba(198, 40, 40, 0.14) 0,
+        rgba(198, 40, 40, 0.14) 5px,
+        transparent 5px,
+        transparent 10px
+      );
+    }
+
+    .grid-cell.site-tree {
+      background-color: rgba(31, 122, 86, 0.12);
+    }
+
+    .grid-cell.site-pond {
+      background-color: rgba(59, 130, 246, 0.15);
+    }
+
+    .grid-cell.violated {
+      outline: 2.5px solid var(--danger);
+      outline-offset: -2.5px;
+    }
+
+    .grid-cell.disconnected-mass {
+      box-shadow: inset 0 0 0 2.5px #f59e0b;
+    }
+
+    .grid-cell.floating-mass {
+      border-style: dashed;
+    }
+
+    .grid-cell.peek {
+      outline: 3px dashed var(--accent);
+      outline-offset: -3px;
+    }
+
+    .grid-cell.section-line-row {
+      border-top: 2.5px solid var(--danger);
+      border-bottom: 2.5px solid var(--danger);
+    }
+    .grid-cell.section-line-col {
+      border-left: 2.5px solid var(--danger);
+      border-right: 2.5px solid var(--danger);
+    }
+    .grid-cell.section-line-b-row {
+      border-top: 2.5px dashed #2563eb;
+      border-bottom: 2.5px dashed #2563eb;
+    }
+    .grid-cell.section-line-b-col {
+      border-left: 2.5px dashed #2563eb;
+      border-right: 2.5px dashed #2563eb;
+    }
+
+    .cell-floor {
+      font-size: 10px;
+      line-height: 1.1;
+      opacity: 0.92;
+    }
+
+    .cell-tag {
+      font-size: 11px;
+      line-height: 1.15;
+    }
+
+    .site-marker {
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .site-marker-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .under-dots {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      display: flex;
+      gap: 2px;
+    }
+
+    .under-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
     .flow-overlay-svg {
       position: absolute;
       inset: 0;
@@ -130,72 +443,457 @@
       height: 100%;
       pointer-events: none;
     }
-    .zone-btn.selected, .height-btn.selected, .f-mode-btn.active, .layer-btn.active, .active-toggle {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent-dark);
+
+    /* 지문, 요약, 피드백 */
+    .site-feature-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
     }
-    button, select, input, textarea { font: inherit; }
-    button {
-      padding: 6px 10px;
-      border-radius: 8px;
+
+    .feature-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e3a8a;
+    }
+
+    .feature-chip.tree {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .feature-chip.pond {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .quick-brief-card {
+      background: var(--surface-soft);
       border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 600;
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      margin-bottom: 10px;
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-submit { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
-    .btn-ghost { background: transparent; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .tab-bar { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tab-btn.active { background: var(--ink); color: #fff; }
-    .site-feature-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .feature-chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #eef2ff; }
-    .quick-brief-card.collapsed .quick-brief-body { display: none; }
-    .q-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #eee; margin-right: 4px; }
-    .q-chip.ok { background: #dcfce7; color: #166534; }
-    .q-chip.fail { background: #fee2e2; color: #991b1b; }
-    .over-limit { color: var(--danger); font-weight: 700; }
-    .hint-list, .feedback-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-    .hint-item, .feedback-item { padding: 8px; border-radius: 8px; background: #faf8f4; border: 1px solid var(--line); font-size: 12px; }
-    .hint-item.ok { border-color: #22c55e; background: #f0fdf4; }
-    .hint-item.fail { border-color: #ef4444; background: #fef2f2; }
-    .hint-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .hint-badge { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); }
-    .check-pill.ok { color: #166534; font-weight: 700; }
-    .check-pill.fail { color: #991b1b; font-weight: 700; }
-    .praise-badge { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; }
-    .mood-chip.happy { background: #dcfce7; color: #166534; }
-    .mood-chip.thinking { background: #fef3c7; color: #92400e; }
-    .section-canvases { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
-    .section-canvases.dual { grid-template-columns: 1fr 1fr; }
-    .section-canvas-wrap { position: relative; height: 118px; border: 1px solid var(--line); border-radius: 8px; background: #faf8f4; }
-    .section-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
-    #massCanvas { width: 100%; height: 280px; border: 1px solid var(--line); border-radius: 8px; background: #faf8f4; display: block; }
-    .snap-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: #f3f4f6; font-size: 11px; margin: 2px; cursor: pointer; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border-radius: 14px; padding: 18px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; }
-    .mini-grid { display: grid; grid-template-columns: repeat(8, 20px); grid-template-rows: repeat(8, 20px); gap: 1px; margin: 6px auto; width: fit-content; }
-    .mini-cell { width: 20px; height: 20px; font-size: 9px; display: flex; align-items: center; justify-content: center; color: #fff; border: 1px solid rgba(0,0,0,0.1); }
-    .stamp-badge { display: none; padding: 4px 10px; border: 2px solid var(--danger); color: var(--danger); border-radius: 6px; font-weight: 800; font-size: 12px; }
-    .stamp-badge.stamped { display: inline-block; }
-    .lb-row-me { background: #fffbeb; font-weight: 700; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }
-    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; transition: all 0.25s ease; z-index: 100; pointer-events: none; }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+
+    .quick-brief-card.collapsed .quick-brief-body {
+      display: none;
+    }
+
+    .q-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e9e4d8;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .q-chip.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .q-chip.fail {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .over-limit {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .hint-list, .feedback-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hint-item, .feedback-item {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .hint-item.ok {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .hint-item.fail {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .hint-item.bonus {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .hint-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .hint-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .check-pill.ok { color: var(--success); font-weight: 800; }
+    .check-pill.fail { color: var(--danger); font-weight: 800; }
+
+    .praise-badge {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mood-chip.happy { background: var(--success-soft); color: var(--success); }
+    .mood-chip.thinking { background: var(--warn-soft); color: var(--warn); }
+
+    /* 단면 & 3D 캔버스 */
+    .section-canvases {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .section-canvases.dual {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .section-canvas-wrap {
+      position: relative;
+      height: 126px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .section-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #massCanvas {
+      width: 100%;
+      height: 300px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      display: block;
+      touch-action: none;
+    }
+
+    .snap-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f1ede4;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 2px;
+      cursor: pointer;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 30, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 22px);
+      grid-template-rows: repeat(8, 22px);
+      gap: 1px;
+      margin: 6px auto;
+      width: fit-content;
+      border: 1.5px solid var(--ink);
+      background: #f5f2eb;
+    }
+
+    .mini-cell {
+      width: 22px;
+      height: 22px;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .stamp-badge {
+      display: none;
+      padding: 4px 10px;
+      border: 2px solid var(--danger);
+      color: var(--danger);
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      transform: rotate(-3deg);
+    }
+
+    .stamp-badge.stamped {
+      display: inline-block;
+    }
+
+    .lb-row-me {
+      background: #fffbeb;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    /* 토스트 및 컨페티 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 100;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* 모바일 하단 내비게이션 바 (데스크톱에서는 숨김) */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    /* 애니메이션 */
     .shake { animation: shakeAnim 0.35s ease; }
     .bob { animation: bobAnim 0.35s ease; }
-    .placed { animation: popAnim 0.2s ease; }
+    .placed { animation: popAnim 0.18s ease; }
     @keyframes shakeAnim { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
     @keyframes bobAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
     @keyframes popAnim { 0%{transform:scale(0.92)} 100%{transform:scale(1)} }
+
+    /* 태블릿 및 모바일 반응형 최적화 */
+    @media (max-width: 1180px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        max-width: 760px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding-bottom: calc(var(--mobile-nav-h) + 14px);
+      }
+
+      .app-header {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .header-left, .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      #stageSelect {
+        flex: 1 1 180px;
+        max-width: 100%;
+      }
+
+      button, select {
+        min-height: 44px;
+        padding: 8px 11px;
+        font-size: 13px;
+      }
+
+      .main-layout {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .card {
+        padding: 12px;
+        border-radius: 14px;
+      }
+
+      /* 모바일 탭별 섹션 전환 (한 손 조작 집중) */
+      body.mobile-nav-active .col-left,
+      body.mobile-nav-active .col-center,
+      body.mobile-nav-active .col-right {
+        display: none;
+      }
+
+      body.mobile-nav-active[data-mobile-view="plan"] .col-center,
+      body.mobile-nav-active[data-mobile-view="plan"] .col-right {
+        display: block;
+      }
+
+      body.mobile-nav-active[data-mobile-view="brief"] .col-left {
+        display: block;
+      }
+
+      body.mobile-nav-active[data-mobile-view="mass"] .col-left {
+        display: block;
+      }
+
+      body.mobile-nav-active[data-mobile-view="client"] .col-left {
+        display: block;
+      }
+
+      .grid-wrap {
+        max-width: min(92vw, 430px);
+      }
+
+      .grid-cell {
+        font-size: 11px;
+      }
+
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: var(--mobile-nav-h);
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 6px 8px env(safe-area-inset-bottom, 6px);
+        z-index: 45;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      }
+
+      .mobile-nav-btn {
+        min-height: 46px;
+        border: none;
+        background: transparent;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ink-muted);
+        padding: 4px;
+      }
+
+      .mobile-nav-btn .nav-ico {
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      .mobile-nav-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .toast {
+        bottom: calc(var(--mobile-nav-h) + 14px);
+      }
+    }
   </style>
 </head>
 <body>
@@ -204,14 +902,16 @@
 
   <header class="app-header">
     <div class="header-left">
-      <select id="stageSelect"></select>
+      <span class="brand-mark"><span class="brand-dot"></span>1·2·3교시 복합 트레이너</span>
+      <select id="stageSelect" aria-label="과제 선택"></select>
       <button type="button" id="newRandomBtn">+ 새 과제</button>
       <button type="button" id="weakRandomBtn">🎯 약점 집중</button>
-      <select id="trackModeSelect">
+      <button type="button" id="blindTypologyBtn" title="실전처럼 배치 유형 힌트를 숨기거나 표시합니다">🙈 유형 힌트 숨김(실전)</button>
+      <select id="trackModeSelect" aria-label="난이도 모드">
         <option value="major">전공자 모드 (80%)</option>
         <option value="nonmajor">비전공자 모드 (70%)</option>
       </select>
-      <select id="timerPresetSelect">
+      <select id="timerPresetSelect" aria-label="제한 시간">
         <option value="600">10분</option>
         <option value="900">15분</option>
         <option value="0">무제한</option>
@@ -227,18 +927,21 @@
       <span class="pill" id="trustPill">신뢰도 <span id="trustHearts">♥♥♥♥♥</span></span>
       <button type="button" id="leaderboardBtn">🏆 순위표</button>
       <button type="button" id="helpBtn">?</button>
-      <button type="button" id="soundToggleBtn">🔊</button>
+      <button type="button" id="soundToggleBtn" aria-label="효과음 토글">🔊</button>
     </div>
   </header>
 
   <main class="main-layout">
-    <section>
+    <!-- 좌측 컬럼: 과제 지문 / 검토 피드백 / 3D 매스 뷰 -->
+    <section class="col-left">
       <div class="card">
-        <div><span id="typologyPill" class="pill"></span></div>
-        <h2 id="clientName" style="margin:6px 0 4px; font-size:16px;"></h2>
-        <div id="lawBanner" class="hint-item" style="margin-bottom:8px;"><div>⚖️</div></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px;">
+          <span id="typologyPill" class="pill blind-badge"></span>
+        </div>
+        <h2 id="clientName" style="margin:6px 0 8px; font-size:16px; letter-spacing:-0.02em;"></h2>
+        <div id="lawBanner" class="hint-item" style="margin-bottom:8px; font-weight:600;"><div>⚖️</div></div>
         <div id="siteFeatureBar" class="site-feature-bar"></div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
           <button type="button" id="pcHintBtn">추가 지문</button>
           <button type="button" id="peekBtn">엿보기 (-3)</button>
           <button type="button" class="btn-submit" id="pcSubmitBtn">제출 및 채점</button>
@@ -246,41 +949,42 @@
         <div class="tab-bar">
           <button type="button" class="tab-btn active" data-tab="brief">과제 지문</button>
           <button type="button" class="tab-btn" data-tab="client">검토 피드백</button>
-          <button type="button" class="tab-btn" data-tab="mass">3D·단면</button>
+          <button type="button" class="tab-btn" data-tab="mass">3D 매스</button>
         </div>
 
         <div id="panel-brief" class="panel active">
           <ul id="hintList" class="hint-list"></ul>
-          <div style="margin-top:10px;">
-            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">복기 메모</label>
-            <textarea id="reviewMemoInput" rows="2" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:6px; font-size:12px;"></textarea>
+          <div style="margin-top:12px;">
+            <label for="reviewMemoInput" style="font-size:12px; font-weight:700; display:block; margin-bottom:4px;">설계 의도 & 복기 메모</label>
+            <textarea id="reviewMemoInput" rows="2" placeholder="핵심 조닝, 단면 위계, 법규 체크 포인트를 메모하세요." style="width:100%; border:1px solid var(--line); border-radius:9px; padding:8px; font-size:12px;"></textarea>
             <div style="display:flex; gap:6px; margin-top:6px;">
               <button type="button" id="saveMemoBtn">메모 저장</button>
-              <button type="button" id="saveSnapshotBtn">스냅샷 저장</button>
+              <button type="button" id="saveSnapshotBtn">도면 스냅샷 저장</button>
             </div>
-            <div id="snapshotList" style="margin-top:6px;"></div>
+            <div id="snapshotList" style="margin-top:8px;"></div>
           </div>
         </div>
 
         <div id="panel-client" class="panel">
-          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-            <div id="characterFrame" style="width:68px; height:68px; border-radius:10px; border:1px solid var(--line); background:#faf8f4; display:flex; align-items:center; justify-content:center;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:8px; background:var(--surface-soft); border-radius:12px; border:1px solid var(--line);">
+            <div id="characterFrame" style="width:68px; height:68px; flex-shrink:0; border-radius:12px; border:1px solid var(--line); background:#fff; display:flex; align-items:center; justify-content:center;">
               <svg id="clientSvg" viewBox="0 0 80 86" width="62" height="66"></svg>
             </div>
             <div>
               <span id="moodChip" class="pill mood-chip">검토 대기</span>
-              <p id="clientComment" style="margin:4px 0 0; font-size:12px;"></p>
+              <p id="clientComment" style="margin:5px 0 0; font-size:12.5px;"></p>
             </div>
           </div>
+          <div id="revealedTypologyBox" style="display:none; margin-bottom:8px; padding:8px 10px; border-radius:9px; background:#eef2ff; border:1px solid #c7d2fe; font-size:12px; color:#1e3a8a; font-weight:700;"></div>
           <div id="praiseBadges"></div>
           <ul id="feedbackList" class="feedback-list" style="margin-top:8px;"></ul>
         </div>
 
         <div id="panel-mass" class="panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:12px; font-weight:700;">3D 매스 뷰</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:700;">등각 3D 매스 뷰 (드래그 회전 · 휠/핀치 확대)</span>
             <div style="display:flex; gap:4px;">
-              <button type="button" id="toggle3DFlowBtn" class="active-toggle">3D 동선선 ON</button>
+              <button type="button" id="toggle3DFlowBtn" class="active-toggle">3D 동선 ON</button>
               <button type="button" id="resetViewBtn">시점 초기화</button>
             </div>
           </div>
@@ -289,98 +993,122 @@
       </div>
     </section>
 
-    <section>
+    <!-- 중앙 컬럼: 8x8 건축 배치 제도판 -->
+    <section class="col-center">
       <div class="card">
         <div id="quickBriefCard" class="quick-brief-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:2px 6px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:2px 6px; min-height:28px; font-weight:800;">
               <span id="quickBriefArrow">▾</span> 요약 지문
             </button>
             <div id="quickChecks"></div>
             <div style="display:flex; gap:4px;">
-              <button type="button" class="quick-view-btn" data-jump="brief">지문</button>
-              <button type="button" class="quick-view-btn" data-jump="client">피드백</button>
-              <button type="button" class="quick-view-btn" data-jump="mass">3D</button>
+              <button type="button" class="quick-view-btn" data-jump="brief" style="min-height:28px; padding:3px 8px;">지문</button>
+              <button type="button" class="quick-view-btn" data-jump="client" style="min-height:28px; padding:3px 8px;">피드백</button>
+              <button type="button" class="quick-view-btn" data-jump="mass" style="min-height:28px; padding:3px 8px;">3D</button>
             </div>
           </div>
           <div id="quickBriefBody" class="quick-brief-body" style="font-size:12px;"></div>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-bottom:6px; font-size:12px;">
-          <span>건축면적(조경제외): <strong id="statFootprint">0</strong>/<span id="statMaxFootprint">18</span>칸</span>
-          <span>외부공간(조경): <strong id="statGarden">0</strong>칸</span>
-          <span>연면적환산: <strong id="statGross">0</strong>칸</span>
-          <span>최고층: <strong id="statMaxFloor">-</strong></span>
-          <span id="lawViolationBadge">법규·현장 준수 중</span>
+        <div class="stat-strip">
+          <div class="stat-box">
+            <span>건축면적(조경제외)</span>
+            <strong id="statFootprint">0</strong>/<span id="statMaxFootprint">18</span>칸
+          </div>
+          <div class="stat-box">
+            <span>외부공간(조경)</span>
+            <strong id="statGarden">0</strong>칸
+          </div>
+          <div class="stat-box">
+            <span>연면적 환산</span>
+            <strong id="statGross">0</strong>칸
+          </div>
+          <div class="stat-box">
+            <span>최고층 · 현장상태</span>
+            <strong id="statMaxFloor">-</strong> · <strong id="lawViolationBadge" style="font-size:11px;">준수 중</strong>
+          </div>
         </div>
-        <div id="floorConditionBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:11px; padding:6px 8px; border-radius:8px; background:#faf8f4; border:1px solid var(--line);"></div>
 
-        <div class="grid-wrap">
-          <div id="planGrid" class="plan-grid"></div>
-          <svg id="flowOverlaySvg" class="flow-overlay-svg" viewBox="0 0 800 800"></svg>
+        <div id="floorConditionBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:11px; padding:7px 8px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--line);"></div>
+
+        <div class="grid-stage-shell">
+          <div class="compass-bar">
+            <span>◀ W (서측)</span>
+            <span>▲ N (북측 · 배면)</span>
+            <span>E (동측) ▶</span>
+          </div>
+          <div class="grid-wrap">
+            <div id="planGrid" class="plan-grid"></div>
+            <svg id="flowOverlaySvg" class="flow-overlay-svg" viewBox="0 0 800 800"></svg>
+          </div>
+          <div class="compass-bar" style="margin-top:6px; margin-bottom:0; justify-content:center;">
+            <span>▼ S (남측 · 전면도로 방향)</span>
+          </div>
         </div>
 
-        <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:10px;">
           <button type="button" id="mobileHintBtn">추가 지문</button>
-          <button type="button" id="undoBtn" disabled>실행 취소 (Ctrl+Z)</button>
+          <button type="button" id="undoBtn" disabled>실행 취소</button>
           <button type="button" id="resetGridBtn">초기화</button>
           <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
         </div>
       </div>
     </section>
 
-    <section>
+    <!-- 우측 컬럼: 조닝 도구 / 층수 / 단면도 / 채점 결과 -->
+    <section class="col-right">
       <div class="card">
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">공간 조닝 (1~4)</div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-          <button type="button" class="zone-btn selected" data-zone="entry">1. 진입/로비</button>
-          <button type="button" class="zone-btn" data-zone="main">2. 메인</button>
-          <button type="button" class="zone-btn" data-zone="sub">3. 서브/코어</button>
-          <button type="button" class="zone-btn" data-zone="garden">4. 정원/중정</button>
+        <div class="section-title"><span>공간 조닝 선택 (단축키 1~4)</span></div>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-bottom:12px;">
+          <button type="button" class="zone-btn selected" data-zone="entry"><span class="zone-swatch" style="background:#eb9e38;"></span>1. 진입/로비</button>
+          <button type="button" class="zone-btn" data-zone="main"><span class="zone-swatch" style="background:#366ca8;"></span>2. 메인 공간</button>
+          <button type="button" class="zone-btn" data-zone="sub"><span class="zone-swatch" style="background:#666e7c;"></span>3. 서브/코어</button>
+          <button type="button" class="zone-btn" data-zone="garden"><span class="zone-swatch" style="background:#60b67e;"></span>4. 정원/중정</button>
         </div>
 
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">층수 / 지우개 (Q, W, E, R)</div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <div class="section-title"><span>층수 및 지우개 (Q, W, E, R)</span></div>
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:12px;">
           <button type="button" class="height-btn selected" data-height="1">1F</button>
           <button type="button" class="height-btn" data-height="2">2F</button>
           <button type="button" class="height-btn" data-height="3">3F</button>
           <button type="button" class="height-btn" data-height="0">지우개</button>
         </div>
 
-        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">적층 방식 & 층 필터</div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-          <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별 배치</button>
+        <div class="section-title"><span>적층 방식 & 평면 층 필터</span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+          <button type="button" class="f-mode-btn active" data-bmode="single">선택 층만 개별</button>
           <button type="button" class="f-mode-btn" data-bmode="stack">1F~선택층 적층</button>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-bottom:10px;">
           <button type="button" class="layer-btn active" data-layer="all">전체층</button>
           <button type="button" class="layer-btn" data-layer="1">1F만</button>
           <button type="button" class="layer-btn" data-layer="2">2F만</button>
           <button type="button" class="layer-btn" data-layer="3">3F만</button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:12px;">
           <button type="button" id="toggleFlowOverlayBtn" class="active-toggle">동선선 ON</button>
           <button type="button" id="toggleRuleOverlayBtn" class="active-toggle">법규·단절경고 ON</button>
         </div>
 
-        <div style="border-top:1px solid var(--line); padding-top:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:12px; font-weight:700;">단면도</span>
+        <div style="border-top:1px solid var(--line); padding-top:10px;">
+          <div class="section-title" style="margin-bottom:6px;">
+            <span>실시간 단면도</span>
             <div style="display:flex; gap:4px;">
-              <button type="button" id="toggleDualSectionBtn">A/B 비교</button>
-              <button type="button" id="toggleSectionBtn" class="active-toggle">표시 ON</button>
+              <button type="button" id="toggleDualSectionBtn" style="min-height:30px; padding:3px 8px;">A/B 비교</button>
+              <button type="button" id="toggleSectionBtn" class="active-toggle" style="min-height:30px; padding:3px 8px;">표시 ON</button>
             </div>
           </div>
           <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
-            <select id="sectionAxisSelect">
-              <option value="row">행 단면</option>
-              <option value="col">열 단면</option>
+            <select id="sectionAxisSelect" style="min-height:32px; padding:4px 8px;">
+              <option value="row">행 단면 (동-서)</option>
+              <option value="col">열 단면 (남-북)</option>
             </select>
-            <select id="sectionIndexSelect"></select>
-            <select id="sectionIndexSelectB" style="display:none;"></select>
+            <select id="sectionIndexSelect" style="min-height:32px; padding:4px 8px;"></select>
+            <select id="sectionIndexSelectB" style="display:none; min-height:32px; padding:4px 8px;"></select>
           </div>
-          <div id="sectionSummary" style="font-size:11px; color:var(--ink-muted); margin-bottom:4px;"></div>
+          <div id="sectionSummary" style="font-size:11px; color:var(--ink-muted); margin-bottom:6px;"></div>
           <div id="sectionCanvases" class="section-canvases">
             <div id="sectionCanvasWrapA" class="section-canvas-wrap"><canvas id="sectionCanvasA"></canvas></div>
             <div id="sectionCanvasWrapB" class="section-canvas-wrap" style="display:none;"><canvas id="sectionCanvasB"></canvas></div>
@@ -389,40 +1117,62 @@
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span id="scorePill" class="pill">점수 <strong id="currentScore">0%</strong></span>
           <span style="font-size:12px;">시도: <strong id="attemptCount">0</strong>회</span>
           <span id="stageClearedBadge" style="font-size:11px; color:var(--success); font-weight:700;"></span>
         </div>
-        <div id="scoreBreakdown" style="display:none; flex-direction:column; gap:4px; margin-top:8px; font-size:11px;">
-          <div>1교시 법규·현장: <strong id="scoreSession1">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barSession1" style="height:100%; width:0; background:#3b6ea5; border-radius:4px;"></div></div></div>
-          <div>2교시 배치·동선: <strong id="scoreSession2">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barSession2" style="height:100%; width:0; background:#e89b3c; border-radius:4px;"></div></div></div>
-          <div>3교시 매스·단면: <strong id="scoreSession3">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barSession3" style="height:100%; width:0; background:#2a7b5c; border-radius:4px;"></div></div></div>
-          <div>보너스: <strong id="scoreBonus">0 / 10</strong> <div style="height:5px; background:#eee; border-radius:4px;"><div id="barBonus" style="height:100%; width:0; background:#8b5cf6; border-radius:4px;"></div></div></div>
+        <div id="scoreBreakdown" style="display:none; flex-direction:column; gap:6px; margin-top:10px; font-size:11.5px;">
+          <div>1교시 법규·현장: <strong id="scoreSession1">0 / 30</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession1" style="height:100%; width:0; background:#366ca8; border-radius:4px;"></div></div></div>
+          <div>2교시 배치·동선: <strong id="scoreSession2">0 / 30</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession2" style="height:100%; width:0; background:#eb9e38; border-radius:4px;"></div></div></div>
+          <div>3교시 매스·단면: <strong id="scoreSession3">0 / 30</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession3" style="height:100%; width:0; background:#1f7a56; border-radius:4px;"></div></div></div>
+          <div>보너스(시간·힌트): <strong id="scoreBonus">0 / 10</strong> <div style="height:6px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barBonus" style="height:100%; width:0; background:#7c3aed; border-radius:4px;"></div></div></div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- 모바일 전용 하단 고정 탭 내비게이션 -->
+  <nav class="mobile-bottom-nav" aria-label="모바일 화면 전환">
+    <button type="button" class="mobile-nav-btn active" data-mview="plan">
+      <span class="nav-ico">📐</span>
+      <span>도면 배치</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mview="brief">
+      <span class="nav-ico">📋</span>
+      <span>과제 지문</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mview="mass">
+      <span class="nav-ico">🧊</span>
+      <span>3D 매스</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-mview="client">
+      <span class="nav-ico">✅</span>
+      <span>검토 결과</span>
+    </button>
+  </nav>
+
+  <!-- 합격 및 설계자 서명 모달 -->
   <div id="winModal" class="modal-backdrop">
     <div class="modal-card">
+      <div style="margin-bottom:6px;"><span id="winTypologyBadge" class="pill cleared"></span></div>
       <h3 id="winTitle" style="margin:0 0 6px;"></h3>
-      <p id="winDesc" style="margin:0 0 8px; font-size:12px;"></p>
+      <p id="winDesc" style="margin:0 0 8px; font-size:12.5px;"></p>
       <p id="winScoreSummary" style="margin:0 0 8px; font-size:12px;"></p>
-      <div id="winStars" style="font-size:20px; color:#f59e0b; margin-bottom:8px;"></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; text-align:center; font-size:11px;">
+      <div id="winStars" style="font-size:22px; color:#f59e0b; margin-bottom:8px;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; text-align:center; font-size:11px; font-weight:700;">
         <div>내 계획안<div id="miniMine" class="mini-grid"></div></div>
         <div>기준 배치안<div id="miniTarget" class="mini-grid"></div></div>
       </div>
-      <div style="border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span style="font-size:12px; font-weight:700;">설계자 서명</span>
+      <div style="border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:12px; background:var(--surface-soft);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:700;">건축사 설계자 서명</span>
           <span id="stampBadge" class="stamp-badge">합격 날인</span>
         </div>
-        <canvas id="signCanvas" style="width:100%; height:106px; border:1px dashed var(--line); border-radius:6px; touch-action:none;"></canvas>
+        <canvas id="signCanvas" style="width:100%; height:106px; background:#fff; border:1.5px dashed var(--line-strong); border-radius:8px; touch-action:none;"></canvas>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
           <span id="signStatusText" style="font-size:11px; color:var(--ink-muted);"></span>
-          <button type="button" id="clearSignBtn">서명 지우기</button>
+          <button type="button" id="clearSignBtn" style="min-height:32px; padding:4px 9px;">서명 지우기</button>
         </div>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -432,10 +1182,11 @@
     </div>
   </div>
 
+  <!-- 순위표 모달 -->
   <div id="leaderboardModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="margin:0;">순위표</h3>
+        <h3 style="margin:0;">건축사 모의 순위표</h3>
         <div style="display:flex; gap:6px;">
           <button type="button" id="refreshOnlineBtn">새로고침</button>
           <button type="button" id="closeLbBtn">닫기</button>
@@ -443,12 +1194,12 @@
       </div>
       <div id="lbOnlineStatus" style="font-size:11px; color:var(--ink-muted); margin-bottom:8px;"></div>
       <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input id="playerNickInput" type="text" placeholder="닉네임" style="flex:1; padding:6px; border:1px solid var(--line); border-radius:6px;" />
+        <input id="playerNickInput" type="text" placeholder="닉네임" style="flex:1; padding:6px 8px; border:1px solid var(--line); border-radius:8px;" />
         <button type="button" id="saveNickBtn">저장</button>
         <button type="button" id="copyShareCodeBtn">내 코드 복사</button>
       </div>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input id="importCodeInput" type="text" placeholder="ARCH-... 기록 코드 붙여넣기" style="flex:1; padding:6px; border:1px solid var(--line); border-radius:6px;" />
+        <input id="importCodeInput" type="text" placeholder="ARCH-... 기록 코드 붙여넣기" style="flex:1; padding:6px 8px; border:1px solid var(--line); border-radius:8px;" />
         <button type="button" id="importCodeBtn">등록</button>
       </div>
       <table>
@@ -459,11 +1210,12 @@
     </div>
   </div>
 
+  <!-- 안내 모달 -->
   <div id="infoModal" class="modal-backdrop">
     <div class="modal-card">
       <span id="infoTag" class="pill"></span>
       <h3 id="infoTitle" style="margin:8px 0 6px;"></h3>
-      <div id="infoBody" style="font-size:12px; margin-bottom:12px;"></div>
+      <div id="infoBody" style="font-size:12.5px; margin-bottom:12px;"></div>
       <div id="infoActions" style="display:grid; gap:8px;"></div>
     </div>
   </div>
@@ -472,13 +1224,15 @@
   const GRID_SIZE = 8;
   let trackMode = localStorage.getItem("arch_mock_track_mode") || "major";
   let orientationMode = localStorage.getItem("arch_mock_orientation") || "auto";
+  let blindTypologyMode = localStorage.getItem("arch_mock_blind_typology") !== "false";
   let soundEnabled = true;
+  let currentMobileView = "plan";
 
   const CHARACTER_STYLES = [
-    { hair: "#2b2d42", shirt: "#3b6ea5", glasses: true, style: "short" },
-    { hair: "#4a2c18", shirt: "#2a7b5c", glasses: false, style: "bun" },
-    { hair: "#1e2229", shirt: "#c85a32", glasses: true, style: "short" },
-    { hair: "#3d314a", shirt: "#6b7280", glasses: false, style: "short" }
+    { hair: "#2b2d42", shirt: "#366ca8", glasses: true, style: "short" },
+    { hair: "#4a2c18", shirt: "#1f7a56", glasses: false, style: "bun" },
+    { hair: "#1b2028", shirt: "#c45229", glasses: true, style: "short" },
+    { hair: "#3d314a", shirt: "#666e7c", glasses: false, style: "short" }
   ];
 
   function storageGet(key, fallback) {
@@ -494,6 +1248,29 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (_) {}
+  }
+
+  function isMobileViewport() {
+    return window.innerWidth <= 820;
+  }
+
+  function setMobileView(viewName) {
+    currentMobileView = viewName || "plan";
+    document.body.dataset.mobileView = currentMobileView;
+    document.body.classList.toggle("mobile-nav-active", isMobileViewport());
+
+    document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mview === currentMobileView);
+    });
+
+    if (viewName === "brief" || viewName === "mass" || viewName === "client") {
+      switchTab(viewName);
+    } else if (viewName === "plan") {
+      requestAnimationFrame(() => {
+        drawSectionView();
+        renderFlowOverlay();
+      });
+    }
   }
 
   function applyOrientationMode(mode) {
@@ -536,6 +1313,27 @@
       updateFullscreenButtonUI();
       handleViewportChange();
     }
+  }
+
+  function updateBlindTypologyButtonUI() {
+    const btn = document.getElementById("blindTypologyBtn");
+    if (!btn) return;
+    btn.textContent = blindTypologyMode ? "🙈 유형 힌트 숨김(실전)" : "👁️ 유형 힌트 표시";
+    btn.classList.toggle("active-toggle", blindTypologyMode);
+  }
+
+  function getDisplayTypology(st, forceReveal = false) {
+    if (!blindTypologyMode || forceReveal || stageSolved) {
+      return st.typology;
+    }
+    return st.blindTypology || "실전 모의과제 · 지문 조건 기반 배치 추론";
+  }
+
+  function getDisplayTitle(st, idx, forceReveal = false) {
+    if (!blindTypologyMode || forceReveal || stageSolved) {
+      return st.title;
+    }
+    return st.blindTitle || `과제 ${String(idx + 1).padStart(2, "0")}. ${st.programName || "복합 시설 계획"}`;
   }
 
   function createEmptyGrid() {
@@ -642,7 +1440,10 @@
   const BASE_STAGES = [
     {
       id: "stage_01_basic_zoning",
+      programName: "소규모 마을 북카페·쉼터",
+      blindTypology: "1단계 입문 · 기본 조닝 및 층수 위계",
       typology: "1단계 입문 · 기본 조닝 및 층수 위계",
+      blindTitle: "1. [입문] 소규모 마을 북카페·쉼터",
       title: "1. [입문] 소규모 마을 북카페·쉼터",
       client: "단계별 과제 01 · 단순 접도 평지 대지",
       lawNote: "남측 전면도로 이격(하단 1열 건축금지) · 최대 건축면적 16칸",
@@ -685,7 +1486,10 @@
     },
     {
       id: "stage_02_courtyard",
-      typology: "2단계 기초 · 중정형 채광 및 수목 보존",
+      programName: "보존수목 대지 전시·공방",
+      blindTypology: "2단계 기초 · 자연 채광 및 수목 보존 대지",
+      typology: "2단계 기초 · 중정형(ㄷ·ㅁ자) 채광 및 수목 보존",
+      blindTitle: "2. [기초] 보존수목 대지 전시·공방",
       title: "2. [기초] 보호수목 중정형 전시·공방",
       client: "단계별 과제 02 · 중앙 보존수목 포함 대지",
       lawNote: "남측 이격선(하단 1열 건축금지) · 중앙 보호수목(🌳 1칸) 보존 · 최대 건축면적 18칸",
@@ -696,14 +1500,14 @@
       pondCoords: [],
       baseHints: [
         "[1교시·현장] 중앙 보호수목(🌳)과 남측 최하단 1열을 침범하지 않고, 건축면적 18칸 이내로 계획합니다.",
-        "[2교시·중정] 보호수목 주변을 정원(G)으로 감싸 ㄷ자 또는 ㅁ자 매스로 둘러싸인 내부 중정을 만듭니다.",
+        "[2교시·채광] 보호수목 주변을 정원(G)으로 감싸 3면 이상이 매스로 둘러싸인 내부 외부공간을 만듭니다.",
         "[3교시·층수] 남측 1층 진입 로비(E)에서 시작해 좌우 2층 전시·공방(M)과 북측 2층 코어(S)로 이어집니다."
       ],
       extraHints: [
-        "[2교시·중정] 보호수목(행2, 열3)과 인접 칸을 정원(G)으로 두고, 동·서·북 3면 이상을 매스로 감싸세요.",
+        "[2교시·배치] 보호수목(행2, 열3)과 인접 칸을 정원(G)으로 두고, 동·서·북 3면 이상을 매스로 감싸세요.",
         "[3교시·위계] 남측 1F 로비(E)를 중심으로 양익 2F 메인(M)과 북측 2F 서브 코어(S)를 배치합니다."
       ],
-      revealSummary: "2단계 핵심: [1교시] 보호수목 보존 + [2교시] 3면 이상 둘러싸인 내부 중정 형성 + [3교시] 1F 진입과 2F 주실·코어 분리.",
+      revealSummary: "2단계 핵심(중정형): [1교시] 보호수목 보존 + [2교시] 3면 이상 둘러싸인 내부 중정 형성 + [3교시] 1F 진입과 2F 주실·코어 분리.",
       target: [
         "..MSSM..",
         "..M..M..",
@@ -728,9 +1532,12 @@
     },
     {
       id: "stage_03_core",
+      programName: "도심 소형 오피스·공방",
+      blindTypology: "3단계 중급 · 수직 동선 집약 및 3층 확장",
       typology: "3단계 중급 · 중앙코어 집약 및 3층 확장",
-      title: "3. [중급] 도심 소형 오피스·공방",
-      client: "단계별 과제 03 · 중앙 코어 집약형 대지",
+      blindTitle: "3. [중급] 도심 소형 오피스·공방",
+      title: "3. [중급] 도심 소형 오피스·공방 (중앙코어형)",
+      client: "단계별 과제 03 · 수직 동선 효율화 대지",
       lawNote: "남측 전면 완충선(하단 1열 건축금지) · 최대 건축면적 16칸",
       maxFootprint: 16,
       restrictedRows: [7],
@@ -739,14 +1546,14 @@
       pondCoords: [],
       baseHints: [
         "[1교시·법규] 남측 최하단 1열은 완충 정원으로 비워두고, 건축면적은 16칸 이내로 계획합니다.",
-        "[2교시·동선] 중앙에 로비·코어를 집중 배치하고 남측 전면 정원과 자연스럽게 연결합니다.",
-        "[3교시·매스] 3층 작업실(메인)이 코어를 감싸며 상부 조망과 면적을 확보합니다."
+        "[2교시·동선] 중앙부에 로비·설비 지원을 집약 배치하고 남측 전면 정원과 자연스럽게 연결합니다.",
+        "[3교시·매스] 3층 작업실(메인)이 지원 공간을 감싸며 상부 조망과 면적을 확보합니다."
       ],
       extraHints: [
-        "[3교시·코어] 중앙에 1층 진입 로비 2칸과 그 바로 남측 2층 서브 코어 2칸을 집중 배치합니다.",
-        "[3교시·외곽] 중앙 코어의 북·동·서 3면을 3층 메인 공간으로 둘러싸 입체적인 매스를 완성하세요."
+        "[3교시·집약] 중앙에 1층 진입 로비 2칸과 그 바로 남측 2층 서브 코어 2칸을 집중 배치합니다.",
+        "[3교시·외곽] 지원 영역의 북·동·서 3면을 3층 메인 공간으로 둘러싸 입체적인 매스를 완성하세요."
       ],
-      revealSummary: "3단계 핵심: [1교시] 남측 이격·건폐 상한 준수 + [2교시] 중앙 코어·전면 완충정원 + [3교시] 3층 ㄷ자 상부 작업실 확장.",
+      revealSummary: "3단계 핵심(중앙코어형): [1교시] 남측 이격·건폐 상한 준수 + [2교시] 중앙 코어·전면 완충정원 + [3교시] 3층 ㄷ자 상부 작업실 확장.",
       target: [
         "........",
         "..MMMM..",
@@ -771,8 +1578,11 @@
     },
     {
       id: "stage_04_separation",
+      programName: "도심 생활문화센터",
+      blindTypology: "4단계 중상급 · 양면 접도 및 연못 보존 대지",
       typology: "4단계 중상급 · 보차·관리 동선분리 및 연못보존",
-      title: "4. [중상급] 도심 생활문화센터 (동선분리)",
+      blindTitle: "4. [중상급] 도심 생활문화센터",
+      title: "4. [중상급] 도심 생활문화센터 (동선분리형)",
       client: "단계별 과제 04 · 양면 도로 접도 및 연못 대지",
       lawNote: "남측 보행전용도로 완충선(하단 2열 건축금지) · 연못(💧 2칸) 보존 / 최대 건축면적 24칸",
       maxFootprint: 24,
@@ -782,14 +1592,14 @@
       pondCoords: [[5, 1], [5, 2]],
       baseHints: [
         "[1교시·법규] 남측 보행전용도로 변 공개공지(하단 2열)와 연못(💧)을 보존하며, 최대 건축면적 24칸 이내로 계획합니다.",
-        "[2교시·동선] 방문객 주진입(로비)은 남측 전면도로변에, 물품 반입·관리(서브)는 북측 배면도로변에 완전 분리 배치하고 사이에 완충 정원을 둡니다.",
+        "[2교시·동선] 방문객 주진입(로비)은 남측 전면도로변에, 물품 반입·관리(서브)는 북측 배면도로변에 서로 닿지 않게 배치하고 사이에 완충 정원을 둡니다.",
         "[3교시·위계] 남측 전면 메인 문화공간은 2층 볼륨으로 계획하고, 진입 로비와 북측 관리동은 1층으로 낮춰 매스 위계를 명확히 합니다."
       ],
       extraHints: [
         "[2교시·배치] 북측 끝열에 1F 서브(관리), 그 아래 정원 띠, 중앙 2F 메인 공간, 남측 전면 1F 로비가 차례로 놓입니다.",
         "[2교시·결합] 남측 진입 로비는 메인 문화공간과 직접 맞닿아 방문객이 관리구역을 거치지 않고 진입하게 합니다."
       ],
-      revealSummary: "4단계 핵심: [1교시] 남측 공개공지·연못 준수 + [2교시] 보행·관리 동선 양단 분리 및 완충녹지 + [3교시] 2F 주실·1F 로비/관리 층고 분리.",
+      revealSummary: "4단계 핵심(동선분리형): [1교시] 남측 공개공지·연못 준수 + [2교시] 보행·관리 동선 양단 분리 및 완충녹지 + [3교시] 2F 주실·1F 로비/관리 층고 분리.",
       target: [
         ".SSSSSS.",
         ".GGGGGG.",
@@ -814,9 +1624,12 @@
     },
     {
       id: "stage_05_pilotis",
-      typology: "5단계 상급 · 저층개방·상부조망형 복합설계",
-      title: "5. [상급] 수변 복합커뮤니티센터",
-      client: "단계별 과제 05 · 남측 수변 조망 및 양익 매스 대지",
+      programName: "수변 복합커뮤니티센터",
+      blindTypology: "5단계 상급 · 수변 경관지구 복합설계",
+      typology: "5단계 상급 · 저층개방·양익조망형 복합설계",
+      blindTitle: "5. [상급] 수변 복합커뮤니티센터",
+      title: "5. [상급] 수변 복합커뮤니티센터 (양익조망형)",
+      client: "단계별 과제 05 · 남측 수변 조망 및 경관지구 대지",
       lawNote: "남측 수변 경관지구 건축한계선(하단 2열 건축금지) / 최대 건축면적 18칸",
       maxFootprint: 18,
       restrictedRows: [6, 7],
@@ -825,14 +1638,14 @@
       pondCoords: [],
       baseHints: [
         "[1교시·법규] 남측 수변 경관지구 건축한계선(하단 2열)을 준수하고, 건축면적은 18칸 이하로 제한합니다.",
-        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 중앙 진입 로비(E)가 동·서 양익 매스를 연결하도록 배치합니다.",
-        "[3교시·설계] 설비·계단·관리(서브)는 북측 배면 중앙에 3층 수직 코어로 집약하고, 3층 대강당·북카페(메인)는 동·서 양익 상부로 뻗어 조망을 극대화합니다."
+        "[2교시·배치] 남측 수변 전면에는 넓은 야외 광장(정원)을 두고, 중앙 진입 로비(E)가 동·서 좌우 영역을 연결하도록 배치합니다.",
+        "[3교시·설계] 설비·계단·관리(서브)는 북측 배면 중앙에 3층 수직 코어로 집약하고, 3층 대강당·북카페(메인)는 동·서 좌우 상부로 뻗어 조망을 극대화합니다."
       ],
       extraHints: [
-        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비, 좌우 3F 메인 매스가 감싸고 남측에 정원이 펼쳐집니다.",
-        "[2교시·동선] 중앙 진입 로비는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 동·서 양익을 끊김 없이 이어줍니다."
+        "[3교시·평면] 북측 중앙 3F 서브 코어, 그 전면 1F 진입 로비, 좌우 3F 메인 공간이 감싸고 남측에 정원이 펼쳐집니다.",
+        "[2교시·동선] 중앙 진입 로비는 좌우 메인 매스 및 배면 수직 코어와 모두 맞닿아 동·서 양측을 끊김 없이 이어줍니다."
       ],
-      revealSummary: "5단계 핵심: [1교시] 수변 건축한계선 준수 + [2교시] 전면 수변광장·중앙 로비 연계 + [3교시] 배면 3F 수직코어 집약 및 양익 조망 확장.",
+      revealSummary: "5단계 핵심(양익조망형): [1교시] 수변 건축한계선 준수 + [2교시] 전면 수변광장·중앙 로비 연계 + [3교시] 배면 3F 수직코어 집약 및 양익 조망 확장.",
       target: [
         ".MMSSMM.",
         ".MMEEMM.",
@@ -857,9 +1670,12 @@
     },
     {
       id: "stage_06_dual_court",
+      programName: "경사지 소규모 재활·복지관",
+      blindTypology: "6단계 실전종합 · 완경사지 및 복합 외부공간",
       typology: "6단계 실전종합 · 이중중정·단차순응형 복합설계",
-      title: "6. [실전종합] 경사지 소규모 재활·복지관",
-      client: "단계별 과제 06 · 완경사지 이중 외부공간 및 3단 단면",
+      blindTitle: "6. [실전종합] 경사지 소규모 재활·복지관",
+      title: "6. [실전종합] 경사지 소규모 재활·복지관 (이중중정형)",
+      client: "단계별 과제 06 · 완경사지 대지 및 다층 위계",
       lawNote: "남측 전면도로 후퇴선(하단 2열 건축금지) / 최대 건축면적 22칸",
       maxFootprint: 22,
       restrictedRows: [6, 7],
@@ -868,14 +1684,14 @@
       pondCoords: [],
       baseHints: [
         "[1교시·법규] 남측 전면도로 건축후퇴선(하단 2열) 내 건축을 금지하며, 최대 건축면적 22칸 이내로 계획합니다.",
-        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 내부 치유 중정(정원)의 이중 외부공간을 두고, 중앙 진입 로비(E)가 양익 매스를 잇도록 배치합니다.",
+        "[2교시·배치] 남측 전면 공개 쉼터(정원)와 내부 치유 외부공간(정원)을 함께 두고, 중앙 진입 로비(E)가 좌우 영역을 잇도록 배치합니다.",
         "[3교시·단면] 남측 1층 진입 로비 → 좌우 2층 상담·프로그램실(메인) → 북측 3층 재활실(메인)·의무지원(서브) 순으로 단차에 맞춰 상승합니다."
       ],
       extraHints: [
-        "[2교시·중정] 중앙 2×2 영역을 내부 치유 중정(정원)으로 비우고, 남측 끝단에도 전면 정원을 둡니다.",
+        "[2교시·외부] 중앙 2×2 영역을 내부 치유 정원(G)으로 비우고, 남측 끝단에도 전면 정원을 둡니다.",
         "[3교시·층수] 남측 진입부 1F → 좌우 날개 2F 메인 → 북측 상부 3F 메인·서브 순으로 3단계 단면 위계를 구성하세요."
       ],
-      revealSummary: "6단계 핵심: [1교시] 도로후퇴선 준수 + [2교시] 전면마당·내부 치유중정의 이중 채광 + [3교시] 남→북 1F·2F·3F 경사 단면 상승.",
+      revealSummary: "6단계 핵심(이중중정·단차순응형): [1교시] 도로후퇴선 준수 + [2교시] 전면마당·내부 치유중정의 이중 채광 + [3교시] 남→북 1F·2F·3F 경사 단면 상승.",
       target: [
         ".SSMMMM.",
         ".MMGGMM.",
@@ -1214,8 +2030,11 @@
 
     const newStage = {
       id: `gen_${Date.now()}_${generatedCounter}`,
-      typology: `${base.typology.split("·")[0].trim()} · ${badgeTags.length ? badgeTags.join("+") : (preferWeakness ? "약점집중" : "복합변형")}`,
-      title: `${preferWeakness ? "약점#" : "복합#"}${generatedCounter}. ${pickedName}`,
+      programName: pickedName,
+      blindTypology: `실전 모의과제 #${generatedCounter} · ${badgeTags.length ? badgeTags.join("+") + " 조건" : (preferWeakness ? "약점 집중 출제" : "복합 대지조건")}`,
+      typology: `${base.typology.split("·")[0].trim()} · ${base.typology.split("·")[1]?.trim() || "복합"} (${badgeTags.length ? badgeTags.join("+") : "변형"})`,
+      blindTitle: `${preferWeakness ? "약점#" : "모의#"}${generatedCounter}. ${pickedName}`,
+      title: `${preferWeakness ? "약점#" : "모의#"}${generatedCounter}. ${pickedName}`,
       client: topWeakList.length > 0
         ? `약점 조합(${topWeakList.map(getWeakAreaLabel).join(" + ")}) · #${generatedCounter}`
         : `1·2·3교시 복합출제 #${generatedCounter} (${sideWord}·${oppWord} / ${vCondLabel})`,
@@ -1242,7 +2061,7 @@
       ? `✨ 새 복합과제 생성 [${badgeTags.join(" · ")} 제약 포함]`
       : topWeakList.length > 0
       ? `🎯 약점 조합(${topWeakList.map(getWeakAreaLabel).join(" + ")}) 집중 과제 생성`
-      : `새 1·2·3교시 복합과제 생성: ${newStage.title}`;
+      : `새 1·2·3교시 복합과제 생성: ${pickedName}`;
     showToast(toastMsg);
   }
 
@@ -1254,13 +2073,13 @@
     },
     stage_02_courtyard: {
       1: { text: "1F 조건: 남측에 1층 진입 로비(E)를 배치하고 보호수목 주변 외부공간(G)을 4칸 이상 확보합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") && countGardenCells(g) >= 4 },
-      2: { text: "2F 조건: 2층에 메인(M) 6칸 이상과 북측 코어(S) 2칸 이상을 배치해 중정을 감쌉니다.", check: (g) => countZoneOnFloor(g, 1, "main") >= 6 && countZoneOnFloor(g, 1, "sub") >= 2 },
-      3: { text: "3F 조건: 중정 채광 확보를 위해 3층은 증축하지 않습니다(0칸).", check: (g) => countBuiltOnFloor(g, 2) === 0 }
+      2: { text: "2F 조건: 2층에 메인(M) 6칸 이상과 북측 코어(S) 2칸 이상을 배치해 내부 외부공간을 감쌉니다.", check: (g) => countZoneOnFloor(g, 1, "main") >= 6 && countZoneOnFloor(g, 1, "sub") >= 2 },
+      3: { text: "3F 조건: 채광 확보를 위해 3층은 증축하지 않습니다(0칸).", check: (g) => countBuiltOnFloor(g, 2) === 0 }
     },
     stage_03_core: {
       1: { text: "1F 조건: 중앙부에 진입 로비(E)를 배치하고 남측 완충정원(G)과 연계합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") },
       2: { text: "2F 조건: 중앙 코어(S)를 2층까지 형성해 수직 동선 허브를 구축합니다.", check: (g) => hasZoneOnFloor(g, 1, "sub") },
-      3: { text: "3F 조건: 3층 메인 작업실(M)을 6칸 이상 확보해 중앙 코어를 감싸도록 계획합니다.", check: (g) => countZoneOnFloor(g, 2, "main") >= 6 }
+      3: { text: "3F 조건: 3층 메인 작업실(M)을 6칸 이상 확보해 지원 영역을 감싸도록 계획합니다.", check: (g) => countZoneOnFloor(g, 2, "main") >= 6 }
     },
     stage_04_separation: {
       1: { text: "1F 조건: 1층에 남측 진입 로비(E)와 북측 관리·지원(S)을 분리 배치하되 서로 맞닿지 않게 합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") && hasZoneOnFloor(g, 0, "sub") && !zonesTouch(g, "entry", "sub") },
@@ -1269,12 +2088,12 @@
     },
     stage_05_pilotis: {
       1: { text: "1F 조건: 1층 중앙부에 진입 로비(E)를 두어 저층 개방성과 동·서 연계를 확보합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") },
-      2: { text: "2F 조건: 2층 양익 매스 또는 코어 연결부를 4칸 이상 이어 상부 매스를 지지합니다.", check: (g) => countBuiltOnFloor(g, 1) >= 4 },
+      2: { text: "2F 조건: 2층 좌우 매스 또는 코어 연결부를 4칸 이상 이어 상부 매스를 지지합니다.", check: (g) => countBuiltOnFloor(g, 1) >= 4 },
       3: { text: "3F 조건: 3층에 북측 코어(S)와 동·서 메인(M)을 6칸 이상 배치해 수변 조망 매스를 완성합니다.", check: (g) => countZoneOnFloor(g, 2, "main") >= 6 && hasZoneOnFloor(g, 2, "sub") }
     },
     stage_06_dual_court: {
-      1: { text: "1F 조건: 남측 진입부 1층에 로비(E)를 배치하고 전·후면 이중 외부공간(G)을 확보합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") && countGardenCells(g) >= 4 },
-      2: { text: "2F 조건: 2층 좌·우 날개에 메인(M)을 4칸 이상 배치해 내부 중정을 감쌉니다.", check: (g) => countZoneOnFloor(g, 1, "main") >= 4 },
+      1: { text: "1F 조건: 남측 진입부 1층에 로비(E)를 배치하고 전·내부 외부공간(G)을 확보합니다.", check: (g) => hasZoneOnFloor(g, 0, "entry") && countGardenCells(g) >= 4 },
+      2: { text: "2F 조건: 2층 좌·우 날개에 메인(M)을 4칸 이상 배치해 내부 외부공간을 감쌉니다.", check: (g) => countZoneOnFloor(g, 1, "main") >= 4 },
       3: { text: "3F 조건: 북측 상부 3층에 메인(M)과 서브(S)를 배치해 남→북 단차 상승 단면을 완성합니다.", check: (g) => countBuiltOnFloor(g, 2) >= 4 && hasZoneOnFloor(g, 2, "sub") }
     }
   };
@@ -1379,7 +2198,7 @@
       const checked = evalResults ? evalResults.find((r) => r.floor === fNum) : null;
       const statusIcon = checked ? (checked.passed ? "✓" : "✕") : "•";
       const isSelected = activeFloor === fNum;
-      return `<div style="flex:1; min-width:170px; padding:5px 7px; border-radius:6px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
+      return `<div style="flex:1; min-width:170px; padding:5px 7px; border-radius:7px; border:1px solid ${isSelected ? "var(--accent)" : "var(--line)"}; background:${checked ? (checked.passed ? "#f0fdf4" : "#fef2f2") : "#fff"};">
         <div style="font-weight:700; color:${checked ? (checked.passed ? "#166534" : "#991b1b") : "var(--ink)"};">${statusIcon} ${fNum}F 개별 조건${isSelected ? " [선택중]" : ""}</div>
         <div style="color:var(--ink-muted); margin-top:2px;">${formatHintByMode(rule.text.replace(/^\dF 조건:\s*/, ""))}</div>
       </div>`;
@@ -1619,7 +2438,7 @@
 
     const lines = st.baseHints.map((txt) => `<div>• ${formatHintByMode(txt)}</div>`);
     for (let i = 0; i < unlockedExtraHints; i++) {
-      lines.push(`<div style="color:var(--accent-dark); font-weight:700;">• [보충] ${formatHintByMode(st.extraHints[i])}</div>`);
+      lines.push(`<div style="color:var(--accent-hover); font-weight:700;">• [보충] ${formatHintByMode(st.extraHints[i])}</div>`);
     }
     bodyEl.innerHTML = lines.join("");
   }
@@ -1655,15 +2474,15 @@
     ctxEl.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const w = rect.width || 320;
-    const h = rect.height || 118;
+    const h = rect.height || 126;
     ctxEl.clearRect(0, 0, w, h);
 
     const groundY = h - 20;
     const padX = 12;
     const stepW = (w - padX * 2) / GRID_SIZE;
-    const floorH = Math.max(15, Math.floor((h - 32) / 3));
+    const floorH = Math.max(16, Math.floor((h - 32) / 3));
 
-    ctxEl.strokeStyle = "#1e2229";
+    ctxEl.strokeStyle = "#1b2028";
     ctxEl.lineWidth = 1.5;
     ctxEl.beginPath();
     ctxEl.moveTo(padX - 4, groundY);
@@ -1680,10 +2499,10 @@
     const zoneSet = new Set();
 
     const fillMap = {
-      entry: "#e89b3c",
-      main: "#3b6ea5",
-      sub: "#6b7280",
-      garden: "#68ba84"
+      entry: "#eb9e38",
+      main: "#366ca8",
+      sub: "#666e7c",
+      garden: "#60b67e"
     };
 
     for (let i = 0; i < GRID_SIZE; i++) {
@@ -1696,7 +2515,7 @@
       const key = `${y},${x}`;
 
       if (restrictedSet.has(key)) {
-        ctxEl.fillStyle = "rgba(200, 90, 50, 0.14)";
+        ctxEl.fillStyle = "rgba(198, 40, 40, 0.14)";
         ctxEl.fillRect(x0, groundY - 8, bw, 8);
       }
       if (pondSet.has(key)) {
@@ -1711,7 +2530,7 @@
         ctxEl.moveTo(tx, groundY);
         ctxEl.lineTo(tx, groundY - 13);
         ctxEl.stroke();
-        ctxEl.fillStyle = "#2a7b5c";
+        ctxEl.fillStyle = "#1f7a56";
         ctxEl.beginPath();
         ctxEl.arc(tx, groundY - 17, 6.5, 0, Math.PI * 2);
         ctxEl.fill();
@@ -1725,19 +2544,19 @@
           if (!z) continue;
           zoneSet.add(z);
           const by = groundY - (f + 1) * floorH;
-          ctxEl.fillStyle = fillMap[z] || "#3b6ea5";
+          ctxEl.fillStyle = fillMap[z] || "#366ca8";
           ctxEl.fillRect(x0, by, bw, floorH - 2);
-          ctxEl.strokeStyle = "#1e2229";
+          ctxEl.strokeStyle = "#1b2028";
           ctxEl.lineWidth = 1;
           ctxEl.strokeRect(x0, by, bw, floorH - 2);
         }
       } else if (cell.garden && !pondSet.has(key)) {
         zoneSet.add("garden");
-        ctxEl.fillStyle = "#68ba84";
+        ctxEl.fillStyle = "#60b67e";
         ctxEl.fillRect(x0, groundY - 6, bw, 6);
       }
 
-      ctxEl.fillStyle = "#5b626e";
+      ctxEl.fillStyle = "#5a6270";
       ctxEl.font = "9px sans-serif";
       ctxEl.textAlign = "center";
       const axisTag = sectionAxis === "row" ? `X${i}` : `Y${i}`;
@@ -1787,10 +2606,10 @@
 
     if (pts.length >= 2) {
       const polyPts = pts.map((p) => `${p.x * 100 + 50},${p.y * 100 + 50}`).join(" ");
-      html += `<polyline points="${polyPts}" fill="none" stroke="#1e2229" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>`;
+      html += `<polyline points="${polyPts}" fill="none" stroke="#1b2028" stroke-width="5" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>`;
       pts.forEach((p, idx) => {
         const px = p.x * 100 + 50, py = p.y * 100 + 50;
-        const fill = idx === 0 ? "#e89b3c" : idx === pts.length - 1 ? "#2a7b5c" : "#3b6ea5";
+        const fill = idx === 0 ? "#eb9e38" : idx === pts.length - 1 ? "#1f7a56" : "#366ca8";
         html += `<circle cx="${px}" cy="${py}" r="14" fill="${fill}" stroke="#ffffff" stroke-width="3"/>`;
       });
     }
@@ -1931,7 +2750,7 @@
         <td>${rankFor(e.stars)}</td>
         <td>★ ${e.stars}</td>
         <td>${e.avg > 0 ? e.avg + "%" : "-"}</td>
-        <td>${e.source === "code" ? `<button type="button" class="lb-del-btn" data-del-idx="${e.rivalIdx}" title="기록 삭제">×</button>` : ""}</td>
+        <td>${e.source === "code" ? `<button type="button" class="lb-del-btn" data-del-idx="${e.rivalIdx}" title="기록 삭제" style="min-height:28px; padding:2px 6px;">×</button>` : ""}</td>
       </tr>
     `).join("");
 
@@ -1989,13 +2808,13 @@
 
     const list = stageSnapshots[st.id] || [];
     if (list.length === 0) {
-      snapListEl.innerHTML = `<span style="font-size:10.5px; color:var(--ink-muted);">저장된 도면 스냅샷이 없습니다.</span>`;
+      snapListEl.innerHTML = `<span style="font-size:11px; color:var(--ink-muted);">저장된 도면 스냅샷이 없습니다.</span>`;
       return;
     }
     snapListEl.innerHTML = list.map((snap, i) => `
       <span class="snap-chip" data-snap-idx="${i}">
         📐 ${escapeHtml(snap.label)}
-        <button type="button" data-del-snap="${i}" style="border:none;background:none;color:var(--ink-muted);cursor:pointer;padding:0 2px;">×</button>
+        <button type="button" data-del-snap="${i}" style="border:none;background:none;color:var(--ink-muted);cursor:pointer;padding:0 2px;min-height:20px;">×</button>
       </span>
     `).join("");
 
@@ -2097,56 +2916,56 @@
     const { lawViolations, natureViolations } = countSiteViolations(st, gridState);
     const badge = document.getElementById("lawViolationBadge");
     if (natureViolations > 0) {
-      badge.textContent = `⚠️ 수목/연못 침범 ${natureViolations}칸`;
-      badge.style.color = "#c82d2d";
+      badge.textContent = `수목/연못 침범 ${natureViolations}칸`;
+      badge.style.color = "var(--danger)";
     } else if (lawViolations > 0) {
-      badge.textContent = `⚠️ 법규위반 ${lawViolations}칸`;
-      badge.style.color = "#c82d2d";
+      badge.textContent = `법규위반 ${lawViolations}칸`;
+      badge.style.color = "var(--danger)";
     } else if (footprint > maxFp) {
-      badge.textContent = `⚠️ 건폐초과 (+${footprint - maxFp}칸)`;
-      badge.style.color = "#c82d2d";
+      badge.textContent = `건폐초과 +${footprint - maxFp}칸`;
+      badge.style.color = "var(--danger)";
     } else {
-      badge.textContent = "법규·현장 준수 중";
+      badge.textContent = "법규·현장 준수";
       badge.style.color = "var(--success)";
     }
   }
 
   function renderCharacter(mood = "idle") {
     const cfg = CHARACTER_STYLES[currentStageIdx % CHARACTER_STYLES.length];
-    moodChipEl.className = "mood-chip";
+    moodChipEl.className = "pill mood-chip";
     if (mood === "happy") { moodChipEl.textContent = "복합 합격!"; moodChipEl.classList.add("happy"); }
     else if (mood === "thinking") { moodChipEl.textContent = "보완 필요"; moodChipEl.classList.add("thinking"); }
     else if (mood === "hint") { moodChipEl.textContent = "지문 보충"; }
     else { moodChipEl.textContent = "검토 대기"; }
 
     const eyesSvg = mood === "happy"
-      ? `<path d="M26 39 Q30 34 34 39" stroke="#1e2229" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M46 39 Q50 34 54 39" stroke="#1e2229" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+      ? `<path d="M26 39 Q30 34 34 39" stroke="#1b2028" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M46 39 Q50 34 54 39" stroke="#1b2028" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
       : mood === "thinking"
-      ? `<line x1="25" y1="36" x2="34" y2="39" stroke="#1e2229" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="40" r="2.3" fill="#1e2229"/><line x1="55" y1="36" x2="46" y2="39" stroke="#1e2229" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="40" r="2.3" fill="#1e2229"/>`
-      : `<circle cx="30" cy="39" r="2.6" fill="#1e2229"/><circle cx="50" cy="39" r="2.6" fill="#1e2229"/>`;
+      ? `<line x1="25" y1="36" x2="34" y2="39" stroke="#1b2028" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="40" r="2.3" fill="#1b2028"/><line x1="55" y1="36" x2="46" y2="39" stroke="#1b2028" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="40" r="2.3" fill="#1b2028"/>`
+      : `<circle cx="30" cy="39" r="2.6" fill="#1b2028"/><circle cx="50" cy="39" r="2.6" fill="#1b2028"/>`;
 
     const mouthSvg = mood === "happy"
-      ? `<path d="M32 49 Q40 58 48 49 Z" fill="#c85a32" stroke="#1e2229" stroke-width="1.8"/>`
+      ? `<path d="M32 49 Q40 58 48 49 Z" fill="#c45229" stroke="#1b2028" stroke-width="1.8"/>`
       : mood === "thinking"
-      ? `<path d="M34 52 Q40 48 46 52" stroke="#1e2229" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      ? `<path d="M34 52 Q40 48 46 52" stroke="#1b2028" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
       : mood === "hint"
-      ? `<circle cx="40" cy="51" r="3.2" fill="#e89b3c" stroke="#1e2229" stroke-width="1.6"/>`
-      : `<path d="M34 50 Q40 55 46 50" stroke="#1e2229" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+      ? `<circle cx="40" cy="51" r="3.2" fill="#eb9e38" stroke="#1b2028" stroke-width="1.6"/>`
+      : `<path d="M34 50 Q40 55 46 50" stroke="#1b2028" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
 
     const glassesSvg = cfg.glasses
-      ? `<rect x="23" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1e2229" stroke-width="2"/><rect x="43" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1e2229" stroke-width="2"/><line x1="37" y1="39" x2="43" y2="39" stroke="#1e2229" stroke-width="2"/>`
+      ? `<rect x="23" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1b2028" stroke-width="2"/><rect x="43" y="34" width="14" height="10" rx="2.5" fill="rgba(255,255,255,0.35)" stroke="#1b2028" stroke-width="2"/><line x1="37" y1="39" x2="43" y2="39" stroke="#1b2028" stroke-width="2"/>`
       : "";
 
     const bunSvg = cfg.style === "bun"
-      ? `<circle cx="40" cy="11" r="7" fill="${cfg.hair}" stroke="#1e2229" stroke-width="2"/>`
+      ? `<circle cx="40" cy="11" r="7" fill="${cfg.hair}" stroke="#1b2028" stroke-width="2"/>`
       : "";
 
     clientSvgEl.innerHTML = `
       ${bunSvg}
-      <path d="M16 84 C16 67, 26 62, 40 62 C54 62, 64 67, 64 84 Z" fill="${cfg.shirt}" stroke="#1e2229" stroke-width="2.2"/>
-      <polygon points="37,63 43,63 40,76" fill="#fffdf9" stroke="#1e2229" stroke-width="1.5"/>
-      <rect x="22" y="22" width="36" height="36" rx="15" fill="#f7d5b8" stroke="#1e2229" stroke-width="2.2"/>
-      <path d="M21 35 C21 17, 59 17, 59 35 C56 27, 46 25, 40 27 C33 25, 24 27, 21 35 Z" fill="${cfg.hair}" stroke="#1e2229" stroke-width="2"/>
+      <path d="M16 84 C16 67, 26 62, 40 62 C54 62, 64 67, 64 84 Z" fill="${cfg.shirt}" stroke="#1b2028" stroke-width="2.2"/>
+      <polygon points="37,63 43,63 40,76" fill="#fffdf9" stroke="#1b2028" stroke-width="1.5"/>
+      <rect x="22" y="22" width="36" height="36" rx="15" fill="#f7d5b8" stroke="#1b2028" stroke-width="2.2"/>
+      <path d="M21 35 C21 17, 59 17, 59 35 C56 27, 46 25, 40 27 C33 25, 24 27, 21 35 Z" fill="${cfg.hair}" stroke="#1b2028" stroke-width="2"/>
       ${eyesSvg}${glassesSvg}${mouthSvg}
     `;
 
@@ -2161,7 +2980,8 @@
       const opt = document.createElement("option");
       opt.value = idx;
       const stars = starsFor(bestScores[st.id]);
-      opt.textContent = st.title + (stars ? " " + "★".repeat(stars) : "");
+      const isCleared = stars > 0;
+      opt.textContent = getDisplayTitle(st, idx, isCleared) + (stars ? " " + "★".repeat(stars) : "");
       stageSelect.appendChild(opt);
     });
     updateRank();
@@ -2171,6 +2991,16 @@
     document.getElementById("trustHearts").innerHTML = Array.from({ length: MAX_TRUST }, (_, i) =>
       i < trust ? "♥" : `<span class="lost">♥</span>`
     ).join("");
+  }
+
+  function refreshStageHeaderLabels() {
+    const st = STAGES[currentStageIdx];
+    const isCleared = starsFor(bestScores[st.id]) > 0 || stageSolved;
+    typologyPillEl.textContent = getDisplayTypology(st, isCleared);
+    typologyPillEl.className = isCleared ? "pill cleared" : "pill blind-badge";
+    clientNameEl.textContent = st.client;
+    initStageSelect();
+    stageSelect.value = currentStageIdx;
   }
 
   function loadStage(idx) {
@@ -2191,14 +3021,15 @@
     updatePeekButton();
     updatePassTargetUI();
     document.getElementById("feedbackList").innerHTML = "";
+    const revealedBox = document.getElementById("revealedTypologyBox");
+    if (revealedBox) revealedBox.style.display = "none";
 
     const st = STAGES[idx];
-    typologyPillEl.textContent = st.typology;
-    clientNameEl.textContent = st.client;
+    refreshStageHeaderLabels();
     document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(st.lawNote)}`;
     clientCommentEl.textContent = trackMode === "nonmajor"
-      ? "빗금·보호수목·연못을 피하고, 각 층(1F~3F)과 외부공간을 배치해 제출해 보세요!"
-      : "1교시 법규·현장 보존, 2교시 배치·동선, 3교시 층별 매스·단면 조건을 종합해 계획해 주세요!";
+      ? "빗금·보호수목·연못을 피하고, 지문 조건에 맞춰 각 층(1F~3F)과 외부공간을 배치해 제출해 보세요!"
+      : "지문의 1교시 법규·현장, 2교시 배치·동선, 3교시 매스·단면 조건만을 근거로 배치 형태를 추론해 계획하세요!";
     praiseBadgesEl.innerHTML = "";
     currentScoreEl.textContent = "0%";
     scorePillEl.classList.remove("cleared");
@@ -2224,7 +3055,7 @@
     const st = STAGES[currentStageIdx];
     const passLine = getPassThreshold();
     const best = bestScores[st.id];
-    stageClearedBadgeEl.textContent = best >= passLine ? `최고 기록 ${best}% (합격)` : best ? `최고 기록 ${best}%` : "";
+    stageClearedBadgeEl.textContent = best >= passLine ? `최고 ${best}% (합격)` : best ? `최고 ${best}%` : `합격선 ${passLine}%`;
   }
 
   function buildGridDOM() {
@@ -2267,7 +3098,7 @@
     planGridEl.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
-  const DOT_COLORS = { entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+  const DOT_COLORS = { entry: "#eb9e38", main: "#366ca8", sub: "#666e7c", garden: "#4c9a68" };
 
   function applyCellPaint(y, x) {
     const key = y * GRID_SIZE + x;
@@ -2321,7 +3152,7 @@
     drawSectionView();
   }
 
-  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", garden: "중정" };
+  const ZONE_SHORT = { empty: "", entry: "로비", main: "메인", sub: "서브", garden: "정원" };
 
   function renderGrid() {
     const st = STAGES[currentStageIdx];
@@ -2506,7 +3337,7 @@
     }, 2500);
   }
 
-  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", garden: "중정/외부공간이" };
+  const ZONE_SUBJ = { entry: "진입/로비가", main: "메인 공간이", sub: "서브/코어가", garden: "정원/외부공간이" };
 
   function buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, subSeparatedFromEntry) {
     const tips = [];
@@ -2574,7 +3405,8 @@
     if (pBuild === 0) {
       renderCharacter("thinking");
       clientCommentEl.textContent = "대지 위에 계획된 매스가 없습니다. 층별 그리드에서 먼저 배치해 주세요.";
-      switchTab("client");
+      if (isMobileViewport()) setMobileView("client");
+      else switchTab("client");
       return;
     }
 
@@ -2699,6 +3531,7 @@
     praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
 
     const feedbackEl = document.getElementById("feedbackList");
+    const revealedBox = document.getElementById("revealedTypologyBox");
 
     if (finalScore >= passLine) {
       stageSolved = true;
@@ -2707,6 +3540,11 @@
       sfxSubmit(true);
       scorePillEl.classList.add("cleared");
       renderCharacter("happy");
+      refreshStageHeaderLabels();
+      if (revealedBox) {
+        revealedBox.style.display = "block";
+        revealedBox.textContent = `🔓 출제 의도 및 배치 유형 공개: ${st.typology}`;
+      }
       const stars = starsFor(finalScore);
       clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "1·2·3교시 복합"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
       if (!bestScores[st.id] || finalScore > bestScores[st.id]) {
@@ -2714,8 +3552,7 @@
         bestScores[st.id] = finalScore;
         storageSet("arch_mock_scores", bestScores);
         saveOnlineRecord().then(() => refreshOnlineLeaderboard()).catch(() => {});
-        initStageSelect();
-        stageSelect.value = currentStageIdx;
+        refreshStageHeaderLabels();
         updateClearedBadge();
         const newRank = rankFor(totalStars());
         if (newRank !== prevRank) setTimeout(() => showToast(`🎉 직급 승진! ${prevRank} → ${newRank}`), 900);
@@ -2764,7 +3601,8 @@
       }
     }
 
-    switchTab("client");
+    if (isMobileViewport()) setMobileView("client");
+    else switchTab("client");
   }
 
   const signCanvas = document.getElementById("signCanvas");
@@ -2781,7 +3619,7 @@
     signCanvas.width = Math.max(240, rect.width) * dpr;
     signCanvas.height = 106 * dpr;
     sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    sCtx.strokeStyle = "#1e2229";
+    sCtx.strokeStyle = "#1b2028";
     sCtx.lineWidth = 2.4;
     sCtx.lineCap = "round";
     sCtx.lineJoin = "round";
@@ -2836,13 +3674,14 @@
   signCanvas.addEventListener("pointercancel", endSigning);
   document.getElementById("clearSignBtn").addEventListener("click", resetSignaturePad);
 
-  const MINI_COLORS = { empty: "transparent", entry: "#e89b3c", main: "#3b6ea5", sub: "#6b7280", garden: "#4c9a68" };
+  const MINI_COLORS = { empty: "transparent", entry: "#eb9e38", main: "#366ca8", sub: "#666e7c", garden: "#4c9a68" };
   function miniGridHTML(cells) {
     return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone] || "transparent"}">${c.height > 0 ? c.height : ""}</div>`).join("");
   }
 
   function openContractModal(st, score, s1, s2, s3) {
     const passLine = getPassThreshold();
+    document.getElementById("winTypologyBadge").textContent = `🔓 공개된 출제 유형: ${st.typology}`;
     document.getElementById("winTitle").textContent = st.title;
     document.getElementById("winDesc").textContent = formatHintByMode(st.revealSummary);
     document.getElementById("winScoreSummary").innerHTML =
@@ -2880,7 +3719,7 @@
     const rect = canvas.getBoundingClientRect();
     const fallbackRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 };
     const w = rect.width || fallbackRect.width;
-    const h = rect.height || 280;
+    const h = rect.height || 300;
     if (w <= 0 || h <= 0) return;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.max(100, Math.round(w * dpr));
@@ -2906,7 +3745,7 @@
     const rect = canvas.getBoundingClientRect();
     const parentRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 0, height: 0 };
     const w = rect.width || parentRect.width;
-    const h = rect.height || 280;
+    const h = rect.height || 300;
     if (w <= 0 || h <= 0) return;
 
     const dpr = window.devicePixelRatio || 1;
@@ -2941,7 +3780,7 @@
             project3D(wx + s, wy - s, 0.002, cx, cy, scale),
             project3D(wx + s, wy + s, 0.002, cx, cy, scale),
             project3D(wx - s, wy + s, 0.002, cx, cy, scale)
-          ], "rgba(200, 90, 50, 0.16)", "rgba(200, 90, 50, 0.45)");
+          ], "rgba(198, 40, 40, 0.16)", "rgba(198, 40, 40, 0.45)");
         }
         if (pondSet.has(key)) {
           drawPoly([
@@ -3002,7 +3841,7 @@
           project3D(wx + 0.42, wy - 0.42, 0.01, cx, cy, scale),
           project3D(wx + 0.42, wy + 0.42, 0.01, cx, cy, scale),
           project3D(wx - 0.42, wy + 0.42, 0.01, cx, cy, scale)
-        ], "#78c694", "#2a7b5c");
+        ], "#78c694", "#1f7a56");
 
         const trunkTop = project3D(wx, wy, 0.58, cx, cy, scale), trunkBot = project3D(wx, wy, 0.02, cx, cy, scale);
         ctx.strokeStyle = "#4e331f";
@@ -3010,7 +3849,7 @@
         ctx.beginPath(); ctx.moveTo(trunkBot.x, trunkBot.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
 
         const crownCenter = project3D(wx, wy, 0.84, cx, cy, scale);
-        ctx.fillStyle = "#237846"; ctx.strokeStyle = "#1e2229"; ctx.lineWidth = 1.1;
+        ctx.fillStyle = "#237846"; ctx.strokeStyle = "#1b2028"; ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.arc(crownCenter.x, crownCenter.y, Math.max(5, scale * 0.36), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         return;
       }
@@ -3023,7 +3862,7 @@
         project3D(wx + s + shShiftX, wy - s + shShiftY, 0.01, cx, cy, scale),
         project3D(wx + s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale),
         project3D(wx - s + shShiftX, wy + s + shShiftY, 0.01, cx, cy, scale)
-      ], "rgba(30, 34, 41, 0.14)", "transparent");
+      ], "rgba(27, 32, 40, 0.14)", "transparent");
 
       if (zone === "garden") {
         const hVal = 0.07;
@@ -3041,7 +3880,7 @@
         ctx.beginPath(); ctx.moveTo(trunkBot.x, trunkBot.y); ctx.lineTo(trunkTop.x, trunkTop.y); ctx.stroke();
 
         const crownCenter = project3D(wx, wy, 0.48, cx, cy, scale);
-        ctx.fillStyle = "#3b8c58"; ctx.strokeStyle = "#1e2229"; ctx.lineWidth = 0.8;
+        ctx.fillStyle = "#3b8c58"; ctx.strokeStyle = "#1b2028"; ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.arc(crownCenter.x, crownCenter.y, Math.max(3, scale * 0.22), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         return;
       }
@@ -3083,7 +3922,7 @@
           const isEntryDoor = fz === "entry" && fl === 1;
           const wBot = isEntryDoor ? 0.02 : z0 + 0.16;
           const wTop = isEntryDoor ? z1 - 0.18 : z1 - 0.12;
-          drawPoly([makeWallPt(f.dir, -0.22, wBot), makeWallPt(f.dir, 0.22, wBot), makeWallPt(f.dir, 0.22, wTop), makeWallPt(f.dir, -0.22, wTop)], isEntryDoor ? "#2c241d" : fc.win, "rgba(30,34,41,0.45)");
+          drawPoly([makeWallPt(f.dir, -0.22, wBot), makeWallPt(f.dir, 0.22, wBot), makeWallPt(f.dir, 0.22, wTop), makeWallPt(f.dir, -0.22, wTop)], isEntryDoor ? "#2c241d" : fc.win, "rgba(27,32,40,0.45)");
         });
 
         if (fl === 3 || !floors[fl]) {
@@ -3099,7 +3938,7 @@
           project3D(p.x - half + 0.5, p.y - half + 0.5, 0.9, cx, cy, scale)
         );
         ctx.save();
-        ctx.strokeStyle = "#c85a32";
+        ctx.strokeStyle = "#c45229";
         ctx.lineWidth = 2.4;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
@@ -3108,7 +3947,7 @@
         ctx.stroke();
         ctx.setLineDash([]);
         projPts.forEach((pt) => {
-          ctx.fillStyle = "#c85a32";
+          ctx.fillStyle = "#c45229";
           ctx.strokeStyle = "#fff";
           ctx.lineWidth = 1.5;
           ctx.beginPath();
@@ -3136,7 +3975,7 @@
   let particles = [], confettiAnimId = null;
   function launchConfetti() {
     confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
-    const palette = ["#c85a32", "#3b6ea5", "#2a7b5c", "#e89b3c", "#6b7280"];
+    const palette = ["#c45229", "#366ca8", "#1f7a56", "#eb9e38", "#666e7c"];
     particles = Array.from({ length: 70 }, () => ({
       x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 120,
       w: 6 + Math.random() * 6, h: 4 + Math.random() * 6,
@@ -3221,6 +4060,26 @@
   }, { passive: false });
   canvas.addEventListener("touchend", () => { pinchDist = 0; });
 
+  /* 모바일 하단 내비게이션 연결 */
+  document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setMobileView(btn.dataset.mview);
+    });
+  });
+
+  /* 유형 블라인드 모드 토글 */
+  document.getElementById("blindTypologyBtn").addEventListener("click", () => {
+    blindTypologyMode = !blindTypologyMode;
+    storageSet("arch_mock_blind_typology", blindTypologyMode);
+    updateBlindTypologyButtonUI();
+    refreshStageHeaderLabels();
+    showToast(
+      blindTypologyMode
+        ? "🙈 실전 블라인드 모드: 배치 유형 힌트를 숨기고 지문 조건만 표시합니다."
+        : "👁️ 연습 표시 모드: 과제 유형 명칭을 함께 표시합니다."
+    );
+  });
+
   document.getElementById("landscapeModeBtn").addEventListener("click", () => {
     const nextMode = orientationMode === "landscape" ? "auto" : "landscape";
     applyOrientationMode(nextMode);
@@ -3248,7 +4107,11 @@
   });
 
   document.querySelectorAll(".quick-view-btn").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.jump));
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.jump;
+      if (isMobileViewport()) setMobileView(target);
+      else switchTab(target);
+    });
   });
 
   const trackModeSelect = document.getElementById("trackModeSelect");
@@ -3258,8 +4121,7 @@
     storageSet("arch_mock_track_mode", trackMode);
     updatePassTargetUI();
     updateClearedBadge();
-    initStageSelect();
-    stageSelect.value = currentStageIdx;
+    refreshStageHeaderLabels();
     document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(STAGES[currentStageIdx].lawNote)}`;
     renderHints();
     showToast(
@@ -3315,7 +4177,7 @@
 
   document.getElementById("toggle3DFlowBtn").addEventListener("click", (e) => {
     show3DFlow = !show3DFlow;
-    e.currentTarget.textContent = show3DFlow ? "3D 동선선 ON" : "3D 동선선 OFF";
+    e.currentTarget.textContent = show3DFlow ? "3D 동선 ON" : "3D 동선 OFF";
     e.currentTarget.classList.toggle("active-toggle", show3DFlow);
     draw3DMass();
   });
@@ -3499,9 +4361,9 @@
       tag: "트레이너 안내",
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
-        <li><strong>가로모드·세로모드 & 전체화면</strong>: 상단 버튼으로 3열 가로모드/단일열 세로모드 레이아웃과 전체화면을 전환할 수 있습니다.</li>
-        <li><strong>층별 개별 계획</strong>: '선택 층만 개별 배치' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 1층을 비우고 2·3층만 배치하면 공중 필로티·캔틸레버 매스가 만들어집니다.</li>
-        <li><strong>건축면적 vs 외부공간</strong>: 정원/중정(조경)은 건축면적에서 제외되어 외부공간 칸수로 별도 집계됩니다.</li>
+        <li><strong>유형 블라인드 모드(실전 기본)</strong>: 상단 배지와 제목에서 배치 형태 키워드를 가려 지문 독해만으로 형태를 추론하게 합니다. 채점 통과 후 출제 의도와 유형이 공개됩니다.</li>
+        <li><strong>모바일 하단 내비게이션 & 방향 전환</strong>: 스마트폰에서는 하단 바(도면 배치 / 과제 지문 / 3D 매스 / 검토 결과)와 가로·세로모드·전체화면 버튼으로 한 손 조작이 가능합니다.</li>
+        <li><strong>층별 개별 계획</strong>: '선택 층만 개별' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 정원/중정(조경)은 건축면적에서 제외됩니다.</li>
         <li><strong>실시간 오버레이 & 다중 단면</strong>: 동선선, 법규·단절 경고, A-A' / B-B' 단면 비교, 층별 평면 필터(1F만/2F만/3F만)를 활용할 수 있습니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
@@ -3521,6 +4383,7 @@
   });
 
   function handleViewportChange() {
+    setMobileView(currentMobileView);
     resizeCanvas();
     draw3DMass();
     drawSectionView();
@@ -3547,6 +4410,7 @@
   window.addEventListener("resize", handleViewportChange);
   window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
 
+  updateBlindTypologyButtonUI();
   applyOrientationMode(orientationMode);
   updateFullscreenButtonUI();
   updatePassTargetUI();
@@ -3554,9 +4418,11 @@
   buildGridDOM();
   initStageSelect();
   loadStage(0);
+  setMobileView("plan");
   resizeCanvas();
   draw3DMass();
   drawSectionView();
   </script>
 </body>
 </html>
+```
