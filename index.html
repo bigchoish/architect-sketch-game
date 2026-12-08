@@ -1801,6 +1801,7 @@
   let STAGES = [...BASE_STAGES, ...(Array.isArray(savedGeneratedStages) ? savedGeneratedStages.filter(isValidGeneratedStage) : [])];
   let generatedCounter = STAGES.filter((st) => st.isGenerated).length;
 
+  let weaknessStats = storageGet("arch_mock_weakness", {});
   let areaWeakness = storageGet("arch_mock_area_weakness", { law: 0, flow: 0, section: 0 });
 
   function getWeakAreaLabel(areaKey) {
@@ -1815,6 +1816,17 @@
       .filter(([, count]) => count > 0)
       .slice(0, 2)
       .map(([key]) => key);
+  }
+
+  function getStageRestrictedSet(st) {
+    const set = new Set();
+    (st.restrictedRows || []).forEach((r) => {
+      for (let x = 0; x < GRID_SIZE; x++) set.add(`${r},${x}`);
+    });
+    (st.restrictedCoords || []).forEach(([y, x]) => {
+      set.add(`${y},${x}`);
+    });
+    return set;
   }
 
   function generateRandomExamStage(preferWeakness = false) {
@@ -1860,7 +1872,6 @@
         }
       }
     }
-    
 
     const base = BASE_STAGES[templateIdx];
     let mirrorH = Math.random() < 0.5;
@@ -1938,13 +1949,15 @@
       return out;
     };
 
+    const topWeakList = preferWeakness ? getTopWeakAreas() : [];
     const newStage = {
       id: `gen_${Date.now()}_${generatedCounter}`,
       typology: `${base.typology.split("·")[0].trim()} · ${preferWeakness ? "약점집중" : "복합변형"}`,
       title: `${preferWeakness ? "약점#" : "복합#"}${generatedCounter}. ${pickedName}`,
-      client: preferWeakness && getTopWeakAreas().length > 0
-        ? `약점 조합(${getTopWeakAreas().map(getWeakAreaLabel).join(" + ")}) · #${generatedCounter}`
-        : `1·2·3교시 복합출제 #${generatedCounter} (${sideWord}·${oppWord} / ${vCondLabel})`,,
+      client: topWeakList.length > 0
+        ? `약점 조합(${topWeakList.map(getWeakAreaLabel).join(" + ")}) · #${generatedCounter}`
+        : `1·2·3교시 복합출제 #${generatedCounter} (${sideWord}·${oppWord} / ${vCondLabel})`,
+      lawNote: `${transformText(base.lawNote)}`,
       maxFootprint: base.maxFootprint || 18,
       restrictedRows: [],
       restrictedCoords: newRestrictedCoords,
@@ -1961,7 +1974,10 @@
     storageSet("arch_mock_generated_stages", STAGES.filter((stage) => stage.isGenerated));
     initStageSelect();
     loadStage(STAGES.length - 1);
-    showToast(`${preferWeakness ? "🎯 약점 유형 집중 과제" : "새 1·2·3교시 복합과제"} 생성: ${newStage.title}`);
+    const toastMsg = topWeakList.length > 0
+      ? `🎯 약점 조합(${topWeakList.map(getWeakAreaLabel).join(" + ")}) 집중 과제 생성`
+      : `${preferWeakness ? "🎯 약점 유형 집중 과제" : "새 1·2·3교시 복합과제"} 생성: ${newStage.title}`;
+    showToast(toastMsg);
   }
 
   function evaluateStageRule(st, grid) {
@@ -2114,6 +2130,16 @@
   function startStageTimer() {
     clearInterval(timerInterval);
     remainingSeconds = STAGE_TIME_LIMIT;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      if (stageSolved || trust <= 0) return;
+      remainingSeconds--;
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function resumeStageTimer() {
+    clearInterval(timerInterval);
     updateTimerDisplay();
     timerInterval = setInterval(() => {
       if (stageSolved || trust <= 0) return;
@@ -3034,7 +3060,7 @@
       }
       launchConfetti();
       openContractModal(st, finalScore, session1Score, session2Score, session3Score);
-      } else {
+    } else {
       weaknessStats[st.ruleType] = (weaknessStats[st.ruleType] || 0) + 1;
       storageSet("arch_mock_weakness", weaknessStats);
 
@@ -3048,9 +3074,6 @@
         areaWeakness.section = (areaWeakness.section || 0) + 1;
       }
       storageSet("arch_mock_area_weakness", areaWeakness);
-
-      scorePillEl.classList.remove("cleared");
-      storageSet("arch_mock_weakness", weaknessStats);
 
       scorePillEl.classList.remove("cleared");
       sfxSubmit(false);
@@ -3531,15 +3554,15 @@
   document.getElementById("peekBtn").addEventListener("click", startPeek);
 
   stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
-stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
   document.getElementById("closeModalBtn").addEventListener("click", () => {
     document.getElementById("winModal").classList.remove("open");
     if (stageSolved && trust > 0) {
       stageSolved = false;
-      startStageTimer();
+      resumeStageTimer();
       showToast("재제출 가능 상태로 전환되었습니다. 도면을 다듬고 다시 제출해 보세요!");
     }
   });
+
   nextStageBtn.addEventListener("click", () => {
     if (nextStageBtn.disabled) return;
     document.getElementById("winModal").classList.remove("open");
@@ -3602,9 +3625,9 @@ stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)))
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
         <li><strong>전공자 / 비전공자 모드</strong>: 상단에서 모드를 선택할 수 있습니다. 비전공자 모드에서는 용어 풀이와 쉬운 지문, 70% 합격 기준이 적용됩니다.</li>
-        <li><strong>1교시(법규·조건 준수)</strong>: 대지 위 빗금 제한구역 침범 금지 및 최대 건축면적 한도를 검증합니다.</li>
-        <li><strong>2교시(배치·동선·조경)</strong>: 주진입·보차/관리 동선 분리, 중정·외부공간 및 방위 조건을 채점합니다.</li>
-        <li><strong>3교시(매스·단면 위계)</strong>: 층고 위계, 단면도 뷰어, 수직 코어 집약을 3D 모형과 함께 검토합니다.</li>
+        <li><strong>약점 집중 출제</strong>: 제출 시 1교시(법규·건폐)·2교시(배치·동선)·3교시(매스·단면) 영역별 부족점을 누적해, 상위 1~2개 약점 영역을 조합한 과제를 출제합니다.</li>
+        <li><strong>도면 더 다듬기 후 재제출</strong>: 합격 후에도 모달에서 '도면 더 다듬기'를 누르면 수정 후 고득점(★★·★★★)에 재도전할 수 있습니다.</li>
+        <li><strong>1·2·3교시 통합 검토</strong>: 대지 제한구역·건폐 한도, 조닝·동선 연결 및 분리, 3D 매스·단면 위계를 동시에 평가합니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
     });
