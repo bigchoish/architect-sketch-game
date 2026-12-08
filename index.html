@@ -59,7 +59,6 @@
       padding-right: env(safe-area-inset-right);
     }
 
-    /* 상단 헤더 */
     .topbar {
       display: flex;
       align-items: center;
@@ -107,6 +106,12 @@
       cursor: pointer;
     }
 
+    button.active-mode {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+
     button.primary {
       background: var(--accent);
       color: #06131e;
@@ -119,7 +124,7 @@
       border-color: var(--ok);
     }
 
-    /* 메인 작업 영역: 세로모드 기본(상단 캔버스, 하단 패널) */
+    /* 세로모드 기본: 상단 캔버스, 하단 패널 */
     .workspace {
       width: 100%;
       height: 100%;
@@ -129,7 +134,7 @@
       grid-template-rows: 56% 44%;
     }
 
-    /* 가로모드: 좌측 캔버스, 우측 검증·조닝 패널 */
+    /* 가로모드: 좌측 캔버스, 우측 패널 */
     @media (orientation: landscape) {
       .workspace {
         grid-template-columns: 1.35fr 0.85fr;
@@ -164,7 +169,7 @@
     }
 
     .pill {
-      background: rgba(11, 16, 23, 0.82);
+      background: rgba(11, 16, 23, 0.84);
       border: 1px solid var(--line);
       padding: 4px 8px;
       border-radius: 6px;
@@ -202,6 +207,9 @@
       font-weight: 700;
       color: var(--accent);
       margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .brief-text {
@@ -225,11 +233,6 @@
       gap: 2px;
       text-align: left;
       padding: 8px;
-    }
-
-    .mass-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
     }
 
     .mass-sub {
@@ -267,7 +270,6 @@
       color: var(--muted);
     }
 
-    /* 시작 오버레이 */
     #start-overlay {
       position: fixed;
       inset: 0;
@@ -284,7 +286,7 @@
     }
 
     .start-box {
-      max-width: 420px;
+      max-width: 430px;
       width: 100%;
       background: var(--panel);
       border: 1px solid var(--line);
@@ -313,7 +315,7 @@
       <h1>건축사시험 계획 트레이너</h1>
       <p>
         가로·세로 전체화면 및 회전 자동 재배치를 지원합니다.<br />
-        대지 내 매스를 배치·드래그해 법규 한계와 동선·조닝 조건을 충족하세요.
+        보호수목·연못 회피, 매스 배치, 연결통로 동선 연계를 완성해 보세요.
       </p>
       <button id="btn-enter-start" class="primary" type="button" style="width:100%; padding:12px; font-size:14px;">
         전체화면으로 시작하기
@@ -329,6 +331,7 @@
       </div>
       <div class="controls">
         <select id="scenario-select" aria-label="과제 선택"></select>
+        <button id="btn-corridor-mode" type="button">연결통로: OFF</button>
         <button id="btn-fullscreen" type="button">전체화면</button>
         <button id="btn-clear" type="button">초기화</button>
         <button id="btn-submit" class="success" type="button">제출·기록</button>
@@ -340,6 +343,7 @@
         <canvas id="site-canvas"></canvas>
         <div class="hud-pill">
           <div class="pill" id="hud-bcr">건폐율: 0% / 한도 0%</div>
+          <div class="pill" id="hud-corridor">연결통로: 0개</div>
           <div class="pill" id="hud-score">적합도: 0점</div>
         </div>
       </section>
@@ -352,7 +356,10 @@
         </div>
 
         <div class="card">
-          <div class="card-title">실시간 법규·계획 검증</div>
+          <div class="card-title">
+            <span>실시간 법규·계획 검증</span>
+            <span id="corridor-hint" style="font-size:11px; color:var(--muted);"></span>
+          </div>
           <ul class="check-list" id="check-list"></ul>
         </div>
 
@@ -367,57 +374,68 @@
   <script>
     const SCENARIOS = [
       {
-        id: "1교시-가각조닝",
-        title: "1교시 · 교차로 대지 조닝 & 가각정리 회피",
-        desc: "남측·동측 도로 접면 및 모서리 가각정리 완충 구역을 피하면서 주동(공용/전용)과 주차·조경 코어를 배치하세요. (건폐율 50% 이하)",
+        id: "1교시-보호수목·연못·연결통로",
+        title: "1교시 · 보호수목·연못 회피 & 연결통로 계획",
+        desc: "보호수목과 연못(건축 불가 자산)을 피하면서 주동·공용동을 배치하고, 연결통로로 매스 간 동선을 1개 이상 연결하세요. (건폐율 50% 이하)",
         bcrLimit: 0.50,
         roadSides: ["south", "east"],
         cornerChamfer: true,
+        protectedTrees: [{ nx: 0.24, ny: 0.26, nr: 0.085, label: "보호수목(느티나무)" }],
+        ponds: [{ nx: 0.58, ny: 0.54, nw: 0.18, nh: 0.14, label: "생태연못" }],
         masses: [
-          { id: "main", name: "주동 매스", role: "quiet", w: 0.34, h: 0.24, color: "#38bdf8", area: 0.22 },
-          { id: "public", name: "공용·근생동", role: "road", w: 0.28, h: 0.18, color: "#a78bfa", area: 0.15 },
-          { id: "court", name: "중정·조경", role: "buffer", w: 0.24, h: 0.20, color: "#22c55e", area: 0.10 },
-          { id: "service", name: "하역·설비코어", role: "service", w: 0.18, h: 0.16, color: "#f59e0b", area: 0.08 }
+          { id: "main", name: "주동 매스", role: "quiet", w: 0.30, h: 0.22, color: "#38bdf8", area: 0.20 },
+          { id: "public", name: "공용·근생동", role: "road", w: 0.26, h: 0.17, color: "#a78bfa", area: 0.14 },
+          { id: "court", name: "중정·조경", role: "buffer", w: 0.22, h: 0.18, color: "#22c55e", area: 0.08 },
+          { id: "service", name: "하역·설비코어", role: "service", w: 0.17, h: 0.15, color: "#f59e0b", area: 0.06 }
         ]
       },
       {
-        id: "2교시-동선분리",
-        title: "2교시 · 관람객·관리동선 분리 계획",
-        desc: "전면 도로 측에 공용·전시 매스를 두고, 후면(북측)에 관리·설비 매스를 배치해 동선 교차를 줄이세요. (건폐율 45% 이하)",
+        id: "2교시-동선연계·수공간",
+        title: "2교시 · 관람·관리동선 분리 & 연결통로",
+        desc: "전면 도로 측 전시동과 후면 관리동을 배치한 뒤 연결통로로 연계하고, 보호수목과 연못 구역을 침범하지 마세요. (건폐율 45% 이하)",
         bcrLimit: 0.45,
         roadSides: ["south"],
         cornerChamfer: false,
+        protectedTrees: [{ nx: 0.72, ny: 0.25, nr: 0.08, label: "보호수목(소나무)" }],
+        ponds: [{ nx: 0.22, ny: 0.56, nw: 0.20, nh: 0.14, label: "조경연못" }],
         masses: [
-          { id: "exhibit", name: "전시·로비동", role: "road", w: 0.36, h: 0.20, color: "#38bdf8", area: 0.20 },
-          { id: "admin", name: "관리·연구동", role: "quiet", w: 0.30, h: 0.20, color: "#818cf8", area: 0.15 },
-          { id: "yard", name: "야외광장", role: "buffer", w: 0.26, h: 0.18, color: "#34d399", area: 0.09 },
-          { id: "mech", name: "기계·반입구", role: "service", w: 0.18, h: 0.16, color: "#fb923c", area: 0.07 }
+          { id: "exhibit", name: "전시·로비동", role: "road", w: 0.32, h: 0.18, color: "#38bdf8", area: 0.18 },
+          { id: "admin", name: "관리·연구동", role: "quiet", w: 0.28, h: 0.18, color: "#818cf8", area: 0.14 },
+          { id: "yard", name: "야외광장", role: "buffer", w: 0.24, h: 0.17, color: "#34d399", area: 0.08 },
+          { id: "mech", name: "기계·반입구", role: "service", w: 0.17, h: 0.15, color: "#fb923c", area: 0.05 }
         ]
       },
       {
-        id: "3교시-단지배치",
-        title: "3교시 · 일조·인동 및 완충녹지 배치",
-        desc: "남측 채광 확보를 위해 주동을 남측 편중 과밀 배치하지 않고, 완충조경과 서비스 코어를 균형 있게 배치하세요. (건폐율 40% 이하)",
+        id: "3교시-단지통합계획",
+        title: "3교시 · 단지 조닝·생태자산·연결통로 종합",
+        desc: "남측 채광과 보호수목·연못·가각정리 완충을 지키면서 매스를 배치하고 연결통로로 주요 동선을 연결하세요. (건폐율 40% 이하)",
         bcrLimit: 0.40,
         roadSides: ["west", "south"],
         cornerChamfer: true,
+        protectedTrees: [
+          { nx: 0.54, ny: 0.24, nr: 0.075, label: "보호수목 A" },
+          { nx: 0.25, ny: 0.68, nr: 0.07, label: "보호수목 B" }
+        ],
+        ponds: [{ nx: 0.56, ny: 0.56, nw: 0.17, nh: 0.13, label: "빗물·생태연못" }],
         masses: [
-          { id: "tower", name: "주요 주동", role: "quiet", w: 0.30, h: 0.22, color: "#38bdf8", area: 0.18 },
-          { id: "community", name: "커뮤니티동", role: "road", w: 0.24, h: 0.18, color: "#c084fc", area: 0.11 },
-          { id: "park", name: "생태·완충녹지", role: "buffer", w: 0.26, h: 0.20, color: "#22c55e", area: 0.08 },
-          { id: "core", name: "주차·폐기물코어", role: "service", w: 0.18, h: 0.15, color: "#f59e0b", area: 0.06 }
+          { id: "tower", name: "주요 주동", role: "quiet", w: 0.28, h: 0.20, color: "#38bdf8", area: 0.16 },
+          { id: "community", name: "커뮤니티동", role: "road", w: 0.24, h: 0.17, color: "#c084fc", area: 0.10 },
+          { id: "park", name: "생태·완충녹지", role: "buffer", w: 0.24, h: 0.18, color: "#22c55e", area: 0.07 },
+          { id: "core", name: "주차·폐기물코어", role: "service", w: 0.17, h: 0.15, color: "#f59e0b", area: 0.05 }
         ]
       }
     ];
 
     const state = {
       scenarioIndex: 0,
-      selectedTypeId: null,
       placed: [],
+      corridors: [], // [{ fromUid, toUid }]
+      corridorMode: false,
+      pendingCorridorFromUid: null,
       draggingId: null,
       dragOffset: { x: 0, y: 0 },
       siteRect: { x: 0, y: 0, w: 0, h: 0 },
-      ranking: JSON.parse(localStorage.getItem("arch_trainer_rank_v1") || "[]")
+      ranking: JSON.parse(localStorage.getItem("arch_trainer_rank_v2") || "[]")
     };
 
     const canvas = document.getElementById("site-canvas");
@@ -483,8 +501,10 @@
     function loadScenario(idx) {
       state.scenarioIndex = idx;
       state.placed = [];
-      state.selectedTypeId = currentScenario().masses[0].id;
+      state.corridors = [];
+      state.pendingCorridorFromUid = null;
       const sc = currentScenario();
+
       document.getElementById("brief-title").textContent = sc.title;
       document.getElementById("brief-desc").textContent = sc.desc;
 
@@ -493,16 +513,9 @@
       sc.masses.forEach((m) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "mass-btn" + (m.id === state.selectedTypeId ? " active" : "");
-        btn.dataset.typeId = m.id;
+        btn.className = "mass-btn";
         btn.innerHTML = `<span>${m.name}</span><span class="mass-sub">면적비 ${(m.area * 100).toFixed(0)}% · 탭해 추가</span>`;
-        btn.addEventListener("click", () => {
-          state.selectedTypeId = m.id;
-          document.querySelectorAll(".mass-btn").forEach((b) => {
-            b.classList.toggle("active", b.dataset.typeId === m.id);
-          });
-          addMass(m);
-        });
+        btn.addEventListener("click", () => addMass(m));
         palette.appendChild(btn);
       });
 
@@ -512,15 +525,15 @@
 
     function addMass(spec) {
       const idx = state.placed.length;
-      const nx = Math.min(0.82 - spec.w, 0.15 + (idx % 2) * 0.34);
-      const ny = Math.min(0.82 - spec.h, 0.16 + Math.floor(idx / 2) * 0.30);
+      const nx = Math.min(0.72, 0.08 + (idx % 2) * 0.34);
+      const ny = Math.min(0.72, 0.08 + Math.floor(idx / 2) * 0.34);
       state.placed.push({
         uid: `${spec.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         typeId: spec.id,
         name: spec.name,
         role: spec.role,
-        nx: Math.max(0.06, nx),
-        ny: Math.max(0.06, ny),
+        nx,
+        ny,
         nw: spec.w,
         nh: spec.h,
         color: spec.color,
@@ -557,13 +570,42 @@
       return (m.nx + m.nw > 0.84) && (m.ny + m.nh > 0.84);
     }
 
+    function hitsTree(m) {
+      const trees = currentScenario().protectedTrees || [];
+      return trees.some((t) => {
+        const closestX = Math.max(m.nx, Math.min(t.nx, m.nx + m.nw));
+        const closestY = Math.max(m.ny, Math.min(t.ny, m.ny + m.nh));
+        const dx = t.nx - closestX;
+        const dy = t.ny - closestY;
+        return (dx * dx + dy * dy) < (t.nr * t.nr);
+      });
+    }
+
+    function hitsPond(m) {
+      const ponds = currentScenario().ponds || [];
+      return ponds.some((p) => {
+        return (
+          m.nx < p.nx + p.nw &&
+          m.nx + m.nw > p.nx &&
+          m.ny < p.ny + p.nh &&
+          m.ny + m.nh > p.ny
+        );
+      });
+    }
+
+    function hasAssetConflict(m) {
+      return hitsChamferZone(m) || hitsTree(m) || hitsPond(m);
+    }
+
     function evaluatePlan() {
       const sc = currentScenario();
       const totalArea = state.placed.reduce((acc, m) => acc + m.area, 0);
       const bcrOk = totalArea <= sc.bcrLimit && state.placed.length > 0;
 
-      const chamferHit = state.placed.some(hitsChamferZone);
-      const chamferOk = !sc.cornerChamfer || !chamferHit;
+      const treeConflictCount = state.placed.filter(hitsTree).length;
+      const pondConflictCount = state.placed.filter(hitsPond).length;
+      const chamferConflictCount = state.placed.filter(hitsChamferZone).length;
+      const ecoOk = (treeConflictCount + pondConflictCount + chamferConflictCount) === 0;
 
       let overlapCount = 0;
       for (let i = 0; i < state.placed.length; i++) {
@@ -573,22 +615,35 @@
       }
       const overlapOk = overlapCount === 0;
 
+      const validCorridors = state.corridors.filter((c) => {
+        const a = state.placed.find((m) => m.uid === c.fromUid);
+        const b = state.placed.find((m) => m.uid === c.toUid);
+        return a && b && a.uid !== b.uid;
+      });
+      const corridorOk = validCorridors.length >= 1;
+
       const hasRoadMass = state.placed.some((m) => m.role === "road");
       const hasQuietMass = state.placed.some((m) => m.role === "quiet" && m.ny < 0.65);
       const zoningOk = hasRoadMass && hasQuietMass;
 
       let score = 0;
-      if (bcrOk) score += 30;
-      if (chamferOk) score += 25;
-      if (overlapOk) score += 25;
-      if (zoningOk) score += 20;
+      if (bcrOk) score += 25;
+      if (ecoOk) score += 25;
+      if (overlapOk) score += 20;
+      if (corridorOk) score += 15;
+      if (zoningOk) score += 15;
 
       return {
         totalArea,
         bcrOk,
-        chamferOk,
+        treeConflictCount,
+        pondConflictCount,
+        chamferConflictCount,
+        ecoOk,
         overlapCount,
         overlapOk,
+        validCorridors,
+        corridorOk,
         zoningOk,
         score
       };
@@ -600,18 +655,34 @@
 
       document.getElementById("hud-bcr").textContent =
         `건폐율: ${(res.totalArea * 100).toFixed(0)}% / 한도 ${(sc.bcrLimit * 100).toFixed(0)}%`;
+      document.getElementById("hud-corridor").textContent = `연결통로: ${res.validCorridors.length}개`;
       document.getElementById("hud-score").textContent = `적합도: ${res.score}점`;
+
+      const hintEl = document.getElementById("corridor-hint");
+      if (state.corridorMode) {
+        hintEl.textContent = state.pendingCorridorFromUid
+          ? "도착 매스를 탭하세요"
+          : "출발 매스를 탭하세요";
+        hintEl.style.color = "var(--warn)";
+      } else {
+        hintEl.textContent = "";
+      }
 
       const checks = [
         {
-          label: `건폐율 한도 (${(sc.bcrLimit * 100).toFixed(0)}% 이하)`,
+          label: `건폐율 (${(sc.bcrLimit * 100).toFixed(0)}% 이하)`,
           ok: res.bcrOk,
           text: res.bcrOk ? "적합" : "초과/미배치"
         },
         {
-          label: "가각정리 모서리 완충 회피",
-          ok: res.chamferOk,
-          text: res.chamferOk ? "양호" : "저촉"
+          label: "보호수목·연못·가각 회피",
+          ok: res.ecoOk,
+          text: res.ecoOk ? "안전" : `침범 ${res.treeConflictCount + res.pondConflictCount + res.chamferConflictCount}건`
+        },
+        {
+          label: "연결통로 동선 연계",
+          ok: res.corridorOk,
+          text: res.corridorOk ? `${res.validCorridors.length}개 연결` : "1개 이상 필요"
         },
         {
           label: "매스 간 중첩 여부",
@@ -619,7 +690,7 @@
           text: res.overlapOk ? "중첩 없음" : `${res.overlapCount}건 중첩`
         },
         {
-          label: "전면 공용·후면 정숙 조닝",
+          label: "공용·정숙 조닝",
           ok: res.zoningOk,
           text: res.zoningOk ? "확보" : "보완 필요"
         }
@@ -655,7 +726,7 @@
       if (sc.roadSides.includes("south")) {
         ctx.fillRect(s.x, s.y + s.h, s.w, 18);
         ctx.fillStyle = "#cbd5e1";
-        ctx.fillText("남측 도로", s.x + s.w / 2 - 20, s.y + s.h + 13);
+        ctx.fillText("남측 도로", s.x + s.w / 2 - 22, s.y + s.h + 13);
         ctx.fillStyle = "rgba(148, 163, 184, 0.16)";
       }
       if (sc.roadSides.includes("east")) {
@@ -665,28 +736,98 @@
         ctx.fillRect(s.x - 18, s.y, 18, s.h);
       }
 
-      // 가각정리 완충 구역 표시
+      // 가각정리 완충 구역
       if (sc.cornerChamfer) {
         ctx.save();
-        ctx.fillStyle = "rgba(239, 68, 68, 0.18)";
+        ctx.fillStyle = "rgba(239, 68, 68, 0.15)";
         ctx.strokeStyle = "rgba(239, 68, 68, 0.65)";
         ctx.setLineDash([4, 3]);
-        const cx = s.x + s.w * 0.84;
-        const cy = s.y + s.h * 0.84;
-        const cw = s.w * 0.16;
-        const ch = s.h * 0.16;
-        ctx.fillRect(cx, cy, cw, ch);
-        ctx.strokeRect(cx, cy, cw, ch);
+        ctx.fillRect(s.x + s.w * 0.84, s.y + s.h * 0.84, s.w * 0.16, s.h * 0.16);
+        ctx.strokeRect(s.x + s.w * 0.84, s.y + s.h * 0.84, s.w * 0.16, s.h * 0.16);
         ctx.restore();
       }
+
+      // 연못 (건축 불가 수공간)
+      (sc.ponds || []).forEach((p) => {
+        const px = s.x + p.nx * s.w;
+        const py = s.y + p.ny * s.h;
+        const pw = p.nw * s.w;
+        const ph = p.nh * s.h;
+
+        ctx.fillStyle = "rgba(14, 165, 233, 0.28)";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(px, py, pw, ph, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#bae6fd";
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText(p.label, px + 6, py + 14);
+      });
+
+      // 보호수목 (건축 불가 수목 자산)
+      (sc.protectedTrees || []).forEach((t) => {
+        const tx = s.x + t.nx * s.w;
+        const ty = s.y + t.ny * s.h;
+        const tr = t.nr * Math.min(s.w, s.h);
+
+        ctx.save();
+        ctx.fillStyle = "rgba(34, 197, 94, 0.22)";
+        ctx.strokeStyle = "#4ade80";
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#86efac";
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText(t.label, tx - tr + 2, ty + 4);
+      });
+
+      // 연결통로 렌더링
+      state.corridors.forEach((c) => {
+        const a = state.placed.find((m) => m.uid === c.fromUid);
+        const b = state.placed.find((m) => m.uid === c.toUid);
+        if (!a || !b) return;
+        const ra = massPixelRect(a);
+        const rb = massPixelRect(b);
+        const ax = ra.x + ra.w / 2;
+        const ay = ra.y + ra.h / 2;
+        const bx = rb.x + rb.w / 2;
+        const by = rb.y + rb.h / 2;
+
+        ctx.save();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0b1017";
+        ctx.fillRect((ax + bx) / 2 - 22, (ay + by) / 2 - 9, 44, 16);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 10px sans-serif";
+        ctx.fillText("연결통로", (ax + bx) / 2 - 18, (ay + by) / 2 + 3);
+        ctx.restore();
+      });
 
       // 배치된 매스
       state.placed.forEach((m) => {
         const mr = massPixelRect(m);
+        const conflict = hasAssetConflict(m);
+        const isPending = state.pendingCorridorFromUid === m.uid;
+
         ctx.fillStyle = m.color + "cc";
         ctx.fillRect(mr.x, mr.y, mr.w, mr.h);
-        ctx.strokeStyle = hitsChamferZone(m) ? "#ef4444" : "#f8fafc";
-        ctx.lineWidth = hitsChamferZone(m) ? 2.5 : 1.5;
+
+        ctx.strokeStyle = conflict ? "#ef4444" : (isPending ? "#facc15" : "#f8fafc");
+        ctx.lineWidth = (conflict || isPending) ? 2.5 : 1.5;
         ctx.strokeRect(mr.x, mr.y, mr.w, mr.h);
 
         ctx.fillStyle = "#06101a";
@@ -697,10 +838,32 @@
 
     canvas.addEventListener("pointerdown", (e) => {
       const pos = getPointerPos(e);
+
       for (let i = state.placed.length - 1; i >= 0; i--) {
         const m = state.placed[i];
         const mr = massPixelRect(m);
         if (pos.x >= mr.x && pos.x <= mr.x + mr.w && pos.y >= mr.y && pos.y <= mr.y + mr.h) {
+          if (state.corridorMode) {
+            if (!state.pendingCorridorFromUid) {
+              state.pendingCorridorFromUid = m.uid;
+            } else if (state.pendingCorridorFromUid !== m.uid) {
+              const exists = state.corridors.some(
+                (c) =>
+                  (c.fromUid === state.pendingCorridorFromUid && c.toUid === m.uid) ||
+                  (c.fromUid === m.uid && c.toUid === state.pendingCorridorFromUid)
+              );
+              if (!exists) {
+                state.corridors.push({ fromUid: state.pendingCorridorFromUid, toUid: m.uid });
+              }
+              state.pendingCorridorFromUid = null;
+            } else {
+              state.pendingCorridorFromUid = null;
+            }
+            evaluateAndRender();
+            draw();
+            return;
+          }
+
           state.draggingId = m.uid;
           state.dragOffset = { x: pos.x - mr.x, y: pos.y - mr.y };
           canvas.setPointerCapture(e.pointerId);
@@ -744,6 +907,15 @@
       });
     }
 
+    document.getElementById("btn-corridor-mode").addEventListener("click", (e) => {
+      state.corridorMode = !state.corridorMode;
+      state.pendingCorridorFromUid = null;
+      e.target.textContent = state.corridorMode ? "연결통로: ON" : "연결통로: OFF";
+      e.target.classList.toggle("active-mode", state.corridorMode);
+      evaluateAndRender();
+      draw();
+    });
+
     document.getElementById("btn-enter-start").addEventListener("click", () => {
       enterFullScreen();
       document.getElementById("start-overlay").classList.add("hidden");
@@ -762,6 +934,8 @@
 
     document.getElementById("btn-clear").addEventListener("click", () => {
       state.placed = [];
+      state.corridors = [];
+      state.pendingCorridorFromUid = null;
       evaluateAndRender();
       draw();
     });
@@ -776,7 +950,7 @@
         time: timeStr
       });
       state.ranking.sort((a, b) => b.score - a.score);
-      localStorage.setItem("arch_trainer_rank_v1", JSON.stringify(state.ranking));
+      localStorage.setItem("arch_trainer_rank_v2", JSON.stringify(state.ranking));
       renderRanking();
     });
 
