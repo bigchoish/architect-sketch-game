@@ -62,6 +62,14 @@
       max-width: 1480px;
       margin: 0 auto;
     }
+    body.orientation-landscape .main-layout {
+      grid-template-columns: 300px minmax(360px, 1fr) 320px;
+      max-width: 100%;
+    }
+    body.orientation-portrait .main-layout {
+      grid-template-columns: 1fr;
+      max-width: 680px;
+    }
     @media (max-width: 1120px) {
       .main-layout { grid-template-columns: 1fr; }
     }
@@ -211,6 +219,9 @@
       <span id="timerPill" class="pill">⏱ <span id="timerText">10:00</span></span>
     </div>
     <div class="header-right">
+      <button type="button" id="landscapeModeBtn" class="orient-btn">가로모드</button>
+      <button type="button" id="portraitModeBtn" class="orient-btn">세로모드</button>
+      <button type="button" id="fullscreenBtn">전체화면</button>
       <span class="pill">직급: <span id="rankLabel">인턴</span></span>
       <span class="pill" id="starTotal">★0</span>
       <span class="pill" id="trustPill">신뢰도 <span id="trustHearts">♥♥♥♥♥</span></span>
@@ -460,6 +471,7 @@
   <script>
   const GRID_SIZE = 8;
   let trackMode = localStorage.getItem("arch_mock_track_mode") || "major";
+  let orientationMode = localStorage.getItem("arch_mock_orientation") || "auto";
   let soundEnabled = true;
 
   const CHARACTER_STYLES = [
@@ -482,6 +494,48 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (_) {}
+  }
+
+  function applyOrientationMode(mode) {
+    orientationMode = mode || "auto";
+    storageSet("arch_mock_orientation", orientationMode);
+    document.body.classList.remove("orientation-landscape", "orientation-portrait");
+    if (orientationMode === "landscape") {
+      document.body.classList.add("orientation-landscape");
+    } else if (orientationMode === "portrait") {
+      document.body.classList.add("orientation-portrait");
+    }
+    const landBtn = document.getElementById("landscapeModeBtn");
+    const portBtn = document.getElementById("portraitModeBtn");
+    if (landBtn) landBtn.classList.toggle("active-toggle", orientationMode === "landscape");
+    if (portBtn) portBtn.classList.toggle("active-toggle", orientationMode === "portrait");
+  }
+
+  function updateFullscreenButtonUI() {
+    const btn = document.getElementById("fullscreenBtn");
+    if (!btn) return;
+    const isFs = !!document.fullscreenElement;
+    btn.textContent = isFs ? "전체화면 종료" : "전체화면";
+    btn.classList.toggle("active-toggle", isFs);
+  }
+
+  async function toggleFullscreenMode() {
+    try {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          showToast("이 브라우저는 전체화면 API를 지원하지 않습니다.");
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch (_) {
+      showToast("전체화면 전환이 차단되었거나 취소되었습니다.");
+    } finally {
+      updateFullscreenButtonUI();
+      handleViewportChange();
+    }
   }
 
   function createEmptyGrid() {
@@ -3167,6 +3221,26 @@
   }, { passive: false });
   canvas.addEventListener("touchend", () => { pinchDist = 0; });
 
+  document.getElementById("landscapeModeBtn").addEventListener("click", () => {
+    const nextMode = orientationMode === "landscape" ? "auto" : "landscape";
+    applyOrientationMode(nextMode);
+    handleViewportChange();
+    showToast(nextMode === "landscape" ? "가로모드 레이아웃으로 전환되었습니다." : "자동 방향 레이아웃으로 돌아왔습니다.");
+  });
+
+  document.getElementById("portraitModeBtn").addEventListener("click", () => {
+    const nextMode = orientationMode === "portrait" ? "auto" : "portrait";
+    applyOrientationMode(nextMode);
+    handleViewportChange();
+    showToast(nextMode === "portrait" ? "세로모드 레이아웃으로 전환되었습니다." : "자동 방향 레이아웃으로 돌아왔습니다.");
+  });
+
+  document.getElementById("fullscreenBtn").addEventListener("click", toggleFullscreenMode);
+  document.addEventListener("fullscreenchange", () => {
+    updateFullscreenButtonUI();
+    handleViewportChange();
+  });
+
   document.getElementById("quickBriefToggle").addEventListener("click", () => {
     const card = document.getElementById("quickBriefCard");
     card.classList.toggle("collapsed");
@@ -3425,10 +3499,10 @@
       tag: "트레이너 안내",
       title: "건축사시험 1·2·3교시 복합 모의 트레이너",
       body: `<ol style="padding-left:18px; margin:6px 0;">
+        <li><strong>가로모드·세로모드 & 전체화면</strong>: 상단 버튼으로 3열 가로모드/단일열 세로모드 레이아웃과 전체화면을 전환할 수 있습니다.</li>
         <li><strong>층별 개별 계획</strong>: '선택 층만 개별 배치' 모드에서 1F·2F·3F를 각각 따로 계획할 수 있으며, 1층을 비우고 2·3층만 배치하면 공중 필로티·캔틸레버 매스가 만들어집니다.</li>
         <li><strong>건축면적 vs 외부공간</strong>: 정원/중정(조경)은 건축면적에서 제외되어 외부공간 칸수로 별도 집계됩니다.</li>
         <li><strong>실시간 오버레이 & 다중 단면</strong>: 동선선, 법규·단절 경고, A-A' / B-B' 단면 비교, 층별 평면 필터(1F만/2F만/3F만)를 활용할 수 있습니다.</li>
-        <li><strong>복기 노트 & 스냅샷</strong>: 과제별 설계 의도 메모와 도면 스냅샷을 저장해 복습하고, '도면 더 다듬기'로 고득점 재제출이 가능합니다.</li>
       </ol>`,
       actions: [{ label: "확인", primary: true }]
     });
@@ -3473,6 +3547,8 @@
   window.addEventListener("resize", handleViewportChange);
   window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
 
+  applyOrientationMode(orientationMode);
+  updateFullscreenButtonUI();
   updatePassTargetUI();
   initSectionControls();
   buildGridDOM();
