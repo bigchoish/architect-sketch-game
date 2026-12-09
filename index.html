@@ -1537,11 +1537,20 @@
   }
 
   function getMajorBriefHints(st) {
-    const legal = (st.baseHints || []).find(t => /1교시|법규|현장/.test(t)) || "대지 조건과 법규 제한을 확인하고 계획하세요.";
-    return [legal,
-      "[2교시·배치] 요구 실별 관계, 이용자 동선 및 외부공간의 연계를 검토하여 합리적으로 배치하세요.",
-      "[3교시·매스/단면] 층별 프로그램과 수직동선, 구조 및 공간의 연속성을 고려하여 계획하세요."
-    ];
+    // 전공자 모드: 출입 방향·주요실·정원·대지·실간 관계 등 설계 조건은 제공하되,
+    // 코어/계단/설비의 정답 위치나 모범 배치 전략을 지시하는 절만 제거한다.
+    const sanitize = (line) => {
+      const prefix = (String(line || "").match(/^\[[^\]]+\]/) || [""])[0];
+      const body = String(line || "").replace(/^\[[^\]]+\]\s*/, "");
+      const clauses = body.split(/[,，;]/).map(v => v.trim()).filter(Boolean);
+      const kept = clauses.filter(v => !/(?:코어|서브\s*\/\s*코어|계단\s*·?\s*설비\s*묶음)/i.test(v));
+      return kept.length ? `${prefix} ${kept.join(" · ")}`.trim() : "";
+    };
+    const source = (st.baseHints || []).map(sanitize).filter(Boolean);
+    const legal = source.find(t => /1교시|법규|현장/.test(t)) || "[1교시·법규] 대지 조건과 법규 제한을 확인하고 계획하세요.";
+    const planning = source.find(t => /2교시/.test(t)) || "[2교시·배치] 과제 지문에 제시된 출입 방향, 주요실의 위치 조건, 정원 및 외부공간 조건과 실별 관계를 검토하세요.";
+    const section = source.find(t => /3교시/.test(t)) || "[3교시·층별 계획] 층별 프로그램, 수직동선 및 공간의 연속성을 검토하여 계획하세요.";
+    return [legal, planning, section];
   }
 
   function createEmptyGrid() {
