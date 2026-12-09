@@ -1593,8 +1593,23 @@
     }
   };
 
+  function getMajorTemplateStage(st) {
+    if (!st) return null;
+    if (!st.isGenerated) return st;
+    const templateId = st.programTemplateId || BASE_STAGES.find(base => base.ruleType === st.ruleType)?.id;
+    return BASE_STAGES.find(base => base.id === templateId) || st;
+  }
+
+  function getMajorBriefConfig(st) {
+    return st?.majorBrief || MAJOR_BRIEFS[st?.id] || MAJOR_BRIEFS[getMajorTemplateStage(st)?.id] || null;
+  }
+
+  function getMajorProgramConfig(st) {
+    return st?.majorPrograms || MAJOR_PROGRAMS[st?.id] || MAJOR_PROGRAMS[getMajorTemplateStage(st)?.id] || null;
+  }
+
   function getMajorBriefHints(st) {
-    const brief = MAJOR_BRIEFS[st.id];
+    const brief = getMajorBriefConfig(st);
     if (brief) return brief.conditions;
     const legal = (st.baseHints || []).find(t => /1교시|법규|현장/.test(t)) || "대지 조건과 법규 제한을 확인하고 계획하세요.";
     return [legal,
@@ -1691,13 +1706,13 @@
   };
 
   function getMajorFloorPrograms(st) {
-    return MAJOR_PROGRAMS[st.id]?.floors || [
+    return getMajorProgramConfig(st)?.floors || [
       "층별 프로그램은 해당 과제의 프로그램표를 확인하세요."
     ];
   }
 
   function getMajorRelations(st) {
-    return MAJOR_PROGRAMS[st.id]?.relations || [];
+    return getMajorProgramConfig(st)?.relations || [];
   }
 
   function classifyProgramZone(name) {
@@ -1708,7 +1723,7 @@
   }
 
   function getStageProgramOptions(st) {
-    const rows = MAJOR_PROGRAMS[st.id]?.floors || [];
+    const rows = getMajorProgramConfig(st)?.floors || [];
     const found = [];
     rows.forEach((row, rowIndex) => {
       if (/외부공간/.test(row)) return;
@@ -1815,7 +1830,7 @@
     const areaScore = requiredTotal ? 15 * suppliedTotal / requiredTotal : 0;
 
     const adjacent = (a, b) => a.some(p => b.some(q => p.floor === q.floor && Math.abs(p.y-q.y) + Math.abs(p.x-q.x) === 1));
-    const rules = PROGRAM_RELATION_RULES[st.id] || [];
+    const rules = st.programRelationRules || PROGRAM_RELATION_RULES[st.id] || PROGRAM_RELATION_RULES[getMajorTemplateStage(st)?.id] || [];
     const relationDetails = rules.map(rule => {
       const a = byName.get(rule.a), b = byName.get(rule.b);
       const aCells = a ? placed.get(a.id) || [] : [];
@@ -2700,12 +2715,9 @@
       }
     }
 
-    const projectNames = [
-      "근린생활·공유오피스", "지역아동센터·작은도서관", "창작레지던시·갤러리",
-      "노인주간보호·커뮤니티센터", "친환경 패시브 연구소", "도심형 복합문화·공방",
-      "마을 공방·로컬푸드 직매장", "청소년 문화의집·미디어센터"
-    ];
-    const pickedName = projectNames[(generatedCounter + templateIdx) % projectNames.length];
+    // 생성 과제의 프로그램표·채점 규칙은 선택된 기본 템플릿과 한 세트로 유지한다.
+    // 무관한 시설명을 임의로 붙이면 지문과 실제 프로그램 데이터가 어긋나므로 템플릿 명칭을 사용한다.
+    const pickedName = base.programName || "복합 커뮤니티 시설";
     const newFrontage = transformFrontageDirs(base.frontageDirs, rot, mirrorH, mirrorV);
     const frontageNames = { N: "북측", S: "남측", E: "동측", W: "서측" };
     const frontageLabel = newFrontage.map((d) => frontageNames[d]).join("·");
@@ -2749,6 +2761,10 @@
       target: emptyRows.map((r) => r.join("")),
       heights: emptyHeights,
       ruleType: base.ruleType,
+      programTemplateId: base.id,
+      majorBrief: MAJOR_BRIEFS[base.id] ? JSON.parse(JSON.stringify(MAJOR_BRIEFS[base.id])) : null,
+      majorPrograms: MAJOR_PROGRAMS[base.id] ? JSON.parse(JSON.stringify(MAJOR_PROGRAMS[base.id])) : null,
+      programRelationRules: PROGRAM_RELATION_RULES[base.id] ? JSON.parse(JSON.stringify(PROGRAM_RELATION_RULES[base.id])) : [],
       isGenerated: true
     };
 
@@ -2852,6 +2868,19 @@
   }
 
   function getFloorRuleForStage(st, floorNum) {
+    if (trackMode === "major") {
+      const floorPrograms = getStageProgramOptions(st).filter(option => option.floor === floorNum);
+      if (getMajorProgramConfig(st)) {
+        return {
+          text: floorPrograms.length
+            ? `${floorNum}F 필수 프로그램 배치: ${floorPrograms.map(option => option.name).join("·")}`
+            : `${floorNum}F 별도 프로그램 지정 없음`,
+          check: (g) => floorPrograms.every(option => g.some(row => row.some(cell =>
+            cell.programs?.[floorNum - 1] === option.id && !!cell.floors[floorNum - 1]
+          )))
+        };
+      }
+    }
     const specific = STAGE_FLOOR_RULES[st.id] && STAGE_FLOOR_RULES[st.id][floorNum];
     if (specific) return specific;
     if (floorNum === 1) {
