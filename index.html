@@ -5028,6 +5028,8 @@
     el.classList.remove(cls);
     void el.offsetWidth;
     el.classList.add(cls);
+    clearTimeout(el._animTimer);
+    el._animTimer = setTimeout(() => el.classList.remove(cls), 700);
   }
 
   let countAnimId = null;
@@ -5050,6 +5052,9 @@
     el.className = `sheet-stamp ${kind}`;
     void el.offsetWidth;
     el.classList.add("show");
+    // 숨김→표시 때 애니메이션이 다시 재생되지 않도록 끝나면 클래스 제거
+    clearTimeout(el._stampTimer);
+    el._stampTimer = setTimeout(() => el.classList.remove("show"), 1800);
     setTimeout(() => playTone(kind === "ok" ? 150 : 120, 0.12, "square", 0.05), 180);
   }
 
