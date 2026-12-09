@@ -1107,7 +1107,6 @@
     }
     .zone-btn.selected:hover, .height-btn.selected:hover, .f-mode-btn.active:hover,
     .layer-btn.active:hover, .active-toggle:hover { background: #2b2e34; }
-    .height-btn.selected[data-height="0"] { background: var(--accent); border-color: var(--accent); }
     .zone-swatch { border-radius: 0; }
 
     /* 헤더: 도면 상단 테두리 */
@@ -1332,6 +1331,11 @@
     /* 터치 스크롤 허용(배치는 탭·길게 누르기로만) */
     .plan-grid { touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; }
 
+    /* 도면 아래 버튼 줄: 보이는 버튼 수만큼 균등 분할 */
+    .plan-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+    .erase-toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .erase-toggle.on:hover:not(:disabled) { background: var(--accent-hover); }
+
     /* 실 관계 칩 · 다이어그램 */
     .relation-bar { margin-bottom: 7px; padding: 7px 8px; border: 1px solid var(--line); background: var(--surface); }
     .relation-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
@@ -1548,11 +1552,12 @@
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px; margin-top:8px;">
-          <button type="button" id="mobileHintBtn">추가 지문</button>
-          <button type="button" id="undoBtn" disabled>실행 취소 (Ctrl+Z)</button>
-          <button type="button" id="resetGridBtn">초기화</button>
+        <div class="plan-actions">
           <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
+          <button type="button" id="mobileHintBtn">추가 지문</button>
+          <button type="button" id="undoBtn" disabled>실행 취소</button>
+          <button type="button" id="resetGridBtn">초기화</button>
+          <button type="button" id="eraserToggleBtn" class="erase-toggle" aria-pressed="false">지우개</button>
         </div>
       </div>
     </section>
@@ -1577,13 +1582,12 @@
         </div>
 
         <div class="section-title">
-          <span>층수 / 지우개 (Q, W, E, R)</span>
+          <span>층수 (Q, W, E) · 지우개는 도면 아래 (R)</span>
         </div>
-        <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:5px; margin-bottom:10px;">
           <button type="button" class="height-btn selected" data-height="1">1F</button>
           <button type="button" class="height-btn" data-height="2">2F</button>
           <button type="button" class="height-btn" data-height="3">3F</button>
-          <button type="button" class="height-btn" data-height="0">지우개</button>
         </div>
 
         <div class="section-title"><span>적층 방식 & 층 필터</span></div>
@@ -5528,6 +5532,29 @@
   });
 
   undoBtn.addEventListener("click", performUndo);
+
+  // 지우개 = 층수(1F·2F·3F) 버튼이 하나도 선택되지 않은 상태
+  const eraserToggleBtn = document.getElementById("eraserToggleBtn");
+  const heightRow = document.querySelector(".height-btn").parentElement;
+  let heightBeforeEraser = "1";
+  function toggleEraser() {
+    if (selectedHeight === 0) {
+      document.querySelector(`.height-btn[data-height="${heightBeforeEraser}"]`).click();
+      return;
+    }
+    heightBeforeEraser = String(selectedHeight || 1);
+    document.querySelectorAll(".height-btn").forEach((b) => b.classList.remove("selected"));
+    selectedHeight = 0;
+    eraseModeActive = true;
+    renderFloorConditionBar();
+  }
+  eraserToggleBtn.addEventListener("click", toggleEraser);
+  // 조닝·프로그램·층 필터 등 어디서 층수가 바뀌어도 버튼 표시가 따라감
+  new MutationObserver(() => {
+    const on = !heightRow.querySelector(".height-btn.selected");
+    eraserToggleBtn.classList.toggle("on", on);
+    eraserToggleBtn.setAttribute("aria-pressed", String(on));
+  }).observe(heightRow, { subtree: true, attributes: true, attributeFilter: ["class"] });
   document.getElementById("resetGridBtn").addEventListener("click", () => {
     pushUndoSnapshot();
     gridState = createEmptyGrid();
@@ -5639,7 +5666,8 @@
     if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ") { e.preventDefault(); performUndo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const zoneKeys = { Digit1: "entry", Digit2: "main", Digit3: "sub", Digit4: "garden" };
-    const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3", KeyR: "0" };
+    const heightKeys = { KeyQ: "1", KeyW: "2", KeyE: "3" };
+    if (e.code === "KeyR") { toggleEraser(); return; }
     if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
     else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
     else if (e.code === "KeyH") requestExtraHint();
