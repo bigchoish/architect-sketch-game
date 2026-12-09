@@ -6,7 +6,7 @@
   <title>건축사시험 1·2·3교시 복합 모의 트레이너</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f3f0e8;
@@ -1050,6 +1050,251 @@
         bottom: calc(var(--mobile-nav-h) + 12px);
       }
     }
+    /* =========================================================
+       제도판 테마 — 트레이싱지 바탕, 먹선, 인주색 날인
+       (기존 규칙 위에 덮어쓰는 블록: 이 블록만 지우면 원래 디자인으로 복귀)
+       ========================================================= */
+    :root {
+      --bg: #e9e8e3;
+      --surface: #fbfaf7;
+      --surface-soft: #f2f1ec;
+      --ink: #16181c;
+      --ink-muted: #62656c;
+      --line: #d2d0c8;
+      --line-strong: #16181c;
+      --accent: #cf3a2c;
+      --accent-hover: #ad2c20;
+      --accent-soft: #fbecea;
+      --success: #1d6b4c;
+      --success-soft: #e6f1ec;
+      --shadow-sm: none;
+      --shadow-md: 0 14px 40px rgba(22, 24, 28, 0.22);
+      --radius-lg: 3px;
+      --radius-md: 3px;
+      --radius-sm: 2px;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      /* 세부 프로그램 팔레트가 참조하지만 원본에 정의되지 않았던 변수 */
+      --border: var(--line);
+      --card: var(--surface);
+      --text: var(--ink);
+      --muted: var(--ink-muted);
+      --panel-soft: var(--surface-soft);
+    }
+
+    body {
+      font-family: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: -0.01em;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(22, 24, 28, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 24, 28, 0.055) 1px, transparent 1px),
+        linear-gradient(to right, rgba(22, 24, 28, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 24, 28, 0.022) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 12px 12px, 12px 12px;
+    }
+
+    /* 버튼 · 셀렉트: 각진 먹선 */
+    button, select {
+      border-radius: 2px;
+      border-color: var(--line);
+      font-weight: 500;
+    }
+    button:hover:not(:disabled) { border-color: var(--ink); background: var(--surface); }
+    .btn-submit { background: var(--accent); border-color: var(--accent); letter-spacing: 0.02em; }
+    .btn-submit:hover:not(:disabled) { background: var(--accent-hover); }
+    .zone-btn.selected, .height-btn.selected, .f-mode-btn.active, .layer-btn.active, .active-toggle {
+      background: var(--ink); border-color: var(--ink); color: #fff;
+    }
+    .zone-btn.selected:hover, .height-btn.selected:hover, .f-mode-btn.active:hover,
+    .layer-btn.active:hover, .active-toggle:hover { background: #2b2e34; }
+    .height-btn.selected[data-height="0"] { background: var(--accent); border-color: var(--accent); }
+    .zone-swatch { border-radius: 0; }
+
+    /* 헤더: 도면 상단 테두리 */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--ink);
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+    .brand-mark { font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: 0.04em; gap: 0; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 0; margin-right: 7px; box-shadow: inset 0 0 0 2px var(--surface), 0 0 0 1px var(--accent); }
+    .brand-thin { font-weight: 400; color: var(--ink-muted); }
+    .brand-sub { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--line); font-family: "IBM Plex Sans KR", sans-serif; font-size: 11px; font-weight: 500; color: var(--ink-muted); letter-spacing: 0; }
+
+    .pill {
+      border-radius: 2px;
+      background: transparent;
+      border: 1px solid var(--line);
+      font-weight: 500;
+      padding: 4px 8px;
+    }
+    .pill.hud { font-family: var(--mono); font-size: 12px; gap: 6px; min-height: 30px; }
+    .hud-k { font-family: "IBM Plex Sans KR", sans-serif; font-size: 10px; color: var(--ink-muted); letter-spacing: 0.04em; }
+    .pill.cleared { background: var(--success-soft); border-color: #bcd9cb; }
+    .pill.blind-badge { background: transparent; color: var(--ink-muted); border: 1px dashed var(--line); }
+    .timer-warn { background: var(--accent); color: #fff; border-color: var(--accent); animation: timerPulse 1s steps(2, start) infinite; }
+    .timer-warn .hud-k { color: rgba(255, 255, 255, 0.8); }
+    @keyframes timerPulse { 50% { background: var(--accent-hover); } }
+
+    .pip { display: inline-block; width: 7px; height: 11px; margin-left: 2px; background: var(--accent); vertical-align: -1px; }
+    .pip.lost { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); opacity: 0.3; }
+    #streakPill.hot { background: var(--ink); color: #fff; border-color: var(--ink); animation: none; }
+    #streakPill.hot .hud-k { color: rgba(255, 255, 255, 0.7); }
+
+    /* 설정 드롭다운 */
+    .settings-menu { position: relative; }
+    .settings-menu > summary {
+      list-style: none; cursor: pointer; min-height: 33px; padding: 6px 10px;
+      border: 1px solid var(--line); border-radius: 2px; font-size: 11.5px; font-weight: 500; background: var(--surface);
+    }
+    .settings-menu > summary::-webkit-details-marker { display: none; }
+    .settings-menu > summary::after { content: " ▾"; color: var(--ink-muted); }
+    .settings-menu[open] > summary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .settings-panel {
+      position: absolute; right: 0; top: calc(100% + 6px); width: 248px; z-index: 55;
+      display: grid; gap: 8px; padding: 12px;
+      background: var(--surface); border: 1.5px solid var(--ink); box-shadow: var(--shadow-md);
+    }
+    .settings-panel label { display: grid; gap: 3px; font-size: 10.5px; color: var(--ink-muted); }
+    .settings-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; }
+
+    /* 표제란형 지문 스트립 */
+    .summary-strip-inner { border: 1.5px solid var(--ink); border-radius: 0; padding: 0; gap: 0; background: var(--surface); }
+    .summary-law-text { padding: 8px 12px; font-weight: 500; border-right: 1px solid var(--line); }
+    .summary-law-text::before {
+      content: "대지·법규"; flex: none; font-family: var(--mono); font-size: 10px; font-weight: 600;
+      padding: 2px 6px; background: var(--ink); color: #fff; letter-spacing: 0.04em;
+    }
+    .summary-strip-inner > div:last-child { padding: 6px 10px; }
+    .feature-chip { border-radius: 0; background: transparent; border: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+    .feature-chip.frontage { border-color: var(--ink); color: var(--ink); background: transparent; }
+    .feature-chip.tree, .feature-chip.pond { color: var(--ink); background: transparent; }
+    .q-chip { border-radius: 0; font-family: var(--mono); font-weight: 500; background: transparent; border: 1px solid var(--line); }
+    .q-chip.ok { border-color: var(--success); background: var(--success-soft); }
+    .q-chip.fail { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    /* 카드: 그림자 대신 얇은 먹선 */
+    .card { border-color: var(--line); box-shadow: none; }
+    .section-title { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.03em; color: var(--ink-muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+    .tab-bar { background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; gap: 0; }
+    .tab-btn { border-radius: 0; font-weight: 500; }
+    .tab-btn.active { background: transparent; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); font-weight: 700; }
+    .stat-box { border-radius: 0; background: transparent; }
+    .stat-box strong { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+    .area-gauge-wrap { border-radius: 0; height: 4px; }
+    .hint-item, .feedback-item { border-radius: 0; background: var(--surface); border-left: 3px solid var(--line); }
+    .hint-item.ok { border-color: #b7d6c7; border-left-color: var(--success); background: var(--surface); }
+    .hint-item.fail { border-color: #efc2bd; border-left-color: var(--accent); background: var(--surface); }
+    .hint-item.bonus { border-left-color: var(--ink); background: var(--surface-soft); }
+    .feedback-item { border-left-color: var(--accent); }
+    .praise-badge { border-radius: 0; background: transparent; border: 1px solid var(--success); }
+    .quick-brief-card { border-radius: 0; background: transparent; }
+
+    /* 점수: 큰 숫자 + 순차로 차오르는 교시별 막대 */
+    #scorePill { border: none; padding: 0; gap: 8px; align-items: baseline; }
+    #currentScore { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); }
+    #scorePill.cleared #currentScore { color: var(--accent); }
+    #scoreBreakdown [id^="barSession"], #scoreBreakdown #barBonus { border-radius: 0 !important; transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    #barSession2 { transition-delay: 0.12s !important; }
+    #barSession3 { transition-delay: 0.24s !important; }
+    #barBonus { transition-delay: 0.36s !important; }
+    #scoreBreakdown strong { font-family: var(--mono); font-weight: 600; }
+    #scoreBreakdown > div > div { border-radius: 0 !important; background: var(--surface-soft) !important; }
+
+    /* 제도판: 재단선(크롭마크)과 평평한 조닝 색 */
+    .grid-stage-shell { position: relative; background: var(--surface); border-radius: 0; padding: 14px 16px 10px; }
+    .grid-stage-shell::before, .grid-stage-shell::after {
+      content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
+    }
+    .grid-stage-shell::before { top: 5px; left: 5px; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); }
+    .grid-stage-shell::after { bottom: 5px; right: 5px; border-bottom: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+    .grid-stage-shell:focus-within { box-shadow: none; border-color: var(--line); }
+    .compass-bar { font-family: var(--mono); font-weight: 500; font-size: 10px; }
+    .compass-road { color: var(--accent); font-weight: 600; }
+    .plan-grid { border: 2px solid var(--ink); border-radius: 0; background: #fffefb; }
+    .grid-cell { border: 0.5px solid rgba(22, 24, 28, 0.12); font-weight: 500; }
+    .grid-cell[data-zone="entry"] { background: #e3a23f; color: var(--ink); }
+    .grid-cell[data-zone="main"] { background: #2f5c9b; }
+    .grid-cell[data-zone="sub"] { background: #55585f; }
+    .grid-cell[data-zone="garden"] {
+      background: #e7f0e8 repeating-linear-gradient(-45deg, transparent 0 5px, rgba(29, 107, 76, 0.35) 5px 6px);
+      color: var(--success);
+    }
+    .grid-cell.restricted { background-image: repeating-linear-gradient(45deg, rgba(207, 58, 44, 0.28) 0 1px, transparent 1px 6px); }
+    .grid-cell.violated { outline-color: var(--accent); }
+    .cell-floor { font-family: var(--mono); font-size: 9px; opacity: 0.85; }
+    .cell-tag { font-size: 10px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+    .under-dot { border-radius: 0; }
+
+    /* 대지 기호: 수목은 원형 수관, 연못은 수면선 */
+    .sym-tree { width: 58%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--success); background: radial-gradient(circle, var(--success) 0 2px, transparent 2.5px), repeating-conic-gradient(rgba(29, 107, 76, 0.18) 0 15deg, transparent 15deg 30deg); }
+    .sym-pond { width: 70%; height: 40%; background: repeating-linear-gradient(to bottom, #3d7fc0 0 1px, transparent 1px 4px); border-radius: 40%; }
+    .grid-cell.site-pond { background-color: #e6eff8; }
+    .grid-cell.site-tree { background-color: #eef4ef; }
+    .site-marker-sub { font-size: 8px; font-weight: 500; margin-top: 2px; }
+
+    /* 도면 위 날인: 합격(인주) / 보완·반려(먹) */
+    .sheet-stamp {
+      position: absolute; left: 50%; top: 46%; z-index: 6; pointer-events: none;
+      padding: 6px 18px 7px; font-size: clamp(26px, 7vw, 40px); font-weight: 700; letter-spacing: 0.3em; text-indent: 0.3em;
+      border: 3.5px solid currentColor; outline: 1.5px solid currentColor; outline-offset: 3px;
+      background: rgba(255, 254, 251, 0.86); opacity: 0;
+      transform: translate(-50%, -50%) rotate(-11deg) scale(2.6);
+    }
+    .sheet-stamp.ok { color: var(--accent); }
+    .sheet-stamp.ng { color: var(--ink); }
+    .sheet-stamp.show { animation: stampSlam 1.7s cubic-bezier(0.25, 1, 0.35, 1) forwards; }
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(-11deg) scale(2.6); }
+      14% { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(0.94); }
+      20% { transform: translate(-50%, -50%) rotate(-11deg) scale(1); }
+      75% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(-11deg) scale(1); }
+    }
+
+    /* 단면·3D 캔버스 */
+    .section-canvas-wrap, #massCanvas { border-radius: 0; background: #fffefb; }
+
+    /* 모달 */
+    .modal-backdrop { background: rgba(22, 24, 28, 0.55); backdrop-filter: none; }
+    .modal-card { border: 1.5px solid var(--ink); border-radius: 0; }
+    .mini-grid { border-width: 1.5px; background: #fffefb; gap: 0; }
+    .mini-cell { font-family: var(--mono); font-weight: 500; border-color: rgba(22, 24, 28, 0.08); }
+    #winStars { font-size: 26px; letter-spacing: 4px; color: var(--accent); }
+    #winStars .off { color: var(--line); }
+    .stamp-badge {
+      border: 2.5px solid var(--accent); outline: 1px solid var(--accent); outline-offset: 2px;
+      border-radius: 0; padding: 4px 12px; letter-spacing: 0.2em; transform: rotate(-6deg);
+    }
+    .stamp-badge.stamped { animation: sealIn 0.35s cubic-bezier(0.25, 1.4, 0.4, 1); }
+    @keyframes sealIn { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+    th { font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--ink-muted); }
+    td:first-child { font-family: var(--mono); font-weight: 600; }
+
+    .toast { border-radius: 0; font-family: var(--mono); font-weight: 500; font-size: 12px; border-left: 4px solid var(--accent); }
+    .mobile-nav-btn { border-radius: 0; }
+    .mobile-nav-btn .nav-ico { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--line-strong); opacity: 0.5; }
+    .mobile-nav-btn.active { background: transparent; color: var(--ink); box-shadow: inset 0 2px 0 var(--accent); }
+    .mobile-nav-btn.active .nav-ico { color: var(--accent); opacity: 1; }
+    .program-btn { border-radius: 2px !important; }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+      .settings-panel { position: fixed; left: 10px; right: 10px; top: calc(var(--header-h, 58px) + 4px); width: auto; }
+      #currentScore { font-size: 22px; }
+    }
+    /* 원본 버그: 라벨용 span{display:block} 규칙이 '16칸' 숫자까지 줄바꿈시킴 */
+    .stat-box span#statMaxFootprint { display: inline; font-size: inherit; color: inherit; font-family: var(--mono); }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+      body:not(.force-landscape) .header-left,
+      body:not(.force-landscape) .header-right { justify-content: flex-start; gap: 4px; }
+      body:not(.force-landscape) #stageSelect { flex: 1 1 100%; }
+      body:not(.force-landscape) .header-right .pill.hud { min-height: 34px; }
+      body:not(.force-landscape) .header-right > button,
+      body:not(.force-landscape) .settings-menu > summary { min-height: 34px; padding: 5px 10px; }
+      body:not(.force-landscape) .header-left > button { flex: 1; min-height: 36px; }
+    }
   </style>
 </head>
 <body>
@@ -1058,42 +1303,51 @@
 
   <header id="appHeader" class="app-header">
     <div class="header-left">
-      <span class="brand-mark"><span class="brand-dot"></span>1·2·3교시 복합 트레이너</span>
+      <span class="brand-mark"><span class="brand-dot"></span>ARCH<span class="brand-thin">TRAINER</span><span class="brand-sub">1·2·3교시</span></span>
       <select id="stageSelect" aria-label="과제 선택"></select>
-      <button type="button" id="newRandomBtn">+ 새 과제</button>
-      <button type="button" id="weakRandomBtn">🎯 약점 집중</button>
-      <button type="button" id="blindTypologyBtn" title="실전처럼 배치 유형 힌트를 숨기거나 표시합니다">🙈 유형 힌트 숨김(실전)</button>
-      <select id="trackModeSelect" aria-label="난이도 모드">
-        <option value="major">전공자 모드 (80%)</option>
-        <option value="nonmajor">비전공자 모드 (70%)</option>
-      </select>
-      <select id="timerPresetSelect" aria-label="제한 시간">
-        <option value="600">10분</option>
-        <option value="900">15분</option>
-        <option value="1200">20분</option>
-        <option value="0">무제한</option>
-      </select>
-      <span id="timerPill" class="pill">⏱ <span id="timerText">10:00</span></span>
+      <button type="button" id="newRandomBtn">새 과제</button>
+      <button type="button" id="weakRandomBtn">약점 과제</button>
     </div>
     <div class="header-right">
-      <button type="button" id="landscapeModeBtn" class="orient-btn">가로모드</button>
-      <button type="button" id="portraitModeBtn" class="orient-btn">세로모드</button>
-      <button type="button" id="fullscreenBtn">전체화면</button>
-      <span class="pill">직급: <span id="rankLabel">인턴</span></span>
-      <span class="pill" id="starTotal">★0</span>
-      <span class="pill" id="trustPill">신뢰도 <span id="trustHearts">♥♥♥♥♥</span></span>
-      <span class="pill" id="streakPill" title="연속 합격 기록">🔥 연속 <span id="streakCount">0</span></span>
-      <button type="button" id="leaderboardBtn">🏆 순위표</button>
-      <button type="button" id="helpBtn">?</button>
-      <button type="button" id="soundToggleBtn" aria-label="효과음 토글" title="효과음 켜기/끄기">🔊 효과음</button>
-      <button type="button" id="musicToggleBtn" aria-label="배경음악 토글" title="배경음악 재생/정지">♫ 음악 OFF</button>
+      <span id="timerPill" class="pill hud"><span class="hud-k">TIME</span><span id="timerText">10:00</span></span>
+      <span class="pill hud" id="trustPill" title="남은 제출 기회"><span class="hud-k">검토</span><span id="trustHearts"></span></span>
+      <span class="pill hud" id="streakPill" title="연속 합격 기록"><span class="hud-k">연속</span><span id="streakCount">0</span></span>
+      <span class="pill hud"><span class="hud-k">직급</span><span id="rankLabel">인턴</span></span>
+      <span class="pill hud" id="starTotal">★0</span>
+      <button type="button" id="leaderboardBtn">순위</button>
+      <button type="button" id="helpBtn" aria-label="도움말">?</button>
+      <details class="settings-menu" id="settingsMenu">
+        <summary>설정</summary>
+        <div class="settings-panel">
+          <label>난이도<select id="trackModeSelect" aria-label="난이도 모드">
+            <option value="major">전공자 (합격 80%)</option>
+            <option value="nonmajor">비전공자 (합격 70%)</option>
+          </select></label>
+          <label>제한 시간<select id="timerPresetSelect" aria-label="제한 시간">
+            <option value="600">10분</option>
+            <option value="900">15분</option>
+            <option value="1200">20분</option>
+            <option value="0">무제한</option>
+          </select></label>
+          <button type="button" id="blindTypologyBtn" title="실전처럼 배치 유형 힌트를 숨기거나 표시합니다">유형 힌트 숨김(실전)</button>
+          <div class="settings-row">
+            <button type="button" id="landscapeModeBtn" class="orient-btn">가로</button>
+            <button type="button" id="portraitModeBtn" class="orient-btn">세로</button>
+            <button type="button" id="fullscreenBtn">전체화면</button>
+          </div>
+          <div class="settings-row">
+            <button type="button" id="soundToggleBtn" aria-label="효과음 토글">효과음</button>
+            <button type="button" id="musicToggleBtn" aria-label="배경음악 토글">음악 OFF</button>
+          </div>
+        </div>
+      </details>
     </div>
   </header>
 
   <!-- 상단 1줄 요약 지문 스트립 -->
   <div class="top-summary-strip">
     <div class="summary-strip-inner">
-      <div id="lawBanner" class="summary-law-text"><span>⚖️ 법규 및 대지 조건 로딩 중...</span></div>
+      <div id="lawBanner" class="summary-law-text"><span>법규 및 대지 조건 로딩 중...</span></div>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
         <div id="siteFeatureBar" class="site-feature-bar" style="margin-bottom:0;"></div>
         <div id="quickChecks"></div>
@@ -1227,6 +1481,7 @@
           <div class="grid-wrap">
             <div id="planGrid" class="plan-grid"></div>
             <svg id="flowOverlaySvg" class="flow-overlay-svg" viewBox="0 0 800 800"></svg>
+            <div id="sheetStamp" class="sheet-stamp" aria-hidden="true"></div>
           </div>
           <div class="compass-bar" style="margin-top:4px; margin-bottom:0; justify-content:center;">
             <span id="southCompassLabel">▼ S (남측)</span>
@@ -1317,19 +1572,19 @@
   <!-- 세로모드 전용 하단 고정 탭 내비게이션 -->
   <nav class="mobile-bottom-nav" aria-label="모바일 화면 전환">
     <button type="button" class="mobile-nav-btn active" data-mview="plan">
-      <span class="nav-ico">📐</span>
+      <span class="nav-ico">01</span>
       <span>도면 배치</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-mview="brief">
-      <span class="nav-ico">📋</span>
+      <span class="nav-ico">02</span>
       <span>과제 지문</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-mview="mass">
-      <span class="nav-ico">🧊</span>
+      <span class="nav-ico">03</span>
       <span>3D·단면</span>
     </button>
     <button type="button" class="mobile-nav-btn" data-mview="client">
-      <span class="nav-ico">✅</span>
+      <span class="nav-ico">04</span>
       <span>검토 결과</span>
     </button>
   </nav>
@@ -1514,7 +1769,7 @@
   function updateBlindTypologyButtonUI() {
     const btn = document.getElementById("blindTypologyBtn");
     if (!btn) return;
-    btn.textContent = blindTypologyMode ? "🙈 유형 힌트 숨김(실전)" : "👁 유형 힌트 표시(연습)";
+    btn.textContent = blindTypologyMode ? "유형 힌트 숨김(실전)" : "유형 힌트 표시(연습)";
     btn.classList.toggle("active-toggle", blindTypologyMode);
   }
 
@@ -1966,8 +2221,10 @@
   }
 
   function formatHintByMode(txt) {
+    // 지문 데이터에 남은 그림문자 제거(도면 기호는 그리드에서 따로 그림)
+    txt = String(txt || "").replace(/\s?[🌳💧]\s?/gu, "").replace(/\(\)/g, "");
     if (trackMode !== "nonmajor") return txt;
-    return String(txt || "")
+    return txt
       .replace(/건폐 상한|건축면적/g, "건물 바닥면적")
       .replace(/방화구획|건축한계선|후퇴선/g, "건물 금지선")
       .replace(/매스/g, "건물 덩어리")
@@ -2031,8 +2288,8 @@
   function updateAudioButtons() {
     const s = document.getElementById("soundToggleBtn");
     const m = document.getElementById("musicToggleBtn");
-    if (s) { s.textContent = soundEnabled ? "🔊 효과음" : "🔇 효과음"; s.classList.toggle("active-toggle", soundEnabled); }
-    if (m) { m.textContent = musicEnabled ? "♫ 음악 ON" : "♫ 음악 OFF"; m.classList.toggle("active-toggle", musicEnabled); }
+    if (s) { s.textContent = soundEnabled ? "효과음 ON" : "효과음 OFF"; s.classList.toggle("active-toggle", soundEnabled); }
+    if (m) { m.textContent = musicEnabled ? "음악 ON" : "음악 OFF"; m.classList.toggle("active-toggle", musicEnabled); }
   }
 
   function updateStreakUI() {
@@ -2773,8 +3030,8 @@
     initStageSelect();
     loadStage(STAGES.length - 1);
     const toastMsg = topWeakList.length > 0
-      ? `🎯 약점 집중 과제 생성 [${frontageLabel} 접도]`
-      : `✨ 새 복합과제 생성 [${badgeTags.join(" · ")}]`;
+      ? `약점 과제 출제 — ${frontageLabel} 접도`
+      : `새 과제 출제 — ${badgeTags.join(" · ")}`;
     showToast(toastMsg);
   }
 
@@ -3051,15 +3308,8 @@
   }
 
   function startStageTimer() {
-    clearInterval(timerInterval);
     remainingSeconds = stageTimeLimit;
-    updateTimerDisplay();
-    if (stageTimeLimit === 0) return;
-    timerInterval = setInterval(() => {
-      if (stageSolved || trust <= 0 || stageTimeLimit === 0) return;
-      remainingSeconds--;
-      updateTimerDisplay();
-    }, 1000);
+    resumeStageTimer();
   }
 
   function resumeStageTimer() {
@@ -3070,6 +3320,8 @@
       if (stageSolved || trust <= 0 || stageTimeLimit === 0) return;
       remainingSeconds--;
       updateTimerDisplay();
+      if (remainingSeconds > 0 && remainingSeconds <= 10) playTone(remainingSeconds <= 3 ? 1046 : 880, 0.05, "square", 0.025);
+      if (remainingSeconds === 0) { playTone(330, 0.35, "sawtooth", 0.04); showToast("제한 시간 종료 — 지금부터 분당 보너스 1점 감점"); }
     }, 1000);
   }
 
@@ -3145,13 +3397,13 @@
 
     const fDirs = st.frontageDirs || ["S"];
     const dirNames = { N: "북측", S: "남측", E: "동측", W: "서측" };
-    chips.push(`<span class="feature-chip frontage">🛣️ ${fDirs.map((d) => dirNames[d]).join("·")} 접도</span>`);
+    chips.push(`<span class="feature-chip frontage">${fDirs.map((d) => dirNames[d]).join("·")} 접도</span>`);
 
     if ((st.protectedTrees || []).length > 0) {
-      chips.push(`<span class="feature-chip tree">🌳 보호수목 ${st.protectedTrees.length}칸</span>`);
+      chips.push(`<span class="feature-chip tree">보호수목 ${st.protectedTrees.length}칸</span>`);
     }
     if ((st.pondCoords || []).length > 0) {
-      chips.push(`<span class="feature-chip pond">💧 연못 ${st.pondCoords.length}칸</span>`);
+      chips.push(`<span class="feature-chip pond">연못 ${st.pondCoords.length}칸</span>`);
     }
 
     bar.style.display = "flex";
@@ -3412,7 +3664,7 @@
     const tbody = document.getElementById("lbTableBody");
     tbody.innerHTML = entries.map((e, i) => `
       <tr class="${e.isMe ? "lb-row-me" : ""}">
-        <td>${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
+        <td>${`${i + 1}`}</td>
         <td>${escapeHtml(e.name)}</td>
         <td>${rankFor(e.stars)}</td>
         <td>★ ${e.stars}</td>
@@ -3478,7 +3730,7 @@
     }
     snapListEl.innerHTML = list.map((snap, i) => `
       <span class="snap-chip" data-snap-idx="${i}">
-        📐 ${escapeHtml(snap.label)}
+        ${escapeHtml(snap.label)}
         <button type="button" data-del-snap="${i}" style="border:none;background:none;color:var(--ink-muted);cursor:pointer;padding:0 2px;min-height:20px;">×</button>
       </span>
     `).join("");
@@ -3669,7 +3921,7 @@
 
   function renderTrust() {
     document.getElementById("trustHearts").innerHTML = Array.from({ length: MAX_TRUST }, (_, i) =>
-      i < trust ? "♥" : `<span class="lost">♥</span>`
+      `<i class="pip${i < trust ? "" : " lost"}"></i>`
     ).join("");
   }
 
@@ -3710,7 +3962,7 @@
     renderProgramPalette();
     refreshStageHeaderLabels();
     renderCompassLabels();
-    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(trackMode === "major" ? getMajorLawNote(st) : st.lawNote)}`;
+    document.getElementById("lawBanner").firstElementChild.textContent = `${formatHintByMode(trackMode === "major" ? getMajorLawNote(st) : st.lawNote)}`;
     clientCommentEl.textContent = trackMode === "nonmajor"
       ? "도로 접도 방향과 보존구역을 확인하고, 2층 이상일 때는 1층부터 최고층까지 이어지는 계단·설비(서브/코어)를 포함해 배치해 보세요!"
       : "과제 지문에 제시된 대지 조건과 법규를 검토하고, 실별 관계·동선·층별 프로그램·단면 조건을 종합하여 계획하세요.";
@@ -3912,11 +4164,11 @@
         }
 
         if (zone === "empty") {
-          if (isTree) cellEl.innerHTML = `<span class="site-marker">🌳</span><span class="site-marker-sub">수목</span>`;
-          else if (isPond) cellEl.innerHTML = `<span class="site-marker">💧</span><span class="site-marker-sub">연못</span>`;
+          if (isTree) cellEl.innerHTML = `<span class="sym-tree"></span><span class="site-marker-sub">보호수목</span>`;
+          else if (isPond) cellEl.innerHTML = `<span class="sym-pond"></span><span class="site-marker-sub">연못</span>`;
           else cellEl.innerHTML = "";
         } else if (zone === "garden") {
-          cellEl.innerHTML = `<span class="cell-tag">${isTree ? "🌳정원" : isPond ? "💧수변" : "정원"}</span>`;
+          cellEl.innerHTML = `<span class="cell-tag">${isTree ? "수목정원" : isPond ? "수변" : "정원"}</span>`;
         } else {
           const activeFloors = [0, 1, 2].filter((f) => data.floors[f]).map((f) => f + 1);
           const floorBadge = viewLayerFilter === "all"
@@ -4263,7 +4515,7 @@
     ];
     renderHints();
 
-    currentScoreEl.textContent = `${finalScore}%`;
+    animateCount(currentScoreEl, finalScore);
     document.getElementById("scoreBreakdown").style.display = "flex";
     document.getElementById("scoreSession1").textContent = `${session1Score} / 30`;
     document.getElementById("scoreSession2").textContent = `${session2Score} / 30`;
@@ -4291,7 +4543,7 @@
       storageSet("arch_mock_win_streak", winStreak);
       updateStreakUI();
       if (winStreak === 3 || winStreak === 5 || winStreak % 10 === 0) {
-        setTimeout(() => showToast(`🔥 ${winStreak}회 연속 합격! 설계 감각이 올라가고 있습니다.`), 650);
+        setTimeout(() => showToast(`${winStreak}연속 합격`), 650);
       }
       clearInterval(timerInterval);
       feedbackEl.innerHTML = "";
@@ -4301,7 +4553,7 @@
       refreshStageHeaderLabels();
       if (revealedBox) {
         revealedBox.style.display = "block";
-        revealedBox.textContent = `🔓 출제 의도 및 배치 유형 공개: ${st.typology}`;
+        revealedBox.textContent = `출제 유형: ${st.typology}`;
       }
       const stars = starsFor(finalScore);
       clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "전공자 실별 프로그램·관계 검토 포함"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
@@ -4312,10 +4564,14 @@
         refreshStageHeaderLabels();
         updateClearedBadge();
         const newRank = rankFor(totalStars());
-        if (newRank !== prevRank) setTimeout(() => showToast(`🎉 직급 승진! ${prevRank} → ${newRank}`), 900);
+        if (newRank !== prevRank) setTimeout(() => showToast(`승진 — ${prevRank} → ${newRank}`), 900);
       }
-      launchConfetti();
-      openContractModal(st, finalScore, session1Score, session2Score, session3Score);
+      showSheetStamp("합격", "ok");
+      // 도면 위 날인을 먼저 보여준 뒤 결과 모달을 띄움
+      setTimeout(() => {
+        launchConfetti();
+        openContractModal(st, finalScore, session1Score, session2Score, session3Score);
+      }, 750);
     } else {
       winStreak = 0;
       storageSet("arch_mock_win_streak", winStreak);
@@ -4341,11 +4597,13 @@
       renderTrust();
       replayAnim(document.getElementById("trustPill"), "shake");
       replayAnim(characterFrameEl, "shake");
+      replayAnim(document.querySelector(".grid-stage-shell"), "shake");
+      showSheetStamp(trust > 0 ? "보완" : "반려", "ng");
 
       clientCommentEl.textContent = trust > 0
         ? (corePenalty > 0
-          ? `종합 ${finalScore}% — 2층 이상 건물에 필수적인 '3. 서브/코어(1F~최고층 수직관통)' 조건이 미충족되었습니다. (신뢰도 ♥${trust} 남음)`
-          : `종합 ${finalScore}% (합격선 ${passLine}%). 아래 검토 의견을 반영해 보완해 보세요. (신뢰도 ♥${trust} 남음)`)
+          ? `종합 ${finalScore}% — 2층 이상 건물에 필수적인 '3. 서브/코어(1F~최고층 수직관통)' 조건이 미충족되었습니다. (남은 검토 ${trust}회)`
+          : `종합 ${finalScore}% (합격선 ${passLine}%). 아래 검토 의견을 반영해 보완해 보세요. (남은 검토 ${trust}회)`)
         : `종합 ${finalScore}%… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
 
       const tips = buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, entryConnectedToSub, subSeparatedFromEntry, coreCheck);
@@ -4449,7 +4707,7 @@
 
   function openContractModal(st, score, s1, s2, s3) {
     const passLine = getPassThreshold();
-    document.getElementById("winTypologyBadge").textContent = `🔓 공개된 출제 유형: ${st.typology}`;
+    document.getElementById("winTypologyBadge").textContent = `출제 유형 · ${st.typology}`;
     document.getElementById("winTitle").textContent = st.title;
     document.getElementById("winDesc").textContent = formatHintByMode(st.revealSummary);
     document.getElementById("winScoreSummary").innerHTML =
@@ -4772,6 +5030,29 @@
     el.classList.add(cls);
   }
 
+  let countAnimId = null;
+  function animateCount(el, to) {
+    cancelAnimationFrame(countAnimId);
+    const from = parseInt(el.textContent, 10) || 0;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 650);
+      el.textContent = `${Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)))}%`;
+      if (t < 1) countAnimId = requestAnimationFrame(step);
+    };
+    countAnimId = requestAnimationFrame(step);
+  }
+
+  function showSheetStamp(text, kind) {
+    const el = document.getElementById("sheetStamp");
+    if (!el) return;
+    el.textContent = text;
+    el.className = `sheet-stamp ${kind}`;
+    void el.offsetWidth;
+    el.classList.add("show");
+    setTimeout(() => playTone(kind === "ok" ? 150 : 120, 0.12, "square", 0.05), 180);
+  }
+
   let toastTimer = null;
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -4841,8 +5122,8 @@
     refreshStageHeaderLabels();
     showToast(
       blindTypologyMode
-        ? "🙈 실전 블라인드 모드: 배치 유형 힌트를 숨기고 지문 조건만 표시합니다."
-        : "👁 연습 표시 모드: 과제 유형 명칭을 함께 표시합니다."
+        ? "실전 모드: 배치 유형 명칭을 숨깁니다."
+        : "연습 모드: 배치 유형 명칭을 표시합니다."
     );
   });
 
@@ -4889,7 +5170,7 @@
     updateClearedBadge();
     renderProgramPalette();
     refreshStageHeaderLabels();
-    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(trackMode === "major" ? getMajorLawNote(STAGES[currentStageIdx]) : STAGES[currentStageIdx].lawNote)}`;
+    document.getElementById("lawBanner").firstElementChild.textContent = `${formatHintByMode(trackMode === "major" ? getMajorLawNote(STAGES[currentStageIdx]) : STAGES[currentStageIdx].lawNote)}`;
     updateHintButtons();
     renderHints();
     renderQuickBriefCard();
@@ -5091,7 +5372,7 @@
       openInfoModal({
         tag: "과제 완료",
         title: `현재 직급: ${rankFor(totalStars())} (누적 ★${totalStars()})`,
-        body: "준비된 복합 모의과제를 완료했습니다! 상단의 <strong>[+ 새 과제]</strong> 또는 <strong>[🎯 약점 집중]</strong>으로 동·서·남·북 다방위 변형 문제를 계속 훈련해 보세요.",
+        body: "준비된 복합 모의과제를 완료했습니다! 상단의 <strong>[새 과제]</strong> 또는 <strong>[약점 과제]</strong>으로 동·서·남·북 다방위 변형 문제를 계속 훈련해 보세요.",
         actions: [
           { label: "순위표 보기", onClick: () => { renderLeaderboard(); document.getElementById("leaderboardModal").classList.add("open"); } },
           { label: "새 복합과제 생성", primary: true, onClick: () => generateRandomExamStage(false) }
@@ -5199,6 +5480,12 @@
       }).observe(canvas.parentElement);
     }
   }
+
+  // 설정 패널: 바깥을 누르면 닫힘
+  document.addEventListener("pointerdown", (e) => {
+    const menu = document.getElementById("settingsMenu");
+    if (menu && menu.open && !menu.contains(e.target)) menu.open = false;
+  });
 
   window.addEventListener("resize", handleViewportChange);
   window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
