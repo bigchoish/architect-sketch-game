@@ -1255,6 +1255,11 @@
           <button type="button" class="zone-btn" data-zone="sub"><span class="zone-swatch" style="background:#666e7c;"></span>3. 서브/코어</button>
           <button type="button" class="zone-btn" data-zone="garden"><span class="zone-swatch" style="background:#60b67e;"></span>4. 정원/중정</button>
         </div>
+        <div id="programPaletteWrap" style="display:none; margin:8px 0 12px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--panel-soft, rgba(127,127,127,.06));">
+          <div style="font-size:11px; font-weight:800; margin-bottom:4px;">세부 프로그램 선택</div>
+          <div id="programPalette" style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px;"></div>
+          <div style="font-size:10px; color:var(--muted); margin-top:7px; line-height:1.45;">프로그램을 선택한 뒤 평면의 칸을 클릭하세요. 색상은 기능군별로 유지되고, 칸에는 개별 실명이 표시됩니다.</div>
+        </div>
 
         <div class="section-title">
           <span>층수 / 지우개 (Q, W, E, R)</span>
@@ -1695,14 +1700,150 @@
     return MAJOR_PROGRAMS[st.id]?.relations || [];
   }
 
+  function classifyProgramZone(name) {
+    if (/정원|중정|쉼터|광장|외부공간|마당/.test(name)) return "garden";
+    if (/로비|현관|접수|안내|대기|리셉션/.test(name)) return "entry";
+    if (/코어|계단|엘리베이터|화장실|설비|창고|관리|준비|수납|탕비|지원|사무실/.test(name)) return "sub";
+    return "main";
+  }
+
+  function getStageProgramOptions(st) {
+    const rows = MAJOR_PROGRAMS[st.id]?.floors || [];
+    const found = [];
+    rows.forEach((row, rowIndex) => {
+      if (/외부공간/.test(row)) return;
+      const floorMatch = row.match(/^(\d+)층/);
+      if (!floorMatch) return;
+      const floor = Number(floorMatch[1]);
+      const body = row.split(":").slice(1).join(":");
+      body.split(",").forEach((part) => {
+        const clean = part.trim().replace(/\s*\d+\s*칸.*/, "").replace(/\s*\d+칸.*/, "").trim();
+        if (!clean || /층$/.test(clean)) return;
+        const name = clean.replace(/[·/]+$/g, "").trim();
+        if (!name || found.some((x) => x.name === name && x.floor === floor)) return;
+        const requiredMatch = part.match(/(\d+)\s*칸/);
+        found.push({ id: `${st.id}_f${floor}_p${found.length}`, name, floor, required: requiredMatch ? Number(requiredMatch[1]) : 1, zone: classifyProgramZone(name) });
+      });
+    });
+    return found;
+  }
+
+  function renderProgramPalette() {
+    const wrap = document.getElementById("programPaletteWrap");
+    const palette = document.getElementById("programPalette");
+    if (!wrap || !palette) return;
+    const isMajor = trackMode === "major";
+    wrap.style.display = isMajor ? "block" : "none";
+    if (!isMajor) return;
+    const options = getStageProgramOptions(STAGES[currentStageIdx]);
+    if (!options.length) { palette.innerHTML = '<div style="grid-column:1/-1;font-size:11px;color:var(--muted);">이 과제에는 세부 프로그램 데이터가 없습니다.</div>'; return; }
+    if (!options.some((x) => x.id === selectedProgram)) {
+      const first = options.find((x) => x.zone === "entry") || options.find((x) => x.zone === "main") || options[0];
+      selectedProgram = first.id; selectedZone = first.zone;
+      selectedHeight = first.floor;
+      document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", Number(b.dataset.height) === selectedHeight));
+    }
+    const colors = { entry: "#eb9e38", main: "#366ca8", sub: "#666e7c", garden: "#60b67e" };
+    palette.innerHTML = options.map((item) => `<button type="button" class="program-btn ${item.id === selectedProgram ? "selected" : ""}" data-program="${item.id}" data-zone="${item.zone}" style="text-align:left;padding:7px 6px;border:1px solid var(--border);border-radius:7px;background:${item.id === selectedProgram ? "var(--accent)" : "var(--card)"};color:${item.id === selectedProgram ? "#fff" : "var(--text)"};font-size:10px;line-height:1.25;"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${colors[item.zone]};margin-right:4px;"></span>${item.floor}F · ${item.name}</button>`).join("");
+    palette.querySelectorAll(".program-btn").forEach((btn) => btn.addEventListener("click", () => {
+      selectedProgram = btn.dataset.program; selectedZone = btn.dataset.zone; eraseModeActive = false;
+      const chosenProgram = options.find((item) => item.id === selectedProgram);
+      if (chosenProgram) { selectedHeight = chosenProgram.floor; document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", Number(b.dataset.height) === selectedHeight)); }
+      palette.querySelectorAll(".program-btn").forEach((b) => { const active = b === btn; b.classList.toggle("selected", active); b.style.background = active ? "var(--accent)" : "var(--card)"; b.style.color = active ? "#fff" : "var(--text)"; });
+      document.querySelectorAll(".zone-btn").forEach((b) => b.classList.toggle("selected", b.dataset.zone === selectedZone));
+      if (selectedHeight === 0) { selectedHeight = 1; document.querySelectorAll(".height-btn").forEach((b) => b.classList.toggle("selected", b.dataset.height === "1")); }
+    }));
+  }
+
+  // 전공자 모드 전용 실별 면적·인접·분리 평가 규칙
+  const PROGRAM_RELATION_RULES = {
+    stage_01_basic_zoning: [
+      { a: "북카페", b: "일반 열람실", type: "adjacent", label: "북카페–일반 열람실 연계" },
+      { a: "일반 열람실", b: "소규모 열람/스터디", type: "adjacent", label: "열람실–스터디 공간 연계" },
+      { a: "안내·대기", b: "현관/로비", type: "adjacent", label: "안내·대기의 로비 접근성" }
+    ],
+    stage_02_courtyard: [
+      { a: "상설전시실", b: "기획전시실", type: "adjacent", label: "상설–기획 전시 연속성" },
+      { a: "다목적 공방", b: "공방 준비·재료실", type: "adjacent", label: "공방–재료실 연계" },
+      { a: "다목적 공방", b: "상설전시실", type: "separate", label: "작업·관람 영역 분리" }
+    ],
+    stage_03_core: [
+      { a: "리셉션", b: "현관/로비", type: "adjacent", label: "리셉션의 출입구 접근성" },
+      { a: "프로젝트 회의실", b: "협업실", type: "adjacent", label: "회의실–협업실 연계" },
+      { a: "오픈 오피스", b: "독립 스튜디오", type: "adjacent", label: "업무공간 기능 연계" }
+    ],
+    stage_04_separation: [
+      { a: "방문객 로비", b: "서비스 준비실", type: "separate", label: "방문객–서비스 영역 분리" },
+      { a: "운영사무실", b: "공용라운지", type: "adjacent", label: "운영공간의 커뮤니티 관리 접근성" },
+      { a: "다목적 강의실", b: "공용라운지", type: "adjacent", label: "강의실–라운지 연계" }
+    ],
+    stage_05_pilotis: [
+      { a: "다목적 대강당", b: "음향·수납실", type: "adjacent", label: "대강당–음향·수납 지원" },
+      { a: "북카페", b: "다목적 대강당", type: "separate", label: "일상 이용–행사 영역 간섭 저감" },
+      { a: "커뮤니티 라운지", b: "주출입 로비", type: "adjacent", label: "라운지의 출입 접근성" }
+    ],
+    stage_06_dual_court: [
+      { a: "접수·대기", b: "주출입 로비", type: "adjacent", label: "접수·대기의 출입구 접근성" },
+      { a: "집단프로그램실", b: "치료준비·수납실", type: "adjacent", label: "프로그램–치료지원 연계" },
+      { a: "재활운동실", b: "치료지원실", type: "adjacent", label: "재활공간–치료지원 연계" },
+      { a: "개별상담실", b: "집단프로그램실", type: "separate", label: "개별상담–집단활동 프라이버시" }
+    ]
+  };
+
+  function evaluateMajorPrograms(st, grid) {
+    const options = getStageProgramOptions(st);
+    const byName = new Map(options.map(o => [o.name, o]));
+    const placed = new Map(options.map(o => [o.id, []]));
+    const wrongFloor = new Map(options.map(o => [o.id, []]));
+    grid.forEach((row, y) => row.forEach((cell, x) => {
+      (cell.programs || []).forEach((programId, fIdx) => {
+        if (!programId || !placed.has(programId) || !cell.floors[fIdx]) return;
+        const option = options.find(o => o.id === programId);
+        if (option && option.floor === fIdx + 1) placed.get(programId).push({ y, x, floor: fIdx + 1 });
+        else if (option) wrongFloor.get(programId).push({ y, x, floor: fIdx + 1, expected: option.floor });
+      });
+    }));
+
+    const requiredTotal = options.reduce((sum, o) => sum + (o.required || 1), 0);
+    let suppliedTotal = 0;
+    const areaDetails = options.map(o => {
+      const actual = (placed.get(o.id) || []).length;
+      const required = o.required || 1;
+      suppliedTotal += Math.min(actual, required);
+      return { name: o.name, required, actual, ok: actual >= required };
+    });
+    const areaScore = requiredTotal ? 15 * suppliedTotal / requiredTotal : 0;
+
+    const adjacent = (a, b) => a.some(p => b.some(q => p.floor === q.floor && Math.abs(p.y-q.y) + Math.abs(p.x-q.x) === 1));
+    const rules = PROGRAM_RELATION_RULES[st.id] || [];
+    const relationDetails = rules.map(rule => {
+      const a = byName.get(rule.a), b = byName.get(rule.b);
+      const aCells = a ? placed.get(a.id) || [] : [];
+      const bCells = b ? placed.get(b.id) || [] : [];
+      const hasBoth = aCells.length > 0 && bCells.length > 0;
+      const touching = hasBoth && adjacent(aCells, bCells);
+      const ok = hasBoth && (rule.type === "adjacent" ? touching : !touching);
+      return { ...rule, ok, hasBoth };
+    });
+    const relationScore = relationDetails.length
+      ? 8 * relationDetails.filter(r => r.ok).length / relationDetails.length
+      : 8;
+    const diagnostics = [
+      ...areaDetails.filter(d => !d.ok).map(d => `프로그램 면적 부족: ${d.name} ${d.actual}/${d.required}칸`),
+      ...options.filter(o => (wrongFloor.get(o.id) || []).length).map(o => `층별 배치 오류: ${o.name}은(는) ${o.floor}층 프로그램이나 다른 층에 배치됨`),
+      ...relationDetails.filter(r => !r.ok).map(r => `${r.label}: ${!r.hasBoth ? "두 실 모두 배치 필요" : r.type === "adjacent" ? "같은 층에서 인접 배치 필요" : "같은 층에서 직접 맞닿지 않도록 분리 필요"}`)
+    ];
+    return { areaScore, relationScore, score: areaScore + relationScore, areaDetails, relationDetails, diagnostics };
+  }
+
   function createEmptyGrid() {
     return Array.from({ length: GRID_SIZE }, () =>
-      Array.from({ length: GRID_SIZE }, () => ({ floors: [null, null, null], garden: false }))
+      Array.from({ length: GRID_SIZE }, () => ({ floors: [null, null, null], programs: [null, null, null], garden: false }))
     );
   }
 
   function cloneGrid(grid) {
-    return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], garden: !!cell.garden })));
+    return grid.map((row) => row.map((cell) => ({ floors: [...cell.floors], programs: [...(cell.programs || [null, null, null])], garden: !!cell.garden })));
   }
 
   function getCellHeight(cell) {
@@ -2844,6 +2985,7 @@
 
   let currentStageIdx = 0;
   let selectedZone = "entry";
+  let selectedProgram = null;
   let selectedHeight = 1;
   let floorBuildMode = "single";
   let viewLayerFilter = "all";
@@ -3535,6 +3677,8 @@
     if (revealedBox) revealedBox.style.display = "none";
 
     const st = STAGES[idx];
+    selectedProgram = null;
+    renderProgramPalette();
     refreshStageHeaderLabels();
     renderCompassLabels();
     document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(trackMode === "major" ? getMajorLawNote(st) : st.lawNote)}`;
@@ -3625,22 +3769,27 @@
       if (viewLayerFilter !== "all") {
         const fIdx = Number(viewLayerFilter) - 1;
         cell.floors[fIdx] = null;
+        if (cell.programs) cell.programs[fIdx] = null;
         if (getCellHeight(cell) === 0) cell.garden = false;
       } else {
         const topIdx = getTopFloorIndex(cell);
-        if (topIdx >= 0) cell.floors[topIdx] = null;
+        if (topIdx >= 0) { cell.floors[topIdx] = null; if (cell.programs) cell.programs[topIdx] = null; }
         else cell.garden = false;
       }
     } else if (selectedZone === "garden") {
       cell.floors = [null, null, null];
+      cell.programs = [null, null, null];
       cell.garden = true;
     } else {
       const floorIdx = selectedHeight - 1;
       if (floorBuildMode === "single") {
         cell.floors[floorIdx] = selectedZone;
+        cell.programs = cell.programs || [null, null, null];
+        cell.programs[floorIdx] = selectedProgram;
       } else {
+        cell.programs = cell.programs || [null, null, null];
         for (let f = 0; f <= floorIdx; f++) {
-          if (f === floorIdx || !cell.floors[f]) cell.floors[f] = selectedZone;
+          if (f === floorIdx || !cell.floors[f]) { cell.floors[f] = selectedZone; cell.programs[f] = selectedProgram; }
         }
       }
       cell.garden = false;
@@ -3674,6 +3823,7 @@
     const conn = showRuleOverlay ? analyzeConnectivity(gridState) : { disconnectedSet: new Set() };
     const coreCheck = showRuleOverlay ? checkVerticalCoreIntegrity(gridState) : { brokenCoreCoords: new Set() };
     const cells = planGridEl.children;
+    const stageProgramById = new Map(getStageProgramOptions(st).map((item) => [item.id, item]));
 
     for (let y = 0; y < GRID_SIZE; y++) {
       for (let x = 0; x < GRID_SIZE; x++) {
@@ -3743,7 +3893,11 @@
           const floorBadge = viewLayerFilter === "all"
             ? (activeFloors.length > 1 ? activeFloors.join("·") + "F" : `${h}F`)
             : `${h}F`;
-          cellEl.innerHTML = `${dotsHtml}<span class="cell-floor">${floorBadge}</span><span class="cell-tag">${ZONE_SHORT[zone]}</span>`;
+          const labelIdx = viewLayerFilter === "all" ? topIdx : Number(viewLayerFilter) - 1;
+          const programId = data.programs && data.programs[labelIdx];
+          const program = programId ? stageProgramById.get(programId) : null;
+          const cellLabel = program ? program.name : (ZONE_SHORT[zone] || zone);
+          cellEl.innerHTML = `${dotsHtml}<span class="cell-floor">${floorBadge}</span><span class="cell-tag" title="${cellLabel}">${cellLabel}</span>`;
         }
       }
     }
@@ -4034,7 +4188,13 @@
       ? (subSeparatedFromEntry ? 3.5 : 0)
       : (entryConnectedToSub ? 3.5 : 1.0);
     const flowPts = (entryConnectedToMain ? 3.5 : 0) + coreLinkPts;
-    const session2Score = Math.min(30, Math.round(zonePresenceScore + centroidScore + flowPts));
+    let majorProgramEval = null;
+    let session2Score = Math.min(30, Math.round(zonePresenceScore + centroidScore + flowPts));
+    if (trackMode === "major") {
+      majorProgramEval = evaluateMajorPrograms(st, gridState);
+      // 실별 요구량 15점 + 실별 인접·분리 관계 8점 + 주동선·코어 관계 7점
+      session2Score = Math.min(30, Math.round(majorProgramEval.score + flowPts));
+    }
 
     const pAvgH = pHeightSum / pBuild;
     const tAvgH = tHeightSum / tBuild;
@@ -4115,7 +4275,7 @@
         revealedBox.textContent = `🔓 출제 의도 및 배치 유형 공개: ${st.typology}`;
       }
       const stars = starsFor(finalScore);
-      clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "1·2·3교시 복합"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
+      clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "전공자 실별 프로그램·관계 검토 포함"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
       if (!bestScores[st.id] || finalScore > bestScores[st.id]) {
         const prevRank = rankFor(totalStars());
         bestScores[st.id] = finalScore;
@@ -4161,6 +4321,12 @@
 
       const tips = buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, entryConnectedToMain, entryConnectedToSub, subSeparatedFromEntry, coreCheck);
       feedbackEl.innerHTML = tips.map((t) => `<li class="feedback-item">${t}</li>`).join("");
+      if (trackMode === "major" && majorProgramEval) {
+        const detail = majorProgramEval.diagnostics.length
+          ? majorProgramEval.diagnostics.slice(0, 8).map(t => `<li class="feedback-item">[실별 검토] ${t}</li>`).join("")
+          : `<li class="feedback-item">[실별 검토] 프로그램 요구량과 설정된 인접·분리 관계를 충족했습니다.</li>`;
+        feedbackEl.insertAdjacentHTML("beforeend", detail);
+      }
 
       if (trust === 0) {
         setTimeout(() => {
@@ -4692,6 +4858,7 @@
     storageSet("arch_mock_track_mode", trackMode);
     updatePassTargetUI();
     updateClearedBadge();
+    renderProgramPalette();
     refreshStageHeaderLabels();
     document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(trackMode === "major" ? getMajorLawNote(STAGES[currentStageIdx]) : STAGES[currentStageIdx].lawNote)}`;
     updateHintButtons();
@@ -4832,6 +4999,10 @@
       document.querySelectorAll(".zone-btn").forEach((b) => b.classList.remove("selected"));
       btn.classList.add("selected");
       selectedZone = btn.dataset.zone;
+      selectedProgram = null;
+      if (trackMode === "major") {
+        document.querySelectorAll("#programPalette .program-btn").forEach((b) => { b.classList.remove("selected"); b.style.background = "var(--card)"; b.style.color = "var(--text)"; });
+      }
       eraseModeActive = false;
       if (selectedHeight === 0) {
         selectedHeight = 1;
