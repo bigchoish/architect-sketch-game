@@ -4113,7 +4113,7 @@
             touchPending = null;
             navigator.vibrate?.(8);
             beginStroke(y, x, false);
-          }, 250)
+          }, 400) // 꾹 누르기 판정 시간(ms): 짧으면 스크롤 중 오배치, 길면 답답함
         };
         return;
       }
