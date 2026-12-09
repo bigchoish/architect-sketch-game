@@ -1536,21 +1536,163 @@
       .replace(/^\s*·\s*|\s*·\s*$/g, "") || "대지 조건과 건축 관련 제한을 확인하고 계획하세요.";
   }
 
+  // 전공자 모드: 설계에 필요한 객관적 과제 조건은 공개하고, 모범 배치·코어 위치 힌트만 감춘다.
+  const MAJOR_BRIEFS = {
+    stage_01_basic_zoning: {
+      conditions: [
+        "[대지·법규] 남측 12m 도로에 접하며 남측 경계 1열은 건축할 수 없습니다. 최대 건축면적은 16칸입니다.",
+        "[진입·외부공간] 주출입은 남측 도로에서 접근합니다. 전면 쉼터·정원을 확보하고 보행 진입과 실내 로비를 연결하세요.",
+        "[공간 관계] 북카페는 주 이용공간이며 열람공간과 연계되어야 합니다. 이용자 동선과 직원·관리 동선을 검토하고 계단·설비 코어는 1~2층을 수직 연결해야 합니다."
+      ],
+      floors: ["1층: 주출입 로비, 안내·대기 공간, 전면 쉼터와 공용 지원공간", "2층: 메인 북카페, 열람실 및 관련 지원공간", "3층: 계획 대상 아님(건축하지 않음)"]
+    },
+    stage_02_courtyard: {
+      conditions: [
+        "[대지·법규] 서측 15m 도로에 접하며 서측 경계 1열은 건축할 수 없습니다. 최대 건축면적은 18칸입니다.",
+        "[보존·외부공간] 대지 중앙의 기존 보호수목 1주는 보존해야 합니다. 수목 주변에 정원·중정 등 외부공간을 계획하세요.",
+        "[진입·공간 관계] 주출입은 서측 도로에서 접근합니다. 전시공간과 공방은 주 이용 프로그램이며 관람객 동선과 작업·관리 동선의 간섭을 줄여야 합니다. 계단·설비 코어는 1~2층을 수직 연결해야 합니다."
+      ],
+      floors: ["1층: 주출입 로비, 안내·대기 공간, 전시·공방 지원 및 관리공간", "2층: 메인 전시실과 공방 등 주 이용공간", "3층: 계획 대상 아님(건축하지 않음)"]
+    },
+    stage_03_core: {
+      conditions: [
+        "[대지·법규] 동측 15m 도로에 접하며 동측 경계 1열은 건축할 수 없습니다. 최대 건축면적은 16칸입니다.",
+        "[진입·외부공간] 주출입은 동측 도로에서 접근합니다. 남측에는 채광과 휴게를 위한 정원을 확보하세요.",
+        "[공간 관계] 오피스·스튜디오의 업무공간은 독립성과 협업성을 함께 고려합니다. 공용·지원공간과의 관계를 계획하고 계단·설비 코어는 1~3층을 수직 연결해야 합니다."
+      ],
+      floors: ["1층: 주출입 로비, 안내·대기 및 공용 지원공간", "2층: 업무 지원·회의·공용공간 등 중간층 프로그램", "3층: 메인 오피스 및 스튜디오 작업공간"]
+    },
+    stage_04_separation: {
+      conditions: [
+        "[대지·법규] 남측 보행도로변 하단 2열은 공개공지로 비워야 합니다. 서측 기존 연못 2칸을 보존하고 최대 건축면적은 24칸입니다.",
+        "[진입·동선] 방문객 주출입은 남측 보행도로에서, 관리·서비스 접근은 북측 서비스도로에서 이루어집니다. 두 동선이 교차하거나 혼재하지 않도록 계획하세요.",
+        "[공간 관계] 생활문화센터의 주 문화공간은 이용자 접근성이 확보되어야 하며 관리·지원공간과 구분되어야 합니다. 계단·설비 코어는 1~2층을 수직 연결하고 외부 완충공간을 확보하세요."
+      ],
+      floors: ["1층: 방문객 로비·안내, 관리·서비스 지원공간 및 출입 관련 공간", "2층: 메인 생활문화·커뮤니티 프로그램실", "3층: 계획 대상 아님(건축하지 않음)"]
+    },
+    stage_05_pilotis: {
+      conditions: [
+        "[대지·법규] 동측 수변 산책로와 남측 도로에 접합니다. 동측 경계 2열은 건축할 수 없으며 최대 건축면적은 18칸입니다.",
+        "[조망·외부공간] 동측 수변 조망을 확보하고 수변 전면에 개방형 외부광장·정원을 계획하세요.",
+        "[진입·공간 관계] 주출입 로비는 남측 또는 동측 접근체계와 연결되어야 합니다. 대강당·북카페 등 주요 커뮤니티 프로그램은 수변 조망과 이용자 접근성을 고려하며 계단·설비 코어는 1~3층을 수직 연결해야 합니다."
+      ],
+      floors: ["1층: 주출입 로비, 안내·대기 및 커뮤니티 지원공간", "2층: 공용·지원 프로그램 및 상부 주공간을 연결하는 층", "3층: 메인 대강당, 북카페 등 수변 조망형 커뮤니티 공간"]
+    },
+    stage_06_dual_court: {
+      conditions: [
+        "[대지·법규] 남측·서측 2면 도로에 접하는 코너 대지입니다. 남측·서측 경계 각 1열은 건축할 수 없으며 최대 건축면적은 22칸입니다.",
+        "[진입·외부공간] 주출입은 남서측 코너에서 접근합니다. 외부 공개 쉼터와 내부 치유정원을 각각 확보하세요.",
+        "[공간 관계] 상담·프로그램실은 재활·치유공간과 기능적으로 연계되어야 합니다. 이용자 이동의 편의와 프라이버시를 고려하고 계단·설비 코어는 1~3층을 수직 연결해야 합니다."
+      ],
+      floors: ["1층: 주출입 로비, 안내·대기 및 공용 지원공간", "2층: 상담실과 프로그램실 등 중간층 주요 이용공간", "3층: 메인 재활·치유공간 및 관련 지원공간"]
+    }
+  };
+
   function getMajorBriefHints(st) {
-    // 전공자 모드: 출입 방향·주요실·정원·대지·실간 관계 등 설계 조건은 제공하되,
-    // 코어/계단/설비의 정답 위치나 모범 배치 전략을 지시하는 절만 제거한다.
-    const sanitize = (line) => {
-      const prefix = (String(line || "").match(/^\[[^\]]+\]/) || [""])[0];
-      const body = String(line || "").replace(/^\[[^\]]+\]\s*/, "");
-      const clauses = body.split(/[,，;]/).map(v => v.trim()).filter(Boolean);
-      const kept = clauses.filter(v => !/(?:코어|서브\s*\/\s*코어|계단\s*·?\s*설비\s*묶음)/i.test(v));
-      return kept.length ? `${prefix} ${kept.join(" · ")}`.trim() : "";
-    };
-    const source = (st.baseHints || []).map(sanitize).filter(Boolean);
-    const legal = source.find(t => /1교시|법규|현장/.test(t)) || "[1교시·법규] 대지 조건과 법규 제한을 확인하고 계획하세요.";
-    const planning = source.find(t => /2교시/.test(t)) || "[2교시·배치] 과제 지문에 제시된 출입 방향, 주요실의 위치 조건, 정원 및 외부공간 조건과 실별 관계를 검토하세요.";
-    const section = source.find(t => /3교시/.test(t)) || "[3교시·층별 계획] 층별 프로그램, 수직동선 및 공간의 연속성을 검토하여 계획하세요.";
-    return [legal, planning, section];
+    const brief = MAJOR_BRIEFS[st.id];
+    if (brief) return brief.conditions;
+    const legal = (st.baseHints || []).find(t => /1교시|법규|현장/.test(t)) || "대지 조건과 법규 제한을 확인하고 계획하세요.";
+    return [legal,
+      "[진입·배치] 과제에 명시된 주출입 방향, 실별 인접·분리 관계 및 외부공간 조건을 확인하여 계획하세요.",
+      "[층별·단면] 층별 프로그램, 수직동선, 구조 및 공간의 연속성 조건을 확인하여 계획하세요."
+    ];
+  }
+
+  // 전공자 모드용 정식 프로그램표. 면적 단위는 실제 ㎡가 아닌 게임의 계획 모듈(1칸)이다.
+  // 위치·배치 해답은 제시하지 않고, 실명·요구량·층별 배분·공간관계만 과제 조건으로 제공한다.
+  const MAJOR_PROGRAMS = {
+    stage_01_basic_zoning: {
+      floors: [
+        "1층 | 진입·공용: 현관/로비 2칸, 안내·대기 1칸, 다목적 커뮤니티실 2칸, 화장실 1칸, 창고·관리 1칸",
+        "2층 | 주 이용: 북카페 3칸, 일반 열람실 3칸, 소규모 열람/스터디 2칸, 준비·탕비 1칸, 화장실 1칸",
+        "외부공간 | 전면 쉼터·정원 4칸 이상(건축면적 제외), 보행 진입공간 확보"
+      ],
+      relations: [
+        "북카페와 일반 열람실은 직접 연결하거나 짧은 공용동선으로 연결할 것",
+        "스터디 공간은 일반 열람공간과 기능적으로 연계하되 소음 간섭을 줄일 것",
+        "안내·대기 공간은 주출입구에서 쉽게 인지되고 로비와 연결될 것",
+        "관리·창고는 공용 이용공간의 주동선을 방해하지 않을 것"
+      ]
+    },
+    stage_02_courtyard: {
+      floors: [
+        "1층 | 진입·지원: 현관/로비 2칸, 안내·대기 1칸, 상설전시실 2칸, 공방 준비·재료실 1칸, 관리실 1칸, 화장실 1칸",
+        "2층 | 주 이용: 기획전시실 3칸, 다목적 공방 3칸, 교육·워크숍실 2칸, 수장·작품준비실 1칸, 화장실 1칸",
+        "외부공간 | 기존 보호수목 보존, 수목 주변 휴게·전시 마당 조성(보존구역 침범 금지)"
+      ],
+      relations: [
+        "상설·기획 전시실은 관람객 동선으로 연속되도록 계획할 것",
+        "공방은 재료·작품 준비공간과 인접시킬 것",
+        "전시 관람동선과 공방의 반입·작업 동선이 불필요하게 교차하지 않을 것",
+        "수목 주변 외부공간은 전시·휴게공간에서 접근 가능하되 보존구역을 훼손하지 않을 것"
+      ]
+    },
+    stage_03_core: {
+      floors: [
+        "1층 | 방문·공용: 현관/로비 2칸, 리셉션 1칸, 소회의실 1칸, 공용 라운지 2칸, 화장실 1칸, 설비·창고 1칸",
+        "2층 | 업무지원: 프로젝트 회의실 2칸, 협업실 2칸, 자료실 1칸, 휴게·탕비 1칸, 화장실 1칸",
+        "3층 | 주 업무: 오픈 오피스 4칸, 독립 스튜디오 2칸, 집중업무실 1칸, 화장실 1칸",
+        "외부공간 | 남측 채광·휴게 정원 확보"
+      ],
+      relations: [
+        "리셉션은 주출입구와 직접 연결되고 방문객이 업무구역을 통과하지 않아도 회의실에 접근할 수 있을 것",
+        "오픈 오피스와 독립 스튜디오는 업무상 연계하되 소음·시선 조절이 가능할 것",
+        "프로젝트 회의실과 협업실은 업무공간과 쉽게 연결될 것",
+        "화장실·설비·창고는 각 층 공용동선에서 접근 가능할 것"
+      ]
+    },
+    stage_04_separation: {
+      floors: [
+        "1층 | 방문·운영: 방문객 로비 2칸, 안내·대기 1칸, 운영사무실 1칸, 물품·관리창고 1칸, 화장실 1칸, 서비스 준비실 1칸",
+        "2층 | 문화·커뮤니티: 다목적 강의실 3칸, 동아리실 2칸, 소모임실 2칸, 공용라운지 2칸, 화장실 1칸",
+        "외부공간 | 남측 공개공지와 기존 연못 보존, 보행자 휴게공간 확보"
+      ],
+      relations: [
+        "방문객 출입은 남측 보행도로, 관리·서비스 출입은 북측 서비스도로를 이용할 것",
+        "방문객 동선과 서비스·반입 동선은 출입부터 내부 이동까지 분리할 것",
+        "다목적 강의실은 공용라운지와 연계하고 소모임실·동아리실은 접근하기 쉬울 것",
+        "운영사무실은 방문객 출입을 관리할 수 있으면서 커뮤니티 활동공간과 적절히 구분될 것"
+      ]
+    },
+    stage_05_pilotis: {
+      floors: [
+        "1층 | 개방·공용: 주출입 로비 2칸, 안내·대기 1칸, 커뮤니티 라운지 2칸, 카페 지원·창고 1칸, 화장실 1칸",
+        "2층 | 지원·교육: 세미나실 2칸, 소모임실 2칸, 운영·준비실 1칸, 공용 휴게공간 1칸, 화장실 1칸",
+        "3층 | 주 이용: 다목적 대강당 4칸, 북카페 3칸, 음향·수납실 1칸, 화장실 1칸",
+        "외부공간 | 동측 수변 조망을 위한 열린 광장·산책 연계공간 확보"
+      ],
+      relations: [
+        "대강당은 로비에서 쉽게 접근할 수 있고 관람객 대기·분산 공간을 확보할 것",
+        "대강당은 음향·수납 지원실과 인접시킬 것",
+        "북카페는 수변 조망과 외부공간 이용이 가능하도록 계획할 것",
+        "행사 이용객 동선과 일상적인 라운지·카페 이용동선의 충돌을 줄일 것"
+      ]
+    },
+    stage_06_dual_court: {
+      floors: [
+        "1층 | 접수·공용: 주출입 로비 2칸, 접수·대기 2칸, 건강상담실 1칸, 운영사무실 1칸, 화장실 1칸",
+        "2층 | 상담·프로그램: 개별상담실 2칸, 집단프로그램실 2칸, 작업치료실 2칸, 치료준비·수납실 1칸, 화장실 1칸",
+        "3층 | 재활·치유: 재활운동실 3칸, 물리치료실 2칸, 심리안정·휴게실 1칸, 치료지원실 1칸, 화장실 1칸",
+        "외부공간 | 남서측 공개 쉼터와 별도의 내부 치유정원 확보"
+      ],
+      relations: [
+        "접수·대기공간은 주출입구에서 쉽게 인지되고 상담실로 이어질 것",
+        "개별상담실은 프라이버시와 방음 성능을 확보할 것",
+        "집단프로그램실·작업치료실은 치료준비·수납실과 연계할 것",
+        "재활운동실과 물리치료실은 치료지원실과 가깝고 접근 가능한 동선으로 연결할 것",
+        "공개 쉼터와 내부 치유정원은 성격을 구분하고 이용자 휴게공간으로 기능할 것"
+      ]
+    }
+  };
+
+  function getMajorFloorPrograms(st) {
+    return MAJOR_PROGRAMS[st.id]?.floors || [
+      "층별 프로그램은 해당 과제의 프로그램표를 확인하세요."
+    ];
+  }
+
+  function getMajorRelations(st) {
+    return MAJOR_PROGRAMS[st.id]?.relations || [];
   }
 
   function createEmptyGrid() {
@@ -2865,6 +3007,13 @@
 
     const briefHints = trackMode === "major" ? getMajorBriefHints(st) : st.baseHints;
     const lines = briefHints.map((txt) => `<div>• ${formatHintByMode(txt)}</div>`);
+    if (trackMode === "major") {
+      lines.push(`<div style="margin-top:8px; font-weight:800;">층별 필수 프로그램</div>`);
+      getMajorFloorPrograms(st).forEach((txt) => lines.push(`<div>• ${formatHintByMode(txt)}</div>`));
+      lines.push(`<div style="margin-top:8px; font-weight:800;">실별 인접·분리 조건</div>`);
+      getMajorRelations(st).forEach((txt) => lines.push(`<div>• ${formatHintByMode(txt)}</div>`));
+      lines.push(`<div style="margin-top:7px; color:var(--muted); font-size:10.5px;">면적은 게임 그리드 기준 모듈칸이며 실제 ㎡가 아닙니다. 실제 면적 환산은 별도 축척 설정이 필요합니다.</div>`);
+    }
     if (trackMode === "nonmajor") {
       for (let i = 0; i < unlockedExtraHints; i++) {
         lines.push(`<div style="color:var(--accent-hover); font-weight:700;">• [보충] ${formatHintByMode(st.extraHints[i])}</div>`);
@@ -3619,6 +3768,34 @@
       li.innerHTML = `<div class="hint-top"><span class="hint-badge">${labels[i] || `설계 조건 ${i + 1}`}</span>${statusBadge}</div><div>${formatHintByMode(txt)}</div>`;
       hintListEl.appendChild(li);
     });
+    if (trackMode === "major") {
+      const heading = document.createElement("li");
+      heading.className = "hint-item";
+      heading.innerHTML = `<div class="hint-top"><span class="hint-badge">층별 필수 프로그램</span></div><div style="font-weight:700; margin-bottom:6px;">각 층에 필요한 기능과 실을 확인하고 직접 조닝하세요.</div>`;
+      hintListEl.appendChild(heading);
+      getMajorFloorPrograms(st).forEach((txt) => {
+        const li = document.createElement("li");
+        li.className = "hint-item";
+        li.innerHTML = `<div>${formatHintByMode(txt)}</div>`;
+        hintListEl.appendChild(li);
+      });
+      const relationHeading = document.createElement("li");
+      relationHeading.className = "hint-item";
+      relationHeading.innerHTML = `<div class="hint-top"><span class="hint-badge">실별 인접·분리 조건</span></div><div>다음 기능 관계를 만족하도록 직접 조닝하세요.</div>`;
+      hintListEl.appendChild(relationHeading);
+      getMajorRelations(st).forEach((txt) => {
+        const li = document.createElement("li");
+        li.className = "hint-item";
+        li.innerHTML = `<div>• ${formatHintByMode(txt)}</div>`;
+        hintListEl.appendChild(li);
+      });
+      const areaNote = document.createElement("li");
+      areaNote.className = "hint-item";
+      areaNote.style.color = "var(--muted)";
+      areaNote.style.fontSize = "10.5px";
+      areaNote.textContent = "면적 단위 안내: 1칸은 게임 그리드의 계획 모듈이며 실제 ㎡를 의미하지 않습니다.";
+      hintListEl.appendChild(areaNote);
+    }
     const fEvalNow = evaluateFloorConditions(st, gridState);
     if (trackMode === "nonmajor") fEvalNow.results.forEach((fr) => {
       const li = document.createElement("li");
