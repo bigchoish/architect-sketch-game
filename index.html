@@ -1086,7 +1086,7 @@
       <button type="button" id="leaderboardBtn">🏆 순위표</button>
       <button type="button" id="helpBtn">?</button>
       <button type="button" id="soundToggleBtn" aria-label="효과음 토글" title="효과음 켜기/끄기">🔊 효과음</button>
-      <button type="button" id="musicToggleBtn" aria-label="배경음악 토글" title="잔잔한 작업용 배경음악">♫ 음악 OFF</button>
+      <button type="button" id="musicToggleBtn" aria-label="배경음악 토글" title="배경음악 재생/정지">♫ 음악 OFF</button>
     </div>
   </header>
 
@@ -1395,6 +1395,8 @@
     </div>
   </div>
 
+  <audio id="bgmAudio" src="./bgm.mp3" loop preload="auto" hidden></audio>
+
   <script>
   const GRID_SIZE = 8;
   let trackMode = storageGet("arch_mock_track_mode", "major");
@@ -1403,9 +1405,6 @@
   let soundEnabled = storageGet("arch_mock_sound_enabled", true) !== false;
   let musicEnabled = storageGet("arch_mock_music_enabled", false) === true;
   let audioContext = null;
-  let musicNodes = null;
-  let musicTimer = null;
-  let musicStep = 0;
   let winStreak = Number(storageGet("arch_mock_win_streak", 0)) || 0;
   let currentMobileView = "plan";
 
@@ -1682,60 +1681,27 @@
     } catch (_) {}
   }
 
-  // 외부 음원 없이 Web Audio로 생성하는 저작권 걱정 없는 잔잔한 로파이 앰비언트 루프
+  // 같은 폴더의 bgm.mp3를 배경음악으로 재생합니다.
   function startBackgroundMusic() {
-    if (musicNodes || !musicEnabled) return;
-    const ctx = getAudioContext();
-    if (!ctx) { showToast("이 브라우저에서는 배경음악을 재생할 수 없습니다."); return; }
-    const master = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass"; filter.frequency.value = 1250; filter.Q.value = 0.45;
-    master.gain.setValueAtTime(0.0001, ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.035, ctx.currentTime + 1.8);
-    filter.connect(master); master.connect(ctx.destination);
-    const voices = [0, 1, 2, 3].map((i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = i === 0 ? "triangle" : "sine";
-      gain.gain.value = [0.34, 0.19, 0.13, 0.09][i];
-      osc.connect(gain); gain.connect(filter); osc.start();
-      return { osc, gain };
-    });
-    musicNodes = { master, filter, voices };
-    const chords = [
-      [130.81, 164.81, 196.00, 246.94],
-      [110.00, 130.81, 164.81, 196.00],
-      [87.31, 110.00, 130.81, 164.81],
-      [98.00, 123.47, 146.83, 196.00]
-    ];
-    const changeChord = () => {
-      if (!musicNodes || !musicEnabled) return;
-      const chord = chords[musicStep++ % chords.length];
-      const t = ctx.currentTime;
-      voices.forEach((v, i) => {
-        v.osc.frequency.cancelScheduledValues(t);
-        v.osc.frequency.setTargetAtTime(chord[i], t, 1.1);
+    if (!musicEnabled) return;
+    const player = document.getElementById("bgmAudio");
+    if (!player) {
+      showToast("bgm.mp3 파일을 게임 HTML과 같은 폴더에 넣어주세요.");
+      return;
+    }
+    player.volume = 0.32;
+    player.loop = true;
+    const playRequest = player.play();
+    if (playRequest && typeof playRequest.catch === "function") {
+      playRequest.catch(() => {
+        showToast("배경음악을 재생할 수 없습니다. bgm.mp3 파일 위치를 확인해주세요.");
       });
-    };
-    changeChord();
-    musicTimer = window.setInterval(changeChord, 5200);
+    }
   }
 
   function stopBackgroundMusic() {
-    if (!musicNodes) return;
-    if (musicTimer) clearInterval(musicTimer);
-    musicTimer = null;
-    const nodes = musicNodes; musicNodes = null;
-    try {
-      const ctx = audioContext;
-      const t = ctx.currentTime;
-      nodes.master.gain.cancelScheduledValues(t);
-      nodes.master.gain.setTargetAtTime(0.0001, t, 0.22);
-      window.setTimeout(() => {
-        nodes.voices.forEach((v) => { try { v.osc.stop(); v.osc.disconnect(); v.gain.disconnect(); } catch (_) {} });
-        try { nodes.filter.disconnect(); nodes.master.disconnect(); } catch (_) {}
-      }, 900);
-    } catch (_) {}
+    const player = document.getElementById("bgmAudio");
+    if (player) player.pause();
   }
 
   function updateAudioButtons() {
