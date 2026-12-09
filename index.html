@@ -1329,6 +1329,9 @@
       body:not(.force-landscape) .prog-chip { min-height: 30px; padding: 3px 8px; font-size: 12px; }
     }
 
+    /* 터치 스크롤 허용(배치는 탭·길게 누르기로만) */
+    .plan-grid { touch-action: pan-x pan-y; -webkit-touch-callout: none; -webkit-user-select: none; }
+
     /* 실 관계 칩 · 다이어그램 */
     .relation-bar { margin-bottom: 7px; padding: 7px 8px; border: 1px solid var(--line); background: var(--surface); }
     .relation-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
@@ -4079,28 +4082,71 @@
       }
     }
 
-    planGridEl.addEventListener("pointerdown", (e) => {
-      const cell = e.target.closest(".grid-cell");
-      if (!cell) return;
-      e.preventDefault();
+    const beginStroke = (y, x, erase) => {
       isDrawing = true;
       lastPaintKey = null;
       pendingSnapshot = cloneGrid(gridState);
-      strokeErase = e.button === 2;
-      applyCellPaint(Number(cell.dataset.y), Number(cell.dataset.x));
+      strokeErase = erase;
+      applyCellPaint(y, x);
+    };
+    const endStroke = () => {
+      isDrawing = false;
+      pendingSnapshot = null;
+      lastPaintKey = null;
+    };
+    // 터치: 스치거나 스크롤할 때 칠해지지 않도록 '탭' 또는 '꾹 누른 뒤 드래그'만 배치로 인정
+    let touchPending = null;
+    const cancelTouchPending = () => {
+      if (touchPending) clearTimeout(touchPending.timer);
+      touchPending = null;
+    };
+
+    planGridEl.addEventListener("pointerdown", (e) => {
+      const cell = e.target.closest(".grid-cell");
+      if (!cell) return;
+      const y = Number(cell.dataset.y), x = Number(cell.dataset.x);
+      if (e.pointerType === "touch") {
+        cancelTouchPending();
+        touchPending = {
+          y, x, sx: e.clientX, sy: e.clientY,
+          timer: setTimeout(() => {
+            touchPending = null;
+            navigator.vibrate?.(8);
+            beginStroke(y, x, false);
+          }, 250)
+        };
+        return;
+      }
+      e.preventDefault();
+      beginStroke(y, x, e.button === 2);
     });
 
     planGridEl.addEventListener("pointermove", (e) => {
+      if (touchPending) {
+        // 8px 이상 움직였으면 배치가 아니라 스크롤로 판단
+        if (Math.hypot(e.clientX - touchPending.sx, e.clientY - touchPending.sy) > 8) cancelTouchPending();
+        return;
+      }
       if (!isDrawing) return;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const cell = el && el.closest(".grid-cell");
       if (cell) applyCellPaint(Number(cell.dataset.y), Number(cell.dataset.x));
     });
 
+    // 꾹 눌러 칠하는 중에는 페이지가 스크롤되지 않게 막음
+    planGridEl.addEventListener("touchmove", (e) => { if (isDrawing) e.preventDefault(); }, { passive: false });
+
     window.addEventListener("pointerup", () => {
-      isDrawing = false;
-      pendingSnapshot = null;
-      lastPaintKey = null;
+      if (touchPending) {
+        const { y, x } = touchPending;
+        cancelTouchPending();
+        beginStroke(y, x, false);
+      }
+      endStroke();
+    });
+    window.addEventListener("pointercancel", () => {
+      cancelTouchPending();
+      endStroke();
     });
 
     planGridEl.addEventListener("contextmenu", (e) => e.preventDefault());
