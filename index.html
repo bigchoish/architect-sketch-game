@@ -1050,6 +1050,15 @@
         bottom: calc(var(--mobile-nav-h) + 12px);
       }
     }
+
+    /* 전공자 모드: 정답을 유추할 수 있는 안내·힌트 UI 비노출 */
+    body.major-exam-mode #lawBanner,
+    body.major-exam-mode #typologyPill,
+    body.major-exam-mode #hintList,
+    body.major-exam-mode #pcHintBtn,
+    body.major-exam-mode #mobileHintBtn,
+    body.major-exam-mode #quickBriefCard,
+    body.major-exam-mode #blindTypologyBtn { display: none !important; }
   </style>
 </head>
 <body>
@@ -1514,17 +1523,21 @@
   }
 
   function getDisplayTypology(st, forceReveal = false) {
-    if (!blindTypologyMode || forceReveal || stageSolved) {
-      return st.typology;
-    }
+    if (trackMode === "major") return "";
+    if (!blindTypologyMode || forceReveal || stageSolved) return st.typology;
     return st.blindTypology || "실전 모의과제 · 지문 조건 기반 배치 추론";
   }
 
   function getDisplayTitle(st, idx, forceReveal = false) {
-    if (!blindTypologyMode || forceReveal || stageSolved) {
-      return st.title;
-    }
+    if (trackMode === "major") return `과제 ${String(idx + 1).padStart(2, "0")}`;
+    if (!blindTypologyMode || forceReveal || stageSolved) return st.title;
     return st.blindTitle || `과제 ${String(idx + 1).padStart(2, "0")}. ${st.programName || "복합 시설 계획"}`;
+  }
+
+  function applyTrackModePresentation() {
+    document.body.classList.toggle("major-exam-mode", trackMode === "major");
+    const stageBadge = document.getElementById("stageClearedBadge");
+    if (stageBadge && trackMode === "major") stageBadge.textContent = stageBadge.textContent;
   }
 
   function createEmptyGrid() {
@@ -3359,10 +3372,10 @@
     const st = STAGES[idx];
     refreshStageHeaderLabels();
     renderCompassLabels();
-    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(st.lawNote)}`;
+    document.getElementById("lawBanner").firstElementChild.textContent = trackMode === "major" ? "" : `⚖️ ${formatHintByMode(st.lawNote)}`;
     clientCommentEl.textContent = trackMode === "nonmajor"
       ? "도로 접도 방향과 보존구역을 확인하고, 2층 이상일 때는 1층부터 최고층까지 이어지는 계단·설비(서브/코어)를 포함해 배치해 보세요!"
-      : "접도 방위(동·서·남·북), 1교시 법규·현장, 2교시 로비-코어 연계, 3교시 수직관통 코어(S)·단면 조건만을 근거로 계획하세요!";
+      : "과제 지문과 적용 법규를 검토한 뒤, 주어진 조건에 따라 계획안을 작성하세요.";
     praiseBadgesEl.innerHTML = "";
     currentScoreEl.textContent = "0%";
     scorePillEl.classList.remove("cleared");
@@ -3574,6 +3587,10 @@
   function renderHints() {
     const st = STAGES[currentStageIdx];
     hintListEl.innerHTML = "";
+    if (trackMode === "major") {
+      renderQuickBriefCard();
+      return;
+    }
     const labels = trackMode === "nonmajor"
       ? ["땅 조건·보존구역", "배치·동선·마당", "층 높이·수직코어 구성"]
       : ["1교시 · 법규·현장보존", "2교시 · 배치·동선·조경", "3교시 · 매스·수직코어·단면"];
@@ -3630,6 +3647,7 @@
   }
 
   function requestExtraHint() {
+    if (trackMode === "major") return;
     const st = STAGES[currentStageIdx];
     if (unlockedExtraHints < st.extraHints.length) {
       unlockedExtraHints++;
@@ -3899,8 +3917,8 @@
       renderCharacter("happy");
       refreshStageHeaderLabels();
       if (revealedBox) {
-        revealedBox.style.display = "block";
-        revealedBox.textContent = `🔓 출제 의도 및 배치 유형 공개: ${st.typology}`;
+        revealedBox.style.display = trackMode === "major" ? "none" : "block";
+        if (trackMode !== "major") revealedBox.textContent = `🔓 출제 의도 및 배치 유형 공개: ${st.typology}`;
       }
       const stars = starsFor(finalScore);
       clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "1·2·3교시 복합"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
@@ -4042,9 +4060,9 @@
 
   function openContractModal(st, score, s1, s2, s3) {
     const passLine = getPassThreshold();
-    document.getElementById("winTypologyBadge").textContent = `🔓 공개된 출제 유형: ${st.typology}`;
-    document.getElementById("winTitle").textContent = st.title;
-    document.getElementById("winDesc").textContent = formatHintByMode(st.revealSummary);
+    document.getElementById("winTypologyBadge").textContent = trackMode === "major" ? "" : `🔓 공개된 출제 유형: ${st.typology}`;
+    document.getElementById("winTitle").textContent = trackMode === "major" ? `과제 ${String(currentStageIdx + 1).padStart(2, "0")} 완료` : st.title;
+    document.getElementById("winDesc").textContent = trackMode === "major" ? "과제 조건에 따른 제출 결과입니다." : formatHintByMode(st.revealSummary);
     document.getElementById("winScoreSummary").innerHTML =
       `종합 점수: <strong>${score}%</strong> (1교시 ${s1}/30 · 2교시 ${s2}/30 · 3교시 ${s3}/30)<br />` +
       `제출 ${attempts}회 · 잔여시간 ${formatTime(remainingSeconds)} · <span style="color: var(--ink-muted);">합격 ${passLine}% · ★★ 88% · ★★★ 95%</span>`;
@@ -4475,13 +4493,15 @@
 
   const trackModeSelect = document.getElementById("trackModeSelect");
   trackModeSelect.value = trackMode;
+  applyTrackModePresentation();
   trackModeSelect.addEventListener("change", (e) => {
     trackMode = e.target.value;
     storageSet("arch_mock_track_mode", trackMode);
+    applyTrackModePresentation();
     updatePassTargetUI();
     updateClearedBadge();
     refreshStageHeaderLabels();
-    document.getElementById("lawBanner").firstElementChild.textContent = `⚖️ ${formatHintByMode(STAGES[currentStageIdx].lawNote)}`;
+    document.getElementById("lawBanner").firstElementChild.textContent = trackMode === "major" ? "" : `⚖️ ${formatHintByMode(STAGES[currentStageIdx].lawNote)}`;
     renderHints();
     showToast(
       trackMode === "nonmajor"
