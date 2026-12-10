@@ -1950,9 +1950,14 @@
     document.documentElement.style.setProperty("--header-h", `${h}px`);
   }
 
+  // 휴대폰: 짧은 변 500px 이하. 휴대폰에선 가로/세로 버튼이 화면 배치가 아니라 화면 회전을 바꿈
+  function isPhoneDevice() {
+    return Math.min(window.screen.width || 9999, window.screen.height || 9999) <= 500;
+  }
+
   function isPortraitMobileMode() {
-    if (orientationMode === "landscape") return false;
-    if (orientationMode === "portrait") return true;
+    if (!isPhoneDevice() && orientationMode === "landscape") return false;
+    if (!isPhoneDevice() && orientationMode === "portrait") return true;
     const w = window.innerWidth, h = window.innerHeight;
     // 휴대폰 가로(높이 500 이하)도 휴대폰 화면으로: 도면 왼쪽 · 도구판 오른쪽
     return (w <= 760 && h > w) || (w > h && h <= 500);
@@ -1982,7 +1987,9 @@
     orientationMode = mode || "auto";
     storageSet("arch_mock_orientation", orientationMode);
     document.body.classList.remove("force-landscape", "force-portrait");
-    if (orientationMode === "landscape") {
+    if (isPhoneDevice()) {
+      // 휴대폰은 회전에 맞춰 자동 배치(가로: 도면·도구판 2단)
+    } else if (orientationMode === "landscape") {
       document.body.classList.add("force-landscape");
     } else if (orientationMode === "portrait") {
       document.body.classList.add("force-portrait");
@@ -6326,7 +6333,29 @@
     );
   });
 
+  // 휴대폰: 전체화면 + 방향 고정 시도. 아이폰 등 미지원이면 직접 돌리도록 안내
+  async function lockPhoneOrientation(mode) {
+    try {
+      if (mode === "auto") {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+        showToast("화면 방향 고정을 풀었습니다.");
+        return;
+      }
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      await screen.orientation.lock(mode);
+      showToast(mode === "landscape" ? "가로 화면으로 고정했습니다." : "세로 화면으로 고정했습니다.");
+    } catch (_) {
+      showToast(mode === "landscape" ? "이 브라우저에선 화면을 자동으로 돌릴 수 없습니다. 휴대폰을 가로로 돌려 주세요." : "휴대폰을 세로로 돌려 주세요.");
+    }
+  }
+
   document.getElementById("landscapeModeBtn").addEventListener("click", () => {
+    if (isPhoneDevice()) {
+      const next = orientationMode === "landscape" ? "auto" : "landscape";
+      applyOrientationMode(next); lockPhoneOrientation(next); handleViewportChange();
+      return;
+    }
     const nextMode = orientationMode === "landscape" ? "auto" : "landscape";
     applyOrientationMode(nextMode);
     handleViewportChange();
@@ -6334,6 +6363,11 @@
   });
 
   document.getElementById("portraitModeBtn").addEventListener("click", () => {
+    if (isPhoneDevice()) {
+      const next = orientationMode === "portrait" ? "auto" : "portrait";
+      applyOrientationMode(next); lockPhoneOrientation(next); handleViewportChange();
+      return;
+    }
     const nextMode = orientationMode === "portrait" ? "auto" : "portrait";
     applyOrientationMode(nextMode);
     handleViewportChange();
