@@ -1350,6 +1350,9 @@
     /* 완성작 투시도 */
     .render-card { max-width: 880px; }
     #renderCanvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    .render-material { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+    .mat-btn { min-height: 34px; padding: 3px 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mat-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
     .render-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; margin-top: 10px; }
     .render-status { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-muted); }
 
@@ -1766,10 +1769,6 @@
             </div>
           </div>
           <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
-            <select id="sectionAxisSelect" style="min-height:30px; padding:3px 7px;">
-              <option value="row">행 단면</option>
-              <option value="col">열 단면</option>
-            </select>
             <select id="sectionIndexSelect" style="min-height:30px; padding:3px 7px;"></select>
             <select id="sectionIndexSelectB" style="display:none; min-height:30px; padding:3px 7px;"></select>
           </div>
@@ -1869,6 +1868,12 @@
         <button type="button" id="renderCloseBtn">닫기</button>
       </div>
       <canvas id="renderCanvas" width="1280" height="720"></canvas>
+      <div class="render-material" role="group" aria-label="외장 재료">
+        <button type="button" class="mat-btn active" data-mat="concrete">노출콘크리트·커튼월</button>
+        <button type="button" class="mat-btn" data-mat="brick">조적조(벽돌)</button>
+        <button type="button" class="mat-btn" data-mat="timber">목조</button>
+        <button type="button" class="mat-btn" data-mat="steel">철골조</button>
+      </div>
       <div class="render-actions">
         <button type="button" id="renderPngBtn">투시도 PNG</button>
         <button type="button" class="btn-submit" id="renderVideoBtn">이용 장면 영상 저장 (10초)</button>
@@ -3589,9 +3594,12 @@
 
   let sectionVisible = true;
   let dualSectionMode = false;
-  let sectionAxis = "row";
+  // A·B 단면선은 각각 행(가로)/열(세로)을 따로 고름: 기본은 A 행2, B 열4(교차 단면)
+  let sectionAxisA = "row";
+  let sectionAxisB = "col";
   let sectionIndexA = 2;
   let sectionIndexB = 4;
+  const sectionLineLabel = (axis, idx) => `${axis === "row" ? "행" : "열"} ${idx}`;
 
   let timerPreset = storageGet("arch_mock_timer_preset", "auto");
   let stageTimeLimit = 900;
@@ -3749,25 +3757,25 @@
     const idxSelB = document.getElementById("sectionIndexSelectB");
     idxSelA.innerHTML = "";
     idxSelB.innerHTML = "";
-    for (let i = 0; i < GRID_SIZE; i++) {
-      const label = sectionAxis === "row"
-        ? `행 ${i} (${i === 0 ? "북측" : i === 7 ? "남측" : "내부"})`
-        : `열 ${i} (${i === 0 ? "서측" : i === 7 ? "동측" : "내부"})`;
-      const optA = document.createElement("option");
-      optA.value = i;
-      optA.textContent = `A: ${label}`;
-      if (i === sectionIndexA) optA.selected = true;
-      idxSelA.appendChild(optA);
-
-      const optB = document.createElement("option");
-      optB.value = i;
-      optB.textContent = `B: ${label}`;
-      if (i === sectionIndexB) optB.selected = true;
-      idxSelB.appendChild(optB);
-    }
+    // 값은 "row:2" 꼴. 행 8개 · 열 8개를 묶음으로
+    [["A", idxSelA, sectionAxisA, sectionIndexA], ["B", idxSelB, sectionAxisB, sectionIndexB]].forEach(([tag, sel, axis, idx]) => {
+      [["row", "행 단면 (동서 방향)"], ["col", "열 단면 (남북 방향)"]].forEach(([ax, groupLabel]) => {
+        const group = document.createElement("optgroup");
+        group.label = groupLabel;
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const side = ax === "row" ? (i === 0 ? "북측" : i === 7 ? "남측" : "내부") : (i === 0 ? "서측" : i === 7 ? "동측" : "내부");
+          const opt = document.createElement("option");
+          opt.value = `${ax}:${i}`;
+          opt.textContent = `${tag}: ${sectionLineLabel(ax, i)} (${side})`;
+          if (ax === axis && i === idx) opt.selected = true;
+          group.appendChild(opt);
+        }
+        sel.appendChild(group);
+      });
+    });
   }
 
-  function drawSingleSection(canvasEl, ctxEl, wrapEl, lineIdx, dprOverride) {
+  function drawSingleSection(canvasEl, ctxEl, wrapEl, lineIdx, dprOverride, sectionAxis = "row") {
     const rect = wrapEl.getBoundingClientRect();
     const dpr = dprOverride || window.devicePixelRatio || 1;
     canvasEl.width = Math.max(100, rect.width) * dpr;
@@ -3905,14 +3913,14 @@
     container.classList.toggle("dual", dualSectionMode);
     wrapB.style.display = dualSectionMode ? "block" : "none";
 
-    const resA = drawSingleSection(sectionCanvasA, secCtxA, wrapA, sectionIndexA);
-    const lineLabelA = sectionAxis === "row" ? `A-A'(행 ${sectionIndexA})` : `A-A'(열 ${sectionIndexA})`;
+    const resA = drawSingleSection(sectionCanvasA, secCtxA, wrapA, sectionIndexA, null, sectionAxisA);
+    const lineLabelA = `A-A'(${sectionLineLabel(sectionAxisA, sectionIndexA)})`;
     const zNames = { entry: "로비", main: "메인", sub: "서브/코어", garden: "정원" };
     const zonesTextA = resA.zoneSet.size > 0 ? Array.from(resA.zoneSet).map((z) => zNames[z] || z).join("·") : "없음";
 
     if (dualSectionMode) {
-      const resB = drawSingleSection(sectionCanvasB, secCtxB, wrapB, sectionIndexB);
-      const lineLabelB = sectionAxis === "row" ? `B-B'(행 ${sectionIndexB})` : `B-B'(열 ${sectionIndexB})`;
+      const resB = drawSingleSection(sectionCanvasB, secCtxB, wrapB, sectionIndexB, null, sectionAxisB);
+      const lineLabelB = `B-B'(${sectionLineLabel(sectionAxisB, sectionIndexB)})`;
       summaryEl.textContent = `${lineLabelA}: 최고 ${resA.maxH || 0}F(${zonesTextA}) | ${lineLabelB}: 최고 ${resB.maxH || 0}F`;
     } else {
       summaryEl.textContent = `${lineLabelA} · 매스 ${resA.builtCount}칸 · 최고 ${resA.maxH > 0 ? resA.maxH + "F" : "-"} · 구성: ${zonesTextA}`;
@@ -4520,10 +4528,10 @@
         cellEl.classList.toggle("violated", isViolated);
         cellEl.classList.toggle("disconnected-mass", isDisconnected);
         cellEl.classList.toggle("floating-mass", isFloating);
-        cellEl.classList.toggle("section-line-row", sectionVisible && sectionAxis === "row" && y === sectionIndexA);
-        cellEl.classList.toggle("section-line-col", sectionVisible && sectionAxis === "col" && x === sectionIndexA);
-        cellEl.classList.toggle("section-line-b-row", sectionVisible && dualSectionMode && sectionAxis === "row" && y === sectionIndexB);
-        cellEl.classList.toggle("section-line-b-col", sectionVisible && dualSectionMode && sectionAxis === "col" && x === sectionIndexB);
+        cellEl.classList.toggle("section-line-row", sectionVisible && sectionAxisA === "row" && y === sectionIndexA);
+        cellEl.classList.toggle("section-line-col", sectionVisible && sectionAxisA === "col" && x === sectionIndexA);
+        cellEl.classList.toggle("section-line-b-row", sectionVisible && dualSectionMode && sectionAxisB === "row" && y === sectionIndexB);
+        cellEl.classList.toggle("section-line-b-col", sectionVisible && dualSectionMode && sectionAxisB === "col" && x === sectionIndexB);
 
         const topIdx = getTopFloorIndex(data);
         let dotsHtml = "";
@@ -5295,13 +5303,13 @@
     const W = 1200, Hh = 420;
     const temp = document.createElement("canvas");
     // 화면과 같은 비율(600×210)로 그리고 2배 해상도로 뽑아 글자 크기를 유지
-    drawSingleSection(temp, temp.getContext("2d"), { getBoundingClientRect: () => ({ width: W / 2, height: Hh / 2 }) }, sectionIndexA, 2);
+    drawSingleSection(temp, temp.getContext("2d"), { getBoundingClientRect: () => ({ width: W / 2, height: Hh / 2 }) }, sectionIndexA, 2, sectionAxisA);
     const cv = document.createElement("canvas");
     cv.width = W + 80; cv.height = Hh + 120;
     const c = cv.getContext("2d");
     c.fillStyle = "#fbfaf7"; c.fillRect(0, 0, cv.width, cv.height);
     c.fillStyle = "#16181c"; c.font = `700 26px ${FONT_SANS}`; c.textAlign = "left";
-    const label = sectionAxis === "row" ? `단면 A-A' (행 ${sectionIndexA})` : `단면 A-A' (열 ${sectionIndexA})`;
+    const label = `단면 A-A' (${sectionLineLabel(sectionAxisA, sectionIndexA)})`;
     c.fillText(`${getDisplayTitle(STAGES[currentStageIdx], currentStageIdx)} · ${label}`, 40, 56);
     c.drawImage(temp, 40, 84, W, Hh);
     downloadCanvas(cv, `${getDisplayTitle(STAGES[currentStageIdx], currentStageIdx)} 단면`);
@@ -5479,6 +5487,9 @@
   // ===== 완성작 투시도 · 이용 장면 영상 =====
   // 실사 렌더가 아니라 아이소메트릭 일러스트. 같은 장면 함수를 시간 t로 그려 PNG(정지)와 영상(10초)에 함께 씀
   const RENDER_W = 1280, RENDER_H = 720, VIDEO_SEC = 10;
+  const MATERIAL_NAMES = { concrete: "노출콘크리트·커튼월", brick: "조적조(벽돌)", timber: "목조", steel: "철골조" };
+  let renderMaterial = storageGet("arch_mock_render_material", "concrete");
+  if (!MATERIAL_NAMES[renderMaterial]) renderMaterial = "concrete";
   const renderCanvas = document.getElementById("renderCanvas");
   const rctx = renderCanvas.getContext("2d");
   let renderScene = null, renderAnimId = null, renderClock = 0, renderRecording = false;
@@ -5519,7 +5530,7 @@
       if (clearS) doors.push({ x: cell.c + 0.5, y: cell.r + 1.15, side: "S", score: cell.r - 0.5 });
     });
     doors.sort((a, b) => b.score - a.score);
-    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx) };
+    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial };
   }
 
   function drawRenderFrame(scene, t, dusk) {
@@ -5616,6 +5627,42 @@
       const quad = (u0, u1, za, zb) => [F(u0, za), F(u1, za), F(u1, zb), F(u0, zb)];
       const zone = cell.floors[f];
       const kind = zone === "sub" ? "core" : zone === "entry" ? (f === 0 && isLobbyCell(cell) ? "lobby" : "corridor") : "glass";
+      const mat = scene.material || "concrete";
+      const winGlass = (day) => hexMix(day, dark ? "#e8b877" : "#ffd89a", dusk * 0.85);
+      if (mat !== "concrete" && (kind === "core" || kind === "glass")) {
+        if (mat === "steel" && kind === "glass") {
+          // 철골조: 검은 기둥·보 + 전면 유리 + 하부 스팬드럴
+          poly(quad(0, 1, z0, z1), winGlass(dark ? "#6f8ea9" : "#8fadc6"), "#1f2226", 0.8);
+          poly(quad(0.05, 0.55, z0 + (z1 - z0) * 0.55, z1 - 0.02), `rgba(255,255,255,${0.16 * (1 - dusk)})`);
+          poly(quad(0, 1, z0, z0 + 0.16), col("#2b2e33"));
+          for (let i = 1; i < 4; i++) line(F(i / 4, z0), F(i / 4, z1), "#1f2226", 1.1);
+          line(F(0.01, z0), F(0.01, z1), "#1f2226", 3.2); line(F(0.99, z0), F(0.99, z1), "#1f2226", 3.2);
+          line(F(0, z1 - 0.01), F(1, z1 - 0.01), "#1f2226", 2.6);
+          return;
+        }
+        const M = {
+          brick: { wall: dark ? "#9c4a33" : "#b5583d", edge: "#5b2c20", joint: "rgba(238,226,212,0.55)", rows: 10, cols: 0 },
+          timber: { wall: dark ? "#a07448" : "#c0925f", edge: "#5a3f28", joint: "rgba(92,62,36,0.55)", rows: 0, cols: 10 },
+          steel: { wall: dark ? "#707780" : "#8e959c", edge: "#2b2e33", joint: "rgba(40,44,52,0.5)", rows: 0, cols: 16 }
+        }[mat];
+        poly(quad(0, 1, z0, z1), col(M.wall), M.edge, 0.8);
+        for (let i = 1; i < M.rows; i++) line(F(0, z0 + (z1 - z0) * i / M.rows), F(1, z0 + (z1 - z0) * i / M.rows), M.joint, 0.6);
+        for (let i = 1; i < M.cols; i++) line(F(i / M.cols, z0), F(i / M.cols, z1), M.joint, 0.6);
+        if (kind === "glass") {
+          // 조적조는 세로창 두 개, 목조는 넓은 창 하나(나무 창틀)
+          const wins = mat === "brick" ? [[0.14, 0.44], [0.56, 0.86]] : [[0.12, 0.88]];
+          const wz0 = z0 + (z1 - z0) * 0.28, wz1 = z1 - (z1 - z0) * 0.16;
+          wins.forEach(([u0, u1]) => {
+            poly(quad(u0 - 0.03, u1 + 0.03, wz0 - 0.04, wz0), col(mat === "brick" ? "#ddd6ca" : "#6b4b30"));
+            poly(quad(u0, u1, wz0, wz1), winGlass(dark ? "#7f98ad" : "#9db6c9"), mat === "timber" ? "#5a3f28" : "#3a3f46", mat === "timber" ? 2.2 : 1.2);
+            poly(quad(u0 + 0.02, (u0 + u1) / 2, (wz0 + wz1) / 2, wz1 - 0.02), `rgba(255,255,255,${0.18 * (1 - dusk)})`);
+            line(F((u0 + u1) / 2, wz0), F((u0 + u1) / 2, wz1), mat === "timber" ? "#5a3f28" : "#3a3f46", mat === "timber" ? 1.6 : 0.9);
+          });
+        } else {
+          poly(quad(0.44, 0.56, z0 + 0.12, z1 - 0.1), hexMix("#3c4148", "#ffcf86", dusk * 0.8));
+        }
+        return;
+      }
       if (kind === "core") {
         poly(quad(0, 1, z0, z1), col(dark ? "#b4b0a8" : "#cdc9c1"), "#5a5c60", 0.8);
         c.fillStyle = "rgba(60,60,60,0.35)";
@@ -5706,7 +5753,7 @@
     c.font = `600 14px ${FONT_SANS}`; c.textAlign = "center"; c.fillText("N", np[0], np[1]);
     c.textAlign = "left"; c.font = `600 15px ${FONT_SANS}`;
     c.fillText(scene.title, 28, H - 44);
-    c.font = `12px ${FONT_MONO}`; c.fillText("ARCHTRAINER · 완성작 투시도", 28, H - 22);
+    c.font = `12px ${FONT_MONO}`; c.fillText(`ARCHTRAINER · 완성작 투시도 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
   }
 
   function renderLoop(now) {
@@ -5746,6 +5793,24 @@
     downloadCanvas(cv, `${renderScene.title} 투시도`);
   }
 
+  // WEBM 헤더의 Segment Info(0x1549A966)에 Duration(0x4489, ms·float64)을 끼워 넣음. 실패하면 원본 그대로
+  async function withWebmDuration(blob, durationMs) {
+    try {
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      const vintLen = (b) => { for (let i = 0; i < 8; i++) if (b & (0x80 >> i)) return i + 1; return 0; };
+      const readVint = (pos) => { const len = vintLen(buf[pos]); let v = buf[pos] & (0xff >> len); for (let i = 1; i < len; i++) v = v * 256 + buf[pos + i]; return { len, v }; };
+      let info = -1;
+      for (let i = 0; i < Math.min(buf.length - 4, 4096); i++) if (buf[i] === 0x15 && buf[i + 1] === 0x49 && buf[i + 2] === 0xa9 && buf[i + 3] === 0x66) { info = i; break; }
+      if (info < 0) return blob;
+      const size = readVint(info + 4), bodyStart = info + 4 + size.len, bodyEnd = bodyStart + size.v;
+      for (let i = bodyStart; i < bodyEnd - 1; i++) if (buf[i] === 0x44 && buf[i + 1] === 0x89) return blob; // 이미 있음
+      const dur = new Uint8Array(11); dur.set([0x44, 0x89, 0x88]); new DataView(dur.buffer).setFloat64(3, durationMs);
+      const newSize = size.v + dur.length, sizeBytes = new Uint8Array(8); sizeBytes[0] = 0x01;
+      for (let i = 7, v = newSize; i > 0; i--, v = Math.floor(v / 256)) sizeBytes[i] = v & 0xff;
+      return new Blob([buf.slice(0, info + 4), sizeBytes, buf.slice(bodyStart, bodyEnd), dur, buf.slice(bodyEnd)], { type: blob.type });
+    } catch (_) { return blob; }
+  }
+
   function recordRenderVideo() {
     if (!renderScene || renderRecording) return;
     const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
@@ -5759,13 +5824,16 @@
     rec.onstop = () => {
       renderRecording = false;
       btn.disabled = false; btn.textContent = "이용 장면 영상 저장 (10초)";
-      const blob = new Blob(chunks, { type: mime.split(";")[0] });
+      const rawBlob = new Blob(chunks, { type: mime.split(";")[0] });
+      // 안드로이드 크롬·삼성 인터넷의 WEBM은 길이 정보가 비어 있어 갤러리에서 길이가 0초·엉뚱하게 보임 → 직접 기록
+      (mime.includes("webm") ? withWebmDuration(rawBlob, (performance.now() - started)) : Promise.resolve(rawBlob)).then((blob) => {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${safeFileName(renderScene ? renderScene.title : "투시도")} 영상.${mime.includes("mp4") ? "mp4" : "webm"}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       status.textContent = mime.includes("mp4") ? "MP4로 저장했습니다." : "WEBM으로 저장했습니다. 블로그에 올리려면 MP4 변환이 필요할 수 있습니다.";
+      });
     };
     renderRecording = true;
     btn.disabled = true;
@@ -5780,6 +5848,17 @@
     };
     tick();
   }
+
+  document.querySelectorAll(".mat-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mat === renderMaterial);
+    btn.addEventListener("click", () => {
+      if (renderRecording) return;
+      renderMaterial = btn.dataset.mat;
+      storageSet("arch_mock_render_material", renderMaterial);
+      if (renderScene) renderScene.material = renderMaterial;
+      document.querySelectorAll(".mat-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    });
+  });
 
   document.getElementById("renderCloseBtn").addEventListener("click", closeRenderModal);
   document.getElementById("renderPngBtn").addEventListener("click", saveRenderPng);
@@ -6473,21 +6552,16 @@
     draw3DMass();
   });
 
-  document.getElementById("sectionAxisSelect").addEventListener("change", (e) => {
-    sectionAxis = e.target.value;
-    initSectionControls();
-    renderGrid();
-    drawSectionView();
-  });
-
   document.getElementById("sectionIndexSelect").addEventListener("change", (e) => {
-    sectionIndexA = Number(e.target.value) || 0;
+    const [ax, i] = e.target.value.split(":");
+    sectionAxisA = ax; sectionIndexA = Number(i) || 0;
     renderGrid();
     drawSectionView();
   });
 
   document.getElementById("sectionIndexSelectB").addEventListener("change", (e) => {
-    sectionIndexB = Number(e.target.value) || 0;
+    const [ax, i] = e.target.value.split(":");
+    sectionAxisB = ax; sectionIndexB = Number(i) || 0;
     renderGrid();
     drawSectionView();
   });
