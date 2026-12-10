@@ -1350,6 +1350,14 @@
     /* 완성작 투시도 */
     .render-card { max-width: 880px; }
     #renderCanvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+    .render-mode { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 4px; margin-top: 8px; }
+    .render-mode span { font-size: 12px; color: var(--ink-muted); padding-right: 4px; }
+    .vmode-btn { min-height: 34px; padding: 3px 6px; font-size: 12px; }
+    .vmode-btn.active, .vmode-btn.active:hover:not(:disabled), .mat-btn.active:hover:not(:disabled), .render-view button.active:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .render-view { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 4px; margin-top: 8px; }
+    .render-view button.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .render-view button { min-height: 34px; padding: 3px 10px; font-size: 12px; white-space: nowrap; }
+    #viewLabel { text-align: center; font-size: 12px; font-family: var(--mono); color: var(--ink-muted); }
     .render-material { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
     .mat-btn { min-height: 34px; padding: 3px 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mat-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -1868,15 +1876,26 @@
         <button type="button" id="renderCloseBtn">닫기</button>
       </div>
       <canvas id="renderCanvas" width="1280" height="720"></canvas>
+      <div class="render-view" role="group" aria-label="보는 방향">
+        <button type="button" id="viewLeftBtn" aria-label="왼쪽으로 돌리기">⟲ 돌리기</button>
+        <span id="viewLabel">도로 쪽 정면</span>
+        <button type="button" id="viewRightBtn" aria-label="오른쪽으로 돌리기">돌리기 ⟳</button>
+        <button type="button" id="viewHeightBtn">눈높이로</button>
+      </div>
       <div class="render-material" role="group" aria-label="외장 재료">
-        <button type="button" class="mat-btn active" data-mat="concrete">노출콘크리트·커튼월</button>
-        <button type="button" class="mat-btn" data-mat="brick">조적조(벽돌)</button>
-        <button type="button" class="mat-btn" data-mat="timber">목조</button>
-        <button type="button" class="mat-btn" data-mat="steel">철골조</button>
+        <button type="button" class="mat-btn active" data-mat="concrete" title="노출콘크리트·커튼월">콘크리트·유리</button>
+        <button type="button" class="mat-btn" data-mat="brick" title="조적조(벽돌)">벽돌조</button>
+        <button type="button" class="mat-btn" data-mat="timber" title="목조">목조</button>
+        <button type="button" class="mat-btn" data-mat="steel" title="철골조">철골조</button>
+      </div>
+      <div class="render-mode" role="group" aria-label="영상 연출">
+        <span>영상 연출</span>
+        <button type="button" class="vmode-btn" data-vmode="dusk">낮 → 저녁</button>
+        <button type="button" class="vmode-btn" data-vmode="build">공사 과정</button>
       </div>
       <div class="render-actions">
         <button type="button" id="renderPngBtn">투시도 PNG</button>
-        <button type="button" class="btn-submit" id="renderVideoBtn">이용 장면 영상 저장 (10초)</button>
+        <button type="button" class="btn-submit" id="renderVideoBtn">영상 저장 (10초)</button>
       </div>
       <p id="renderStatus" class="render-status">낮에서 저녁으로 바뀌며 사람들이 로비로 드나드는 10초 장면입니다.</p>
     </div>
@@ -5490,11 +5509,14 @@
   const MATERIAL_NAMES = { concrete: "노출콘크리트·커튼월", brick: "조적조(벽돌)", timber: "목조", steel: "철골조" };
   const ROOF_STYLE = {
     concrete: { kind: "slab", top: "#d9d7d1", parapetF: "#eeece7", parapetR: "#cfccc5" },
+    frame: { kind: "none", top: "#c9c6bf", parapetF: "#bdb9b1", parapetR: "#aaa69e" },
     brick: { kind: "membrane", top: "#6d6f73", parapetF: "#b5583d", parapetR: "#9c4a33" },
     timber: { kind: "green", top: "#87a861", parapetF: "#c0925f", parapetR: "#a07448" },
     steel: { kind: "metal", top: "#b9bec4", parapetF: "#3a3e44", parapetR: "#2b2e33" }
   };
   let renderMaterial = storageGet("arch_mock_render_material", "concrete");
+  const VIEW_NAMES = ["도로 쪽 정면", "왼쪽에서", "뒤쪽에서", "오른쪽에서"];
+  const renderView = { turn: 0, low: false };
   if (!MATERIAL_NAMES[renderMaterial]) renderMaterial = "concrete";
   const renderCanvas = document.getElementById("renderCanvas");
   const rctx = renderCanvas.getContext("2d");
@@ -5510,7 +5532,8 @@
   function buildRenderScene(st, grid) {
     // 주 접도가 화면 오른쪽 앞(동측)을 향하도록 대지를 시계방향으로 돌림
     const order = ["N", "E", "S", "W"];
-    const k = (order.indexOf("E") - order.indexOf((st.frontageDirs || ["S"])[0]) + 4) % 4;
+    // renderView.turn: 보는 방향을 90°씩 돌림(0 = 도로 쪽 정면)
+    const k = (order.indexOf("E") - order.indexOf((st.frontageDirs || ["S"])[0]) + 4 + renderView.turn) % 4;
     const turn = (d) => order[(order.indexOf(d) + k) % 4];
     const restricted = getStageRestrictedSet(st), trees = getStageTreeSet(st), ponds = getStagePondSet(st);
     const cells = new Map();
@@ -5536,13 +5559,16 @@
       if (clearS) doors.push({ x: cell.c + 0.5, y: cell.r + 1.15, side: "S", score: cell.r - 0.5 });
     });
     doors.sort((a, b) => b.score - a.score);
-    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial };
+    return { list, at, roads: (st.frontageDirs || ["S"]).map(turn), north: turn("N"), door: doors[0] || null, title: getDisplayTitle(st, currentStageIdx), material: renderMaterial, low: renderView.low };
   }
 
-  function drawRenderFrame(scene, t, dusk) {
-    const c = rctx, W = RENDER_W, H = RENDER_H, S = 48, FH = 0.8;
+  // buildT가 있으면 공사 장면: 1~5.6초 골조가 층·칸 순서로 올라가고, 1.6초 뒤 외장이 따라 붙음, 7.2초 준공
+  function drawRenderFrame(scene, t, dusk, buildT) {
+    // 눈높이 시점: 바닥을 납작하게(0.5→0.3) 하고 조금 확대
+    const low = !!scene.low, S = low ? 56 : 48, VY = low ? 0.3 : 0.5, Y0 = low ? 0.47 : 0.32;
+    const c = rctx, W = RENDER_W, H = RENDER_H, FH = 0.8;
     const col = (hex) => hexMix(hex, "#1c2134", dusk * 0.55);
-    const P = (gx, gy, z) => [W / 2 + (gx - gy - 0) * S * 0.866 - 40, H * 0.32 + (gx + gy - 8) * S * 0.5 + 4 * S - z * S];
+    const P = (gx, gy, z) => [W / 2 + (gx - gy - 0) * S * 0.866 - 40, H * Y0 + (gx + gy - 8) * S * VY + 4 * S * VY * 2 - z * S];
     const poly = (pts, fill, stroke, lw) => {
       c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath();
       if (fill) { c.fillStyle = fill; c.fill(); }
@@ -5550,7 +5576,24 @@
     };
     const line = (a, b, color, lw) => { c.strokeStyle = color; c.lineWidth = lw || 1; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
     const rect = (x0, y0, x1, y1, z, fill, stroke) => poly([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], fill, stroke);
-    const { list, at } = scene;
+    let { list, at } = scene;
+    let build = null;
+    if (buildT !== undefined) {
+      if (!scene._pieces) {
+        const ps = [];
+        scene.list.forEach((cell) => cell.floors.forEach((z, f) => { if (z) ps.push({ cell, f }); }));
+        ps.sort((a, b) => a.f - b.f || (a.cell.c + a.cell.r) - (b.cell.c + b.cell.r) || a.cell.c - b.cell.c);
+        ps.forEach((p, i) => { p.frameAt = 1 + 4.6 * i / ps.length; p.doneAt = Math.min(7.2, p.frameAt + 1.6); });
+        scene._pieces = ps;
+      }
+      const state = new Map();
+      scene._pieces.forEach((p) => state.set(`${p.cell.r},${p.cell.c},${p.f}`, buildT >= p.doneAt ? 2 : buildT >= p.frameAt ? 1 : 0));
+      list = scene.list.map((cell) => ({ ...cell, planned: cell.floors.some(Boolean), floors: cell.floors.map((z, f) => { const k = state.get(`${cell.r},${cell.c},${f}`); return !z || !k ? null : k === 1 ? "frame" : z; }) }));
+      const byKey = new Map(list.map((cell) => [`${cell.r},${cell.c}`, cell]));
+      at = (cc, rr, f) => !!byKey.get(`${rr},${cc}`)?.floors[f];
+      const ps = scene._pieces, framed = ps.filter((p) => buildT >= p.frameAt), done = ps.filter((p) => buildT >= p.doneAt).length;
+      build = { t: buildT, total: ps.length, framed: framed.length, done, topFloor: framed.length ? framed[framed.length - 1].f + 1 : 0, site: buildT < 8.6 };
+    }
 
     // 하늘: 낮 → 저녁
     const g = c.createLinearGradient(0, 0, 0, H);
@@ -5624,6 +5667,7 @@
       });
     };
 
+    let canopyDrawn = false;
     // 한 면의 입면(용도별 재료) + 창 안 사람 실루엣
     const facade = (cell, f, side) => {
       const z0 = f * FH, z1 = (f + 1) * FH, dark = side === "R";
@@ -5632,6 +5676,13 @@
       const F = (u, zz) => P(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, zz);
       const quad = (u0, u1, za, zb) => [F(u0, za), F(u1, za), F(u1, zb), F(u0, zb)];
       const zone = cell.floors[f];
+      if (zone === "frame") {
+        // 골조: 슬래브 띠 + 양끝 기둥 + 가새, 안이 비쳐 보임
+        poly(quad(0, 1, z0, z0 + 0.08), col("#c4c0b8"), "#5a5c60", 0.6);
+        line(F(0.03, z0), F(0.03, z1), "#6b6d70", 2.6); line(F(0.97, z0), F(0.97, z1), "#6b6d70", 2.6);
+        line(F(0.03, z0 + 0.08), F(0.97, z1), "rgba(214,138,40,0.7)", 1); line(F(0.97, z0 + 0.08), F(0.03, z1), "rgba(214,138,40,0.7)", 1);
+        return;
+      }
       const kind = zone === "sub" ? "core" : zone === "entry" ? (f === 0 && isLobbyCell(cell) ? "lobby" : "corridor") : "glass";
       const mat = scene.material || "concrete";
       const winGlass = (day) => hexMix(day, dark ? "#e8b877" : "#ffd89a", dusk * 0.85);
@@ -5694,7 +5745,12 @@
       if (kind === "corridor") for (let n = 1; n < 5; n++) line(F(0, z0 + (z1 - z0) * n / 5), F(1, z0 + (z1 - z0) * n / 5), "rgba(44,48,56,0.45)", 0.6);
       if (kind === "lobby") {
         poly(quad(0.32, 0.68, z0, z0 + (z1 - z0) * 0.7), hexMix("#2f3a44", "#ffd08a", dusk * 0.7));
-        // 캐노피
+        // 캐노피: 주출입구(사람이 드나드는 문) 한 면에만. 문이 없으면 처음 그린 로비 면 하나
+        const d = scene.door;
+        const isMain = d ? (side === "R" && d.side === "E" && cell.c === Math.round(d.x - 1.15) && cell.r === Math.floor(d.y))
+          || (side === "F" && d.side === "S" && cell.c === Math.floor(d.x) && cell.r === Math.round(d.y - 1.15)) : !canopyDrawn;
+        if (!isMain) return;
+        canopyDrawn = true;
         const cz = z0 + FH * 0.72, out = 0.55;
         const o = side === "F" ? [0, out] : [out, 0];
         const ca = [a[0], a[1]], cb = [b[0], b[1]];
@@ -5730,13 +5786,35 @@
       }
     };
 
+    // 공사 현장: 터파기 흙 · 가설 울타리 · 타워크레인
+    const FENCE = 0.3;
+    const fence = (pts) => { for (let i = 0; i < pts.length - 1; i++) { const [p, q] = [pts[i], pts[i + 1]]; poly([P(p[0], p[1], 0), P(q[0], q[1], 0), P(q[0], q[1], FENCE), P(p[0], p[1], FENCE)], col("#efede7"), "rgba(44,48,56,0.5)", 0.7); line(P(p[0], p[1], FENCE * 0.62), P(q[0], q[1], FENCE * 0.62), col("#3f7a5a"), 2.2); } };
+    if (build && build.site) {
+      if (build.t < 6.5) scene.list.forEach((cell) => { if (cell.floors.some(Boolean)) rect(cell.c, cell.r, cell.c + 1, cell.r + 1, 0.006, col("#a08b6b"), "rgba(90,70,50,0.35)"); });
+      fence([[-0.25, 8.25], [-0.25, -0.25], [8.25, -0.25]]);
+      // 크레인: 뒤쪽 모서리. 지브는 화면 가로에 가깝게 흔들려야 팔로 읽힘(정면 쪽이면 기둥처럼 보임)
+      const B = [-0.14, -0.14], TOP = 2.95, ang = 0.25 + Math.sin(t * 0.55) * 0.3, dx = Math.cos(ang), dy = Math.sin(ang);
+      for (const o of [[0, 0], [0.22, 0], [0, 0.22], [0.22, 0.22]]) line(P(B[0] + o[0], B[1] + o[1], 0), P(B[0] + o[0], B[1] + o[1], TOP), col("#d39a1e"), 1.6);
+      for (let z = 0; z < TOP; z += 0.3) line(P(B[0], B[1] + 0.22, z), P(B[0] + 0.22, B[1] + 0.22, z + 0.3), col("#d39a1e"), 0.8);
+      const hub = [B[0] + 0.11, B[1] + 0.11];
+      const jibEnd = P(hub[0] + dx * 6, hub[1] + dy * 6, TOP), tail = P(hub[0] - dx * 1.7, hub[1] - dy * 1.7, TOP);
+      line(tail, jibEnd, col("#d39a1e"), 3); line(P(hub[0], hub[1], TOP + 0.5), jibEnd, col("#d39a1e"), 0.8); line(P(hub[0], hub[1], TOP + 0.5), tail, col("#d39a1e"), 0.8);
+      line(P(hub[0], hub[1], TOP), P(hub[0], hub[1], TOP + 0.5), col("#d39a1e"), 2);
+      poly([P(hub[0] - dx * 1.7, hub[1] - dy * 1.7, TOP - 0.25), P(hub[0] - dx * 1.2, hub[1] - dy * 1.2, TOP - 0.25), P(hub[0] - dx * 1.2, hub[1] - dy * 1.2, TOP), P(hub[0] - dx * 1.7, hub[1] - dy * 1.7, TOP)], col("#7a7d82"), "#2c3038", 0.7);
+      const tr = 2.6 + Math.sin(t * 0.9) * 1.6, tx = hub[0] + dx * tr, ty = hub[1] + dy * tr;
+      const loadZ = Math.max(0.5, build.topFloor * FH + 0.45);
+      line(P(tx, ty, TOP), P(tx, ty, loadZ + 0.12), "#2c3038", 0.8);
+      rect(tx - 0.3, ty - 0.12, tx + 0.3, ty + 0.12, loadZ, col("#b9b5ac"), "#2c3038");
+    }
+
     // 그리기 순서: 대각선 (c+r) 순으로 건물 칸과 나무 칸을 함께 → 앞이 뒤를 가림
     const items = list.filter((cell) => getCellHeight(cell) || cell.tree || (cell.garden && !cell.floors.some(Boolean)))
       .sort((p, q) => (p.c + p.r) - (q.c + q.r));
     let roofBox = false;
     items.forEach((cell) => {
       const h = getCellHeight(cell);
-      if (!h) { if ((cell.c * 3 + cell.r) % 2 === 0 || cell.tree) tree(cell.c + 0.5, cell.r + 0.5, cell.tree ? 16 : 12); return; }
+      if (!h) { if (cell.planned) return; // 아직 안 지은 칸에 나무를 그리지 않음
+        if ((cell.c * 3 + cell.r) % 2 === 0 || cell.tree) tree(cell.c + 0.5, cell.r + 0.5, cell.tree ? 16 : 12); return; }
       for (let f = 0; f < 3; f++) {
         if (!cell.floors[f]) {
           // 필로티: 아래층이 비면 기둥만
@@ -5747,7 +5825,7 @@
         if (!at(cell.c + 1, cell.r, f)) facade(cell, f, "R");
         if (!cell.floors[f + 1]) {
           const z1 = (f + 1) * FH, pz = z1 + 0.09;
-          const R = ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
+          const R = cell.floors[f] === "frame" ? ROOF_STYLE.frame : ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
           rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(R.top), "#2c3038");
           roofTexture(cell, z1, R);
           if (!at(cell.c, cell.r + 1, f)) poly([P(cell.c, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c, cell.r + 1, pz)], col(R.parapetF), "#2c3038", 0.7);
@@ -5763,13 +5841,24 @@
       }
     });
 
+    if (build && build.site) {
+      fence([[-0.25, 8.25], [8.25, 8.25], [8.25, -0.25]]);
+      // 안전모 쓴 작업자들이 건물 앞을 오감
+      for (let n = 0; n < 3; n++) {
+        const u = ((t * 0.35 + n * 0.37) % 1);
+        const gx = 1 + u * 6.4, gy = 7.65 - (n % 2) * 0.35;
+        person(gx, gy, "#3d5a7a", n * 2.1);
+        const hp = P(gx, gy, 0); c.fillStyle = "#f2b21b"; c.beginPath(); c.arc(hp[0], hp[1] - 20.5 - Math.abs(Math.sin(t * 9 + n * 2.1)) * 1.6, 3.4, Math.PI, 0); c.fill();
+      }
+    }
+
     // 보행자: 보도를 지나가는 사람 + 로비로 들어가는 사람
     const PEOPLE = ["#2f3a44", "#a24d3a", "#3d5a7a", "#4d4f54", "#6a5a8a", "#2e6b5a"];
     for (let n = 0; n < 4; n++) {
       const y = ((t * 0.55 + n * 2.7) % 11.5) - 1.5;
       person(8.75 - (n % 2) * 0.35, n % 2 ? 10 - y : y, PEOPLE[n], n);
     }
-    if (scene.door) {
+    if (scene.door && (!build || build.t > 8.4)) {
       const d = scene.door;
       for (let n = 0; n < 4; n++) {
         const k = ((t / 6 + n / 4) % 1);
@@ -5789,14 +5878,152 @@
     c.textAlign = "left"; c.font = `600 15px ${FONT_SANS}`;
     c.fillText(scene.title, 28, H - 44);
     c.font = `12px ${FONT_MONO}`; c.fillText(`ARCHTRAINER · 완성작 투시도 · ${MATERIAL_NAMES[scene.material] || ""}`, 28, H - 22);
+    if (build) {
+      // 공정표: 단계 이름 + 진행 막대
+      const stage = build.t < 1 ? "착공 · 터파기" : build.framed < build.total ? `골조 공사 · ${build.topFloor}F` : build.done < build.total ? "외장 공사" : "준공";
+      const pct = Math.round(100 * (build.framed + build.done) / (2 * Math.max(1, build.total)));
+      c.fillStyle = "rgba(251,250,247,0.92)"; c.fillRect(24, 22, 250, 58);
+      c.strokeStyle = "#16181c"; c.lineWidth = 1.5; c.strokeRect(24, 22, 250, 58);
+      c.fillStyle = "#16181c"; c.font = `600 16px ${FONT_SANS}`; c.fillText(stage, 38, 48);
+      c.font = `12px ${FONT_MONO}`; c.textAlign = "right"; c.fillText(`${pct}%`, 262, 48); c.textAlign = "left";
+      c.fillStyle = "#e3dfd4"; c.fillRect(38, 60, 222, 8);
+      c.fillStyle = pct >= 100 ? "#cf3a2c" : "#16181c"; c.fillRect(38, 60, 222 * pct / 100, 8);
+    }
+  }
+
+  // 0~3초 낮, 3~8초 해 질 녘, 이후 저녁 유지
+  const duskAt = (t) => Math.min(1, Math.max(0, (t - 3) / 5)) * 0.9;
+  let renderVideoMode = storageGet("arch_mock_render_video", "dusk");
+  // 영상 한 장면: 낮→저녁 / 공사 과정(준공 뒤 살짝 저녁빛)
+  // 공사 과정은 0~8초 공사 → 이어서 10초 이용 장면(낮→저녁) = 18초
+  const BUILD_END = 8; // 7.2초 준공 표시 → 8초부터 이용 장면
+  const videoSec = () => (renderVideoMode === "build" ? BUILD_END + VIDEO_SEC : VIDEO_SEC);
+  const videoLabel = () => `영상 저장 (${Math.round(videoSec())}초)`;
+  function drawRenderAt(scene, t) {
+    if (renderVideoMode === "build" && t < BUILD_END) drawRenderFrame(scene, t, 0, t);
+    else { const u = renderVideoMode === "build" ? t - BUILD_END : t; drawRenderFrame(scene, u, duskAt(u)); }
+  }
+
+  // 프레임 단위 인코딩(WebCodecs): 폰이 느려도 300장 × 1/30초 = 정확히 10초.
+  // 실시간 녹화(MediaRecorder)는 안드로이드에서 그려진 장수만큼만 담겨 3초처럼 짧아짐
+  function buildWebm(frames, codecId, w, h, durMs) {
+    const te = new TextEncoder();
+    const concat = (parts) => { let n = 0; parts.forEach((x) => (n += x.length)); const o = new Uint8Array(n); let k = 0; parts.forEach((x) => { o.set(x, k); k += x.length; }); return o; };
+    const vsize = (n) => { const b = new Uint8Array(8); b[0] = 1; for (let i = 7, v = n; i > 0; i--, v = Math.floor(v / 256)) b[i] = v & 255; return b; };
+    const uint = (n) => { const a = []; do { a.unshift(n & 255); n = Math.floor(n / 256); } while (n > 0); return new Uint8Array(a); };
+    const f64 = (x) => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, x); return b; };
+    const el = (id, data) => concat([new Uint8Array(id), vsize(data.length), data]);
+    const header = el([0x1a, 0x45, 0xdf, 0xa3], concat([el([0x42, 0x86], uint(1)), el([0x42, 0xf7], uint(1)), el([0x42, 0xf2], uint(4)), el([0x42, 0xf3], uint(8)), el([0x42, 0x82], te.encode("webm")), el([0x42, 0x87], uint(4)), el([0x42, 0x85], uint(2))]));
+    const info = el([0x15, 0x49, 0xa9, 0x66], concat([el([0x2a, 0xd7, 0xb1], uint(1000000)), el([0x44, 0x89], f64(durMs)), el([0x4d, 0x80], te.encode("ARCHTRAINER")), el([0x57, 0x41], te.encode("ARCHTRAINER"))]));
+    const tracks = el([0x16, 0x54, 0xae, 0x6b], el([0xae], concat([el([0xd7], uint(1)), el([0x73, 0xc5], uint(1)), el([0x83], uint(1)), el([0x86], te.encode(codecId)), el([0xe0], concat([el([0xb0], uint(w)), el([0xba], uint(h))]))])));
+    const clusters = [];
+    let cur = null;
+    frames.forEach((fr) => {
+      if (!cur || fr.key || fr.t - cur.t > 30000) { if (cur) clusters.push(cur); cur = { t: fr.t, parts: [el([0xe7], uint(fr.t))] }; }
+      const rel = fr.t - cur.t;
+      cur.parts.push(el([0xa3], concat([new Uint8Array([0x81, (rel >> 8) & 255, rel & 255, fr.key ? 0x80 : 0]), fr.d])));
+    });
+    if (cur) clusters.push(cur);
+    return concat([header, el([0x18, 0x53, 0x80, 0x67], concat([info, tracks, ...clusters.map((cl) => el([0x1f, 0x43, 0xb6, 0x75], concat(cl.parts)))]))]);
+  }
+
+  // 최소 MP4(H.264) 묶기: ftyp · mdat · moov(샘플 표). 표본은 한 덩어리(chunk)에 연속 배치
+  function buildMp4(frames, avcC, w, h, fps) {
+    const concat = (parts) => { let n = 0; parts.forEach((x) => (n += x.length)); const o = new Uint8Array(n); let k = 0; parts.forEach((x) => { o.set(x, k); k += x.length; }); return o; };
+    const u32 = (...v) => { const b = new Uint8Array(v.length * 4), dv = new DataView(b.buffer); v.forEach((x, i) => dv.setUint32(i * 4, x)); return b; };
+    const u16 = (...v) => { const b = new Uint8Array(v.length * 2), dv = new DataView(b.buffer); v.forEach((x, i) => dv.setUint16(i * 2, x)); return b; };
+    const box = (type, ...parts) => { const body = concat(parts); return concat([u32(body.length + 8), new TextEncoder().encode(type), body]); };
+    const full = (type, vf, ...parts) => box(type, u32(vf), ...parts);
+    const N = frames.length, TS = fps * 1000, durMs = Math.round(N * 1000 / fps);
+    const matrix = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+    const ftyp = box("ftyp", new TextEncoder().encode("isom"), u32(512), new TextEncoder().encode("isomiso2avc1mp41"));
+    const mdatHead = u32(8 + frames.reduce((n, f) => n + f.d.length, 0)), mdatType = new TextEncoder().encode("mdat");
+    const dataOffset = ftyp.length + 8;
+    const avc1 = box("avc1", new Uint8Array(6), u16(1), new Uint8Array(16), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), new Uint8Array(32), u16(0x18, 0xffff), box("avcC", avcC));
+    const stbl = box("stbl",
+      full("stsd", 0, u32(1), avc1),
+      full("stts", 0, u32(1, N, 1000)),
+      full("stss", 0, u32(frames.filter((f) => f.key).length), ...frames.map((f, i) => (f.key ? u32(i + 1) : new Uint8Array(0)))),
+      full("stsc", 0, u32(1, 1, N, 1)),
+      full("stsz", 0, u32(0, N), ...frames.map((f) => u32(f.d.length))),
+      full("stco", 0, u32(1, dataOffset)));
+    const minf = box("minf", full("vmhd", 1, u16(0, 0, 0, 0)), box("dinf", full("dref", 0, u32(1), full("url ", 1))), stbl);
+    const mdia = box("mdia", full("mdhd", 0, u32(0, 0, TS, N * 1000), u16(0x55c4, 0)), full("hdlr", 0, u32(0), new TextEncoder().encode("vide"), u32(0, 0, 0), new TextEncoder().encode("VideoHandler\0")), minf);
+    const tkhd = full("tkhd", 3, u32(0, 0, 1, 0, durMs, 0, 0), u16(0, 0, 0, 0), matrix, u32(w * 65536, h * 65536));
+    const moov = box("moov", full("mvhd", 0, u32(0, 0, 1000, durMs, 0x10000), u16(0x100, 0), u32(0, 0), matrix, new Uint8Array(24), u32(2)), box("trak", tkhd, mdia));
+    return concat([ftyp, mdatHead, mdatType, ...frames.map((f) => f.d), moov]);
+  }
+
+  async function encodeRenderVideo(scene, onProgress) {
+    const FPS = 30, N = Math.round(videoSec() * FPS);
+    let pick = null;
+    let avcC = null;
+    // MP4(H.264) 우선, 안 되면 WEBM(VP9→VP8)
+    for (const cand of [{ codec: "avc1.42001f", id: "mp4", avc: { format: "avc" } }, { codec: "vp09.00.31.08", id: "V_VP9" }, { codec: "vp8", id: "V_VP8" }]) {
+      const cfg = { codec: cand.codec, width: RENDER_W, height: RENDER_H, bitrate: 6000000, framerate: FPS };
+      if (cand.avc) cfg.avc = cand.avc;
+      try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) { pick = { ...cand, cfg }; break; } } catch (_) {}
+    }
+    if (!pick) return null;
+    const frames = [];
+    let failure = null;
+    const enc = new VideoEncoder({
+      output: (chunk, meta) => {
+        if (meta && meta.decoderConfig && meta.decoderConfig.description && !avcC) avcC = new Uint8Array(meta.decoderConfig.description.buffer ? meta.decoderConfig.description.buffer.slice(meta.decoderConfig.description.byteOffset || 0, (meta.decoderConfig.description.byteOffset || 0) + meta.decoderConfig.description.byteLength) : meta.decoderConfig.description);
+        const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); frames.push({ t: Math.round(chunk.timestamp / 1000), key: chunk.type === "key", d });
+      },
+      error: (e) => { failure = e; }
+    });
+    enc.configure(pick.cfg);
+    for (let i = 0; i < N; i++) {
+      if (failure) throw failure;
+      const t = i / FPS;
+      drawRenderAt(scene, t);
+      const frame = new VideoFrame(renderCanvas, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      enc.encode(frame, { keyFrame: i % 60 === 0 });
+      frame.close();
+      while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 5));
+      if (i % 6 === 0) { onProgress(i / N); await new Promise((r) => setTimeout(r, 0)); }
+    }
+    await enc.flush();
+    enc.close();
+    if (failure) throw failure;
+    frames.sort((a, b) => a.t - b.t);
+    if (pick.id === "mp4") {
+      if (!avcC) throw new Error("avcC 없음");
+      return { blob: new Blob([buildMp4(frames, avcC, RENDER_W, RENDER_H, FPS)], { type: "video/mp4" }), ext: "mp4" };
+    }
+    return { blob: new Blob([buildWebm(frames, pick.id, RENDER_W, RENDER_H, N * 1000 / FPS)], { type: "video/webm" }), ext: "webm" };
+  }
+
+  async function recordRenderVideoFrames() {
+    const btn = document.getElementById("renderVideoBtn"), status = document.getElementById("renderStatus");
+    renderRecording = true;
+    btn.disabled = true;
+    cancelAnimationFrame(renderAnimId);
+    let out = null;
+    try {
+      out = await encodeRenderVideo(renderScene, (k) => { btn.textContent = `영상 만드는 중… ${Math.round(k * 100)}%`; });
+    } catch (_) { out = null; }
+    renderRecording = false;
+    btn.disabled = false;
+    btn.textContent = videoLabel();
+    renderClock = 0;
+    renderAnimId = requestAnimationFrame(renderLoop);
+    if (!out) { recordRenderVideo(true); return; } // 미지원이면 실시간 녹화로
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(out.blob);
+    a.download = `${safeFileName(renderScene ? renderScene.title : "투시도")} 영상.${out.ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    status.textContent = out.ext === "mp4" ? `${Math.round(videoSec())}초 MP4로 저장했습니다.` : `${Math.round(videoSec())}초 WEBM으로 저장했습니다. 블로그에 올리려면 MP4 변환이 필요할 수 있습니다.`;
   }
 
   function renderLoop(now) {
     if (!renderScene) return;
     if (!renderClock) renderClock = now;
-    const t = ((now - renderClock) / 1000) % VIDEO_SEC;
-    // 0~3초 낮, 3~8초 해 질 녘, 이후 저녁 유지
-    drawRenderFrame(renderScene, t, Math.min(1, Math.max(0, (t - 3) / 5)) * 0.9);
+    const t = ((now - renderClock) / 1000) % videoSec();
+    drawRenderAt(renderScene, t);
     renderAnimId = requestAnimationFrame(renderLoop);
   }
 
@@ -5846,8 +6073,10 @@
     } catch (_) { return blob; }
   }
 
-  function recordRenderVideo() {
+  function recordRenderVideo(realtimeOnly) {
     if (!renderScene || renderRecording) return;
+    // 안드로이드(삼성 인터넷·크롬)는 프레임 단위로 만들어 길이를 보장
+    if (realtimeOnly !== true && /Android/i.test(navigator.userAgent) && window.VideoEncoder && window.VideoFrame) { recordRenderVideoFrames(); return; }
     const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
     const mime = window.MediaRecorder && renderCanvas.captureStream ? types.find((m) => MediaRecorder.isTypeSupported(m)) : null;
     if (!mime) { showToast("이 브라우저는 영상 녹화를 지원하지 않습니다. 크롬·사파리 최신 버전에서 시도해 주세요."); return; }
@@ -5858,7 +6087,7 @@
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     rec.onstop = () => {
       renderRecording = false;
-      btn.disabled = false; btn.textContent = "이용 장면 영상 저장 (10초)";
+      btn.disabled = false; btn.textContent = videoLabel();
       const rawBlob = new Blob(chunks, { type: mime.split(";")[0] });
       // 안드로이드 크롬·삼성 인터넷의 WEBM은 길이 정보가 비어 있어 갤러리에서 길이가 0초·엉뚱하게 보임 → 직접 기록
       (mime.includes("webm") ? withWebmDuration(rawBlob, (performance.now() - started)) : Promise.resolve(rawBlob)).then((blob) => {
@@ -5877,7 +6106,7 @@
     const started = performance.now();
     const tick = () => {
       if (!renderRecording) return;
-      const left = Math.max(0, VIDEO_SEC - (performance.now() - started) / 1000);
+      const left = Math.max(0, videoSec() - (performance.now() - started) / 1000);
       btn.textContent = `녹화 중… ${left.toFixed(0)}초`;
       if (left <= 0) rec.stop(); else setTimeout(tick, 200);
     };
@@ -5895,9 +6124,37 @@
     });
   });
 
+  // 보는 방향·높이를 바꾸면 장면을 다시 짬(재질 유지). PNG·영상은 지금 시점으로 저장
+  const applyRenderView = () => {
+    document.getElementById("viewLabel").textContent = VIEW_NAMES[renderView.turn];
+    const hb = document.getElementById("viewHeightBtn");
+    hb.textContent = renderView.low ? "조감으로" : "눈높이로";
+    hb.classList.toggle("active", renderView.low);
+    if (renderScene) renderScene = buildRenderScene(STAGES[currentStageIdx], gridState);
+  };
+  document.getElementById("viewLeftBtn").addEventListener("click", () => { if (renderRecording) return; renderView.turn = (renderView.turn + 3) % 4; applyRenderView(); });
+  document.getElementById("viewRightBtn").addEventListener("click", () => { if (renderRecording) return; renderView.turn = (renderView.turn + 1) % 4; applyRenderView(); });
+  document.getElementById("viewHeightBtn").addEventListener("click", () => { if (renderRecording) return; renderView.low = !renderView.low; applyRenderView(); });
+
+  const VMODE_TEXT = { dusk: "낮에서 저녁으로 바뀌며 사람들이 로비로 드나드는 10초 장면입니다.", build: "터파기 → 골조 → 외장 → 준공 뒤, 사람들이 이용하며 낮에서 저녁으로 바뀌는 18초 장면입니다." };
+  const applyVideoMode = () => {
+    if (!VMODE_TEXT[renderVideoMode]) renderVideoMode = "dusk";
+    document.querySelectorAll(".vmode-btn").forEach((b) => b.classList.toggle("active", b.dataset.vmode === renderVideoMode));
+    document.getElementById("renderStatus").textContent = VMODE_TEXT[renderVideoMode];
+    document.getElementById("renderVideoBtn").textContent = videoLabel();
+    renderClock = 0; // 미리보기를 처음부터
+  };
+  document.querySelectorAll(".vmode-btn").forEach((btn) => btn.addEventListener("click", () => {
+    if (renderRecording) return;
+    renderVideoMode = btn.dataset.vmode;
+    storageSet("arch_mock_render_video", renderVideoMode);
+    applyVideoMode();
+  }));
+  applyVideoMode();
+
   document.getElementById("renderCloseBtn").addEventListener("click", closeRenderModal);
   document.getElementById("renderPngBtn").addEventListener("click", saveRenderPng);
-  document.getElementById("renderVideoBtn").addEventListener("click", recordRenderVideo);
+  document.getElementById("renderVideoBtn").addEventListener("click", () => recordRenderVideo());
   document.getElementById("openRenderBtn").addEventListener("click", () => {
     document.getElementById("winModal").classList.remove("open");
     openRenderModal();
