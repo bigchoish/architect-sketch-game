@@ -1403,7 +1403,8 @@
         background: var(--surface); border-top: 2px solid var(--ink); padding: 6px 8px 8px;
       }
       body.mobile-nav-active:not([data-mobile-view="plan"]) .plan-tray { display: none; }
-      body.mobile-nav-active .tray-head { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
+      body.mobile-nav-active .tray-head { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
+      body.mobile-nav-active .tray-peek { min-height: 26px; padding: 2px 9px; font-size: 11px; }
       body.mobile-nav-active .tray-chips { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 6px; padding-bottom: 2px; scrollbar-width: none; }
       .tray-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 38px !important; padding: 4px 10px !important; font-size: 12.5px !important; white-space: nowrap; border-radius: 0; background: var(--surface); }
       .tray-chip i { width: 8px; height: 8px; flex: none; }
@@ -1417,7 +1418,8 @@
       /* 키 작은 폰: 도면이 도구판에 가리지 않게 화면 높이에 맞춰 줄임(최소 280px) */
       body.mobile-nav-active:not(.force-landscape) .grid-wrap { max-width: min(92vw, 420px, max(280px, calc(100dvh - 400px))); }
       body.mobile-nav-active[data-mobile-view="plan"] { padding-bottom: calc(var(--mobile-nav-h) + 132px); }
-      body.mobile-nav-active[data-mobile-view="plan"] .toast { bottom: calc(var(--mobile-nav-h) + 140px); }
+      /* 도면 화면에선 알림을 위쪽(현황 줄 자리)에: 아래 도면 칸을 가리지 않게 */
+      body.mobile-nav-active[data-mobile-view="plan"] .toast { top: calc(var(--header-h, 50px) + 6px); bottom: auto; }
     }
 
 
@@ -1458,7 +1460,7 @@
       /* 도면 크기 = 화면 높이 - 헤더 - 층 탭 - 방위 표기 */
       body.mobile-nav-active:not(.force-landscape) .grid-wrap { width: calc(100dvh - var(--header-h, 50px) - 92px); max-width: 46vw; }
       body.mobile-nav-active[data-mobile-view="plan"] .grid-stage-shell { width: calc(100dvh - var(--header-h, 50px) - 88px); max-width: 46vw; }
-      body.mobile-nav-active[data-mobile-view="plan"] .toast { bottom: 12px; }
+      body.mobile-nav-active[data-mobile-view="plan"] .toast { top: auto; bottom: 12px; }
       body.mobile-nav-active.menu-open .header-right { left: auto; width: min(420px, 70vw); top: 0; max-height: none; border-top: none; border-left: 2px solid var(--ink); }
     }
     /* 실 관계 칩 · 다이어그램 */
@@ -1694,7 +1696,7 @@
         </div>
 
         <div id="planTray" class="plan-tray">
-        <div class="tray-head"><span id="trayHeadText">실 선택</span><span>옆으로 밀기 ›</span></div>
+        <div class="tray-head"><span id="trayHeadText">실 선택</span><button type="button" id="trayPeekBtn" class="tray-peek">엿보기 (-3)</button></div>
         <div id="trayChips" class="tray-chips"></div>
         <div class="plan-actions">
           <button type="button" class="btn-submit" id="mobileSubmitBtn">제출</button>
@@ -4867,9 +4869,13 @@
   }
 
   function updatePeekButton() {
-    const b = document.getElementById("peekBtn");
-    b.disabled = peekUsed;
-    b.textContent = peekUsed ? "엿보기 사용함" : "엿보기 (-3)";
+    // 지문 카드와 휴대폰 도구판, 두 곳의 엿보기 버튼을 같이 갱신
+    ["peekBtn", "trayPeekBtn"].forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.disabled = peekUsed;
+      b.textContent = peekUsed ? "엿보기 사용함" : "엿보기 (-3)";
+    });
   }
 
   function targetCellsFor(st) {
@@ -4883,6 +4889,8 @@
 
   function startPeek() {
     if (peekUsed) return;
+    // 휴대폰에서 지문 탭에서 눌러도 도면이 보이게 도면 배치로 넘어가서 보여 줌
+    if (document.body.classList.contains("mobile-nav-active") && document.body.dataset.mobileView !== "plan") setMobileView("plan");
     peekUsed = true;
     updatePeekButton();
     sfxHint();
@@ -7052,6 +7060,7 @@
   document.getElementById("newRandomBtn").addEventListener("click", () => generateRandomExamStage(false));
   document.getElementById("weakRandomBtn").addEventListener("click", () => generateRandomExamStage(true));
   document.getElementById("peekBtn").addEventListener("click", startPeek);
+  document.getElementById("trayPeekBtn").addEventListener("click", startPeek);
 
   stageSelect.addEventListener("change", (e) => loadStage(Number(e.target.value)));
   document.getElementById("closeModalBtn").addEventListener("click", () => {
