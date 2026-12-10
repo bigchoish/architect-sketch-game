@@ -5488,6 +5488,12 @@
   // 실사 렌더가 아니라 아이소메트릭 일러스트. 같은 장면 함수를 시간 t로 그려 PNG(정지)와 영상(10초)에 함께 씀
   const RENDER_W = 1280, RENDER_H = 720, VIDEO_SEC = 10;
   const MATERIAL_NAMES = { concrete: "노출콘크리트·커튼월", brick: "조적조(벽돌)", timber: "목조", steel: "철골조" };
+  const ROOF_STYLE = {
+    concrete: { kind: "slab", top: "#d9d7d1", parapetF: "#eeece7", parapetR: "#cfccc5" },
+    brick: { kind: "membrane", top: "#6d6f73", parapetF: "#b5583d", parapetR: "#9c4a33" },
+    timber: { kind: "green", top: "#87a861", parapetF: "#c0925f", parapetR: "#a07448" },
+    steel: { kind: "metal", top: "#b9bec4", parapetF: "#3a3e44", parapetR: "#2b2e33" }
+  };
   let renderMaterial = storageGet("arch_mock_render_material", "concrete");
   if (!MATERIAL_NAMES[renderMaterial]) renderMaterial = "concrete";
   const renderCanvas = document.getElementById("renderCanvas");
@@ -5697,6 +5703,33 @@
       }
     };
 
+    // 지붕 마감: 재질마다 다르게(콘크리트 판석 · 방수시트+벽돌 파라펫 · 옥상녹화+목재 데크 · 금속 골지붕+태양광)
+    const roofTexture = (cell, z, R) => {
+      const T = (u, v) => P(cell.c + u, cell.r + v, z + 0.002);
+      const seed = (cell.c * 7 + cell.r * 13) % 11;
+      if (R.kind === "slab") {
+        line(T(0.5, 0), T(0.5, 1), "rgba(44,48,56,0.22)", 0.7); line(T(0, 0.5), T(1, 0.5), "rgba(44,48,56,0.22)", 0.7);
+        if (seed % 4 === 0) { const d = T(0.25, 0.25); c.fillStyle = "rgba(44,48,56,0.45)"; c.beginPath(); c.ellipse(d[0], d[1], 2.2, 1.2, 0, 0, 7); c.fill(); }
+      } else if (R.kind === "membrane") {
+        for (let i = 1; i < 4; i++) line(T(i / 4, 0), T(i / 4, 1), "rgba(255,255,255,0.12)", 0.8);
+        if (seed % 3 === 0) poly([T(0.3, 0.3), T(0.55, 0.3), T(0.55, 0.55), T(0.3, 0.55)], col("#9a9c9f"), "#2c3038", 0.6);
+      } else if (R.kind === "green") {
+        poly([T(0, 0.78), T(1, 0.78), T(1, 1), T(0, 1)], col("#b48a5a"), "rgba(90,62,36,0.6)", 0.6);
+        for (let i = 1; i < 6; i++) line(T(i / 6, 0.78), T(i / 6, 1), "rgba(90,62,36,0.45)", 0.5);
+        for (let k = 0; k < 9; k++) {
+          const u = ((seed * 37 + k * 53) % 89) / 89 * 0.86 + 0.07, v = ((seed * 29 + k * 61) % 83) / 83 * 0.62 + 0.08;
+          const d = T(u, v); c.fillStyle = col(k % 3 ? "#6f9a52" : "#a9c47a"); c.beginPath(); c.ellipse(d[0], d[1], 3.2, 1.8, 0, 0, 7); c.fill();
+        }
+      } else if (R.kind === "metal") {
+        for (let i = 1; i < 8; i++) line(T(i / 8, 0), T(i / 8, 1), "rgba(44,48,56,0.35)", 0.6);
+        if ((cell.c + cell.r) % 2 === 0) {
+          poly([T(0.12, 0.15), T(0.88, 0.15), T(0.88, 0.85), T(0.12, 0.85)], hexMix("#2c4366", "#1a2235", dusk * 0.6), "#c9ced4", 1);
+          line(T(0.5, 0.15), T(0.5, 0.85), "rgba(201,206,212,0.8)", 0.6); line(T(0.12, 0.5), T(0.88, 0.5), "rgba(201,206,212,0.8)", 0.6);
+          poly([T(0.14, 0.17), T(0.48, 0.17), T(0.48, 0.48), T(0.14, 0.48)], `rgba(255,255,255,${0.14 * (1 - dusk)})`);
+        }
+      }
+    };
+
     // 그리기 순서: 대각선 (c+r) 순으로 건물 칸과 나무 칸을 함께 → 앞이 뒤를 가림
     const items = list.filter((cell) => getCellHeight(cell) || cell.tree || (cell.garden && !cell.floors.some(Boolean)))
       .sort((p, q) => (p.c + p.r) - (q.c + q.r));
@@ -5714,9 +5747,11 @@
         if (!at(cell.c + 1, cell.r, f)) facade(cell, f, "R");
         if (!cell.floors[f + 1]) {
           const z1 = (f + 1) * FH, pz = z1 + 0.09;
-          rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col("#d9d7d1"), "#2c3038");
-          if (!at(cell.c, cell.r + 1, f)) poly([P(cell.c, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c, cell.r + 1, pz)], col("#eeece7"), "#2c3038", 0.7);
-          if (!at(cell.c + 1, cell.r, f)) poly([P(cell.c + 1, cell.r, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c + 1, cell.r, pz)], col("#cfccc5"), "#2c3038", 0.7);
+          const R = ROOF_STYLE[scene.material] || ROOF_STYLE.concrete;
+          rect(cell.c, cell.r, cell.c + 1, cell.r + 1, z1, col(R.top), "#2c3038");
+          roofTexture(cell, z1, R);
+          if (!at(cell.c, cell.r + 1, f)) poly([P(cell.c, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c, cell.r + 1, pz)], col(R.parapetF), "#2c3038", 0.7);
+          if (!at(cell.c + 1, cell.r, f)) poly([P(cell.c + 1, cell.r, z1), P(cell.c + 1, cell.r + 1, z1), P(cell.c + 1, cell.r + 1, pz), P(cell.c + 1, cell.r, pz)], col(R.parapetR), "#2c3038", 0.7);
           if (cell.floors[f] === "sub" && !roofBox && f === h - 1) {
             roofBox = true;
             const m = 0.25, bh = 0.35;
