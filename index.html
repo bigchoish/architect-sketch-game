@@ -3875,8 +3875,10 @@
         ctxEl.fillRect(x0, yTop - 1.5, stepW, 3); // 위 슬래브
         if (f === 0 || !cell.floors[f - 1]) {
           ctxEl.fillRect(x0, yBot - 1.5, stepW, 3); // 아래 슬래브
-          if (f > 0) { // 필로티 기둥
-            ctxEl.fillRect(x0 + stepW / 2 - 1, groundY - f * floorH, 2, f * floorH);
+          if (f > 0) { // 필로티 기둥: 바로 아래 있는 층(없으면 땅)까지만
+            let below = f - 1;
+            while (below >= 0 && !cell.floors[below]) below--;
+            ctxEl.fillRect(x0 + stepW / 2 - 1, groundY - f * floorH, 2, (f - below - 1) * floorH);
           }
         }
         const left = cols[i - 1]?.cell.floors[f], right = cols[i + 1]?.cell.floors[f];
@@ -5818,7 +5820,7 @@
       for (let f = 0; f < 3; f++) {
         if (!cell.floors[f]) {
           // 필로티: 아래층이 비면 기둥만
-          if (cell.floors.slice(f + 1).some(Boolean)) line(P(cell.c + 0.5, cell.r + 0.5, f * FH), P(cell.c + 0.5, cell.r + 0.5, (f + 1) * FH), "#2c3038", 2);
+          if (cell.floors.slice(f + 1).some(Boolean)) line(P(cell.c + 0.5, cell.r + 0.5, f * FH), P(cell.c + 0.5, cell.r + 0.5, (f + 1) * FH), "#2c3038", 3);
           continue;
         }
         if (!at(cell.c, cell.r + 1, f)) facade(cell, f, "F");
@@ -6485,8 +6487,12 @@
         const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
 
         if (fl > 1 && !floors[fl - 2]) {
+          // 필로티 기둥: 아래에 층이 있으면 그 지붕에서, 없으면 땅에서
+          let below = fl - 2;
+          while (below >= 0 && !floors[below]) below--;
+          const zBase = (below + 1) * floorUnit;
           [[-0.36, -0.36], [0.36, 0.36]].forEach(([px, py]) => {
-            const pBot = project3D(wx + px, wy + py, 0, cx, cy, scale);
+            const pBot = project3D(wx + px, wy + py, zBase, cx, cy, scale);
             const pTop = project3D(wx + px, wy + py, z0, cx, cy, scale);
             ctx.strokeStyle = "#4b5563";
             ctx.lineWidth = Math.max(2, scale * 0.08);
