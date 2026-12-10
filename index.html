@@ -897,7 +897,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
     /* 기기 자연 가로모드 (태블릿·스마트폰 가로 회전 포함)에서도 3단 그리드 + 양쪽 sticky 유지 */
-    @media (orientation: landscape) and (max-width: 1180px) {
+    @media (orientation: landscape) and (max-width: 1180px) and (min-height: 501px) {
       .main-layout {
         grid-template-columns: 265px minmax(310px, 1fr) 285px;
         align-items: start;
@@ -934,7 +934,7 @@
     }
 
     /* 세로모드 좁은 화면(스마트폰/태블릿 세로) 전용 최적화 */
-    @media (orientation: portrait) and (max-width: 960px), (max-width: 720px) {
+    @media (orientation: portrait) and (max-width: 960px), (max-width: 720px), (orientation: landscape) and (max-height: 500px) {
       body:not(.force-landscape) .main-layout {
         grid-template-columns: 1fr;
         max-width: 760px;
@@ -950,7 +950,7 @@
       }
     }
 
-    @media (max-width: 760px) and (orientation: portrait) {
+    @media (max-width: 760px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
       body:not(.force-landscape) {
         padding-bottom: calc(var(--mobile-nav-h) + 12px);
       }
@@ -1278,14 +1278,14 @@
     .mobile-nav-btn.active .nav-ico { color: var(--accent); opacity: 1; }
     .program-btn { border-radius: 2px !important; }
 
-    @media (max-width: 760px) and (orientation: portrait) {
+    @media (max-width: 760px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
       .settings-panel { position: fixed; left: 10px; right: 10px; top: calc(var(--header-h, 58px) + 4px); width: auto; }
       #currentScore { font-size: 22px; }
     }
     /* 원본 버그: 라벨용 span{display:block} 규칙이 '16칸' 숫자까지 줄바꿈시킴 */
     .stat-box span#statMaxFootprint { display: inline; font-size: inherit; color: inherit; font-family: var(--mono); }
 
-    @media (max-width: 760px) and (orientation: portrait) {
+    @media (max-width: 760px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
       body:not(.force-landscape) .header-left,
       body:not(.force-landscape) .header-right { justify-content: flex-start; gap: 4px; }
       body:not(.force-landscape) #stageSelect { flex: 1 1 100%; }
@@ -1324,7 +1324,7 @@
     .prog-chip.cur { box-shadow: inset 0 0 0 1.5px var(--ink); }
     .prog-chip i { width: 7px; height: 7px; flex: none; }
     .dot-entry { background: #e3a23f; } .dot-main { background: #2f5c9b; } .dot-sub { background: #55585f; } .dot-garden { background: #5b9a72; }
-    @media (max-width: 760px) and (orientation: portrait) {
+    @media (max-width: 760px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
       body:not(.force-landscape) .prog-chip { min-height: 30px; padding: 3px 8px; font-size: 12px; }
     }
 
@@ -1366,7 +1366,7 @@
     /* 휴대폰 전용 요소: PC·태블릿에선 숨김 */
     #mobileMenuBtn, .menu-sheet-head, .menu-backdrop, .mobile-status, .tray-head, .tray-chips { display: none; }
 
-    @media (max-width: 760px) and (orientation: portrait) {
+    @media (max-width: 760px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
       /* 헤더 한 줄: 과제명 · 시간 · 검토 · ☰ */
       body.mobile-nav-active .app-header { padding: 6px 8px; gap: 0; flex-wrap: nowrap; }
       body.mobile-nav-active .header-left { width: 100%; flex-wrap: nowrap; gap: 5px; justify-content: flex-start; }
@@ -1439,6 +1439,47 @@
       body.mobile-nav-active[data-mobile-view="plan"] .toast { bottom: calc(var(--mobile-nav-h) + 140px); }
     }
 
+
+    /* 휴대폰 가로: 왼쪽 세로 탭 · 가운데 도면(화면 높이에 맞춤) · 오른쪽 현황·층·실·버튼 */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body.mobile-nav-active:not(.force-landscape) { --rail-w: 62px; padding-left: calc(var(--rail-w) + env(safe-area-inset-left, 0px)); }
+      body.mobile-nav-active:not(.force-landscape)[data-mobile-view] { padding-bottom: 0; }
+      body.mobile-nav-active:not(.force-landscape) .mobile-bottom-nav {
+        top: 0; right: auto; width: calc(var(--rail-w) + env(safe-area-inset-left, 0px)); height: auto;
+        grid-template-columns: 1fr; grid-auto-rows: 1fr; padding: 4px 4px 4px calc(4px + env(safe-area-inset-left, 0px));
+        border-top: none; border-right: 1px solid var(--line); box-shadow: none; z-index: 46;
+      }
+      body.mobile-nav-active:not(.force-landscape) .mobile-nav-btn { min-height: 0; font-size: 10px; white-space: nowrap; letter-spacing: -0.02em; }
+      body.mobile-nav-active #mobileMenuBtn { flex: none; width: 44px; }
+      body.mobile-nav-active .app-header { padding: 4px 8px; }
+      body.mobile-nav-active .main-layout { padding: 4px 8px 0; max-width: none; }
+      body.mobile-nav-active[data-mobile-view="plan"] .col-center > .card {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 10px;
+        height: calc(100dvh - var(--header-h, 50px) - 8px); padding: 4px 6px; overflow: hidden;
+      }
+      body.mobile-nav-active[data-mobile-view="plan"] .grid-stage-shell { grid-column: 1; grid-row: 1 / -1; align-self: center; padding: 2px; border: none; box-shadow: none; }
+      body.mobile-nav-active[data-mobile-view="plan"] .mobile-status { grid-column: 2; grid-row: 1; margin-bottom: 4px; }
+      body.mobile-nav-active[data-mobile-view="plan"] #relationChipBar { grid-column: 2; grid-row: 2; max-height: 30vh; overflow-y: auto; }
+      body.mobile-nav-active[data-mobile-view="plan"] .plan-tray {
+        grid-column: 2; grid-row: 3 / 5; position: static; display: flex; flex-direction: column; min-height: 0;
+        border: 1px solid var(--line); padding: 5px 6px 6px;
+      }
+      body.mobile-nav-active .tray-head span:last-child { display: none; }
+      body.mobile-nav-active .tray-chips { flex-wrap: wrap; overflow-y: auto; overflow-x: hidden; align-content: flex-start; flex: 1 1 auto; min-height: 0; }
+      body.mobile-nav-active .tray-chip { min-height: 34px !important; }
+      body.mobile-nav-active .plan-tray .plan-actions { flex: none; }
+      body.mobile-nav-active .plan-tray .plan-actions button { min-height: 38px; }
+      body.mobile-nav-active .floor-tabs { margin-bottom: 3px; }
+      body.mobile-nav-active .floor-tab { min-height: 34px; padding: 2px 0; font-size: 12px; }
+      body.mobile-nav-active .floor-tab small { font-size: 9px; }
+      body.mobile-nav-active .compass-bar { font-size: 10px; margin: 1px 0; }
+      body.mobile-nav-active .compass-bar .mini-save { display: none; }
+      /* 도면 크기 = 화면 높이 - 헤더 - 층 탭 - 방위 표기 */
+      body.mobile-nav-active:not(.force-landscape) .grid-wrap { width: calc(100dvh - var(--header-h, 50px) - 92px); max-width: 46vw; }
+      body.mobile-nav-active[data-mobile-view="plan"] .grid-stage-shell { width: calc(100dvh - var(--header-h, 50px) - 88px); max-width: 46vw; }
+      body.mobile-nav-active[data-mobile-view="plan"] .toast { bottom: 12px; }
+      body.mobile-nav-active.menu-open .header-right { left: auto; width: min(420px, 70vw); top: 0; max-height: none; border-top: none; border-left: 2px solid var(--ink); }
+    }
     /* 실 관계 칩 · 다이어그램 */
     .relation-bar { margin-bottom: 7px; padding: 7px 8px; border: 1px solid var(--line); background: var(--surface); }
     .relation-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
@@ -1912,7 +1953,9 @@
   function isPortraitMobileMode() {
     if (orientationMode === "landscape") return false;
     if (orientationMode === "portrait") return true;
-    return window.innerWidth <= 760 && window.innerHeight > window.innerWidth;
+    const w = window.innerWidth, h = window.innerHeight;
+    // 휴대폰 가로(높이 500 이하)도 휴대폰 화면으로: 도면 왼쪽 · 도구판 오른쪽
+    return (w <= 760 && h > w) || (w > h && h <= 500);
   }
 
   function setMobileView(viewName) {
