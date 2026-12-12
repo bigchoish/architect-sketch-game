@@ -1530,6 +1530,37 @@
     .rotate-actions button { min-height: 42px; font-weight: 800; }
     .rotate-never { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 11.5px; color: var(--ink-muted); }
 
+    /* 교시별 좌우 패널 */
+    body:not(.period-1) .p1-only, body:not(.period-3) .p3-only, body.period-board-active .p2-only, body:not(.period-board-active) .p13-only, body.period-1 .no-p1 { display: none !important; }
+    body.mobile-nav-active.period-1[data-mobile-view="mass"] .col-left { display: none !important; }
+    body:not(.mobile-nav-active) .period-board .pb-conditions { display: none; }
+    .period-brief-head { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
+    .period-brief .pb-conditions { display: block; }
+    .brief-rubric { margin-top: 8px; font-size: 11.5px; line-height: 1.5; }
+    .brief-rubric b { display: block; margin-bottom: 2px; }
+    .brief-rubric li { margin-bottom: 3px; }
+    .brief-rubric .na { color: var(--ink-muted); }
+    .side-period .section-title { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 6px; font-weight: 800; font-size: 12px; }
+    .side-period .section-title small { font-weight: 500; color: var(--ink-muted); }
+    .side-block { margin-bottom: 10px; }
+    .self-toggle { min-height: 28px; padding: 2px 8px; font-size: 11px; }
+    .ck-list { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+    .ck-list li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0 4px 18px; border-bottom: 1px dashed var(--line); position: relative; }
+    .ck-list li::before { position: absolute; left: 0; font-weight: 800; }
+    .ck-list li.ok::before { content: "✓"; color: var(--success); }
+    .ck-list li.bad::before { content: "✕"; color: #cf3a2c; }
+    .ck-list li.na::before { content: "–"; color: var(--ink-muted); }
+    .ck-list li b { font-weight: 700; text-align: right; }
+    .ck-list li.bad b { color: #cf3a2c; }
+    .ck-sub { font-size: 10.5px; font-weight: 800; color: var(--ink-muted); margin: 8px 0 2px; }
+    .ck-off { font-size: 11.5px; color: var(--ink-muted); padding: 6px 0; }
+    .legend-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11px; }
+    .legend-list li { display: flex; align-items: center; gap: 6px; }
+    .legend-list i { width: 14px; height: 14px; flex: none; border: 1px solid #16181c; display: inline-block; }
+    .side-steps { margin: 0; padding-left: 18px; font-size: 11.5px; line-height: 1.5; }
+    .side-steps li { margin-bottom: 2px; }
+    .side-note { font-size: 10.5px; color: var(--ink-muted); margin-top: 4px; }
+
     /* 교시별 판 */
     .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 7px; }
     .period-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; border: 1px solid var(--line); background: var(--surface); text-align: left; font-weight: 800; font-size: 12px; min-height: 40px; }
@@ -1609,7 +1640,7 @@
     .rubric-legend { margin: 4px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-muted); }
   </style>
 </head>
-<body>
+<body class="period-2">
   <canvas id="confettiCanvas"></canvas>
   <div id="toast" class="toast"></div>
 
@@ -1682,18 +1713,19 @@
         </div>
         <h2 id="clientName" style="margin:4px 0 8px; font-size:15px; letter-spacing:-0.02em;"></h2>
         <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
-          <button type="button" id="pcHintBtn">추가 지문</button>
-          <button type="button" id="peekBtn">엿보기 (-3)</button>
+          <button type="button" id="pcHintBtn" class="p2-only">추가 지문</button>
+          <button type="button" id="peekBtn" class="p2-only">엿보기 (-3)</button>
           <button type="button" class="btn-submit" id="pcSubmitBtn">제출 및 채점</button>
         </div>
         <div class="tab-bar">
           <button type="button" class="tab-btn active" data-tab="brief">과제 지문</button>
           <button type="button" class="tab-btn" data-tab="client">검토 피드백</button>
-          <button type="button" class="tab-btn" data-tab="mass">3D·단면</button>
+          <button type="button" class="tab-btn no-p1" data-tab="mass" id="massTabBtn">3D·단면</button>
         </div>
 
         <div id="panel-brief" class="panel active">
-          <ul id="hintList" class="hint-list"></ul>
+          <div id="periodBrief" class="period-brief p13-only"></div>
+          <ul id="hintList" class="hint-list p2-only"></ul>
           <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);">
             <label for="reviewMemoInput" style="font-size:11.5px; font-weight:700; display:block; margin-bottom:4px;">설계 의도 & 복기 메모</label>
             <textarea id="reviewMemoInput" rows="2" placeholder="접도 방위, 코어 위치 및 1F~최고층 수직관통, 로비-코어 연계, 단면 위계를 메모하세요." style="width:100%; border:1px solid var(--line); border-radius:8px; padding:7px; font-size:12px;"></textarea>
@@ -1854,7 +1886,9 @@
 
     <!-- 우측 컬럼: 스크롤 추종(Sticky) 조닝 · 층수 · 필터 · 단면도 팔레트 -->
     <aside id="rightToolPanel" class="col-right right-panel">
-      <div class="card">
+      <div id="p1Side" class="card side-period p1-only"></div>
+      <div id="p3Side" class="card side-period p3-only"></div>
+      <div class="card p2-only">
         <div class="section-title">
           <span>공간 조닝 (1~4)</span>
           <span style="font-size:10px; font-weight:600; color:var(--accent);">스크롤 고정</span>
@@ -5677,6 +5711,7 @@
     document.getElementById("pbCanvas").innerHTML = boardSvgShell(s);
     document.getElementById("pbSection").innerHTML = "";
     bindBoardPointer();
+    renderPeriodSide(1, p1Conditions(st, sp));
   }
 
   function p1Apply(y, x, first) {
@@ -5764,7 +5799,9 @@
       `주차 ${P.length}/${sp.parkReq}대, 도로 연결 ${parkOk}대, 장애인 주차 ${accessible ? "있음" : "없음"}`,
       "제한선·선 굵기 표현은 판에서 판정할 수 없음"
     ]);
-    return examPeriodCalc(1, [t1, t2]);
+    const res = examPeriodCalc(1, [t1, t2]);
+    res.metrics = { sp, B: B.length, Y: Y.length, P: P.length, comps, gardenTouch, parkOk, bldReached, crossings, onRestricted, onNature, treeAdj, envOver, gross, overFp, accessible };
+    return res;
   }
 
   // ===== 3교시 단면·구조 판 =====
@@ -5917,6 +5954,7 @@
       renderP3Board();
     }));
     bindBoardPointer();
+    renderPeriodSide(3, p3Conditions(st, sp));
   }
 
   function p3Apply(hit, first) {
@@ -5993,7 +6031,11 @@
       `외곽 모서리 기둥 ${cornerCols}/${corners}, 무주공간 안 기둥 ${interiorFree}개, 큰보 ${p3.beam === "x" ? "가로" : "세로"}${sp.beamOk == null ? "" : p3.beam === sp.beamOk ? " (짧은 변)" : " (긴 변 방향)"}${floating.length ? `, 건물 밖 기둥 ${floating.length}개` : ""}`,
       "부재 기호·일람·범례는 판에서 판정할 수 없음"
     ]);
-    return examPeriodCalc(3, [t1, t2]);
+    const res = examPeriodCalc(3, [t1, t2]);
+    res.metrics = { sp, n, H, plenum, slopeOk, parOk, foundOk, needCore, contCore, hasCore, shafts: shafts.length, shaftFull: shaftFull.length,
+      nearCore: nearCore.length, covered, bTotal: bCells.length, corners, cornerCols, interiorFree, floating: floating.length,
+      beamGood: sp.beamOk == null ? null : p3.beam === sp.beamOk };
+    return res;
   }
 
   // ===== 2교시 평면설계 100점: 지금 판 데이터를 가채점표 항목으로 판정 =====
@@ -6089,10 +6131,127 @@
     else if (currentPeriod === 3) renderP3Board();
   }
 
+  // ===== 1·3교시 좌우 패널: 왼쪽 과제 지문·채점 항목, 오른쪽 자가점검·범례·풀이 순서 =====
+  let selfCheckOn = storageGet("arch_mock_selfcheck", true) !== false;
+  const EXAM_UNGRADED = { 1: [[3, 4], [3]], 3: [[3, 5], [2]] };
+  const PERIOD_LEGEND = {
+    1: () => P1_TOOLS.filter(([k]) => !["F", "X"].includes(k)).map(([, n, c]) => [`background:${c}`, n]).concat([
+      ["background:repeating-linear-gradient(45deg,#f6d6d1 0 3px,#fff 3px 6px)", "건축선 후퇴(건물·주차 불가)"],
+      ["background:#dcefe2;border-color:#2f7a4b;border-radius:50%", "보호수목"], ["background:#d7e8f5;border-color:#4c86b8", "연못"],
+      ["background:#e9e8e3", "도로"], ["border-style:dashed;background:transparent", "대지경계선"]]),
+    3: () => [["background:#dfe7f2;border-color:#2f5c9b", "건물 칸"], ["background:#8b8f97", "계단·코어"],
+      ["border:1.5px dashed #2f5c9b;background:transparent", "무주공간(최상층 메인)"], ["background:#fff;border:2px solid #cf3a2c", "DS 설비 샤프트"],
+      ["background:#16181c", "기둥(격자점)"], ["background:#b08900;height:4px;border:none", "큰보"], ["border:none;border-top:2px dashed #cf3a2c;height:0", "높이 제한선(단면)"]]
+  };
+  const PERIOD_STEPS = {
+    1: ["접도 방위·건축선 후퇴·보호수목 등 대지 조건 확인", "정북 일조로 줄마다 허용 층수 잡기(층수 도구)", "건물 덩어리와 마당 배치(마당은 건물에 붙여서)",
+      "차로→주차, 보행로→건물로 동선을 따로 잇고 서로 닿지 않게", "주차 대수와 장애인 주차(건물·보행로 옆) 확인", "건축면적·연면적 최종 확인 후 제출"],
+    3: ["높이 제한 안에서 층고 배분(1층 로비 > 기준층)", "천장고와 천장 속(덕트 공간) 확보", "지붕 물매·파라펫, 지반에 맞는 기초 고르기",
+      "코어가 최고층까지 이어지는지, 샤프트는 코어 옆 최고층 칸에", "외곽 모서리부터 기둥, 기둥 간격 2칸 이하", "무주공간 안은 비우고 큰보는 짧은 변 방향"]
+  };
+  const ck = (ok, label, val) => `<li class="${ok == null ? "na" : ok ? "ok" : "bad"}"><span>${label}</span><b>${val}</b></li>`;
+
+  function p1CheckHtml(m) {
+    const sp = m.sp, none = m.B === 0;
+    return `<div class="ck-sub">배치계획</div><ul class="ck-list">` +
+      ck(none ? null : Math.abs(m.B - sp.fp) <= 1, "건물 칸 수", `${m.B} / ${sp.fp}칸 (±1)`) +
+      ck(none ? null : m.comps === 1, "건물 덩어리", `${m.comps}개`) +
+      ck(m.Y >= sp.gardenReq && m.gardenTouch, "마당", `${m.Y} / ${sp.gardenReq}칸 · ${m.Y ? (m.gardenTouch ? "건물과 접함" : "건물과 떨어짐") : "없음"}`) +
+      ck(m.onRestricted === 0, "건축선 후퇴 구역", m.onRestricted ? `침범 ${m.onRestricted}칸` : "침범 없음") +
+      ck(m.onNature === 0 && m.treeAdj === 0, "보호수목·연못", `침범 ${m.onNature} · 수목 인접 ${m.treeAdj}`) +
+      ck(none ? null : m.bldReached, "건물 보행 접근", m.bldReached ? "도로와 이어짐" : "없음") +
+      ck(m.crossings === 0, "보차분리", m.crossings ? `보행로–차로 맞닿음 ${m.crossings}곳` : "분리됨") +
+      `</ul><div class="ck-sub">대지분석·대지주차</div><ul class="ck-list">` +
+      ck(none ? null : m.envOver === 0, "정북 일조·최고 층수", m.envOver ? `초과 ${m.envOver}칸` : "제한 안") +
+      ck(none ? null : m.overFp === 0, "건축면적", `${m.B} / ${sp.maxFp}칸 이하`) +
+      ck(m.gross >= sp.grossReq, "연면적", `${m.gross} / ${sp.grossReq}칸`) +
+      ck(m.P >= sp.parkReq, "주차 대수", `${m.P} / ${sp.parkReq}대`) +
+      ck(m.P ? m.parkOk === m.P : null, "주차 도로 연결", `${m.parkOk} / ${m.P}대`) +
+      ck(m.P ? m.accessible : null, "장애인 주차", m.accessible ? "건물·보행로 옆 있음" : "없음") + `</ul>`;
+  }
+
+  function p3CheckHtml(m) {
+    const sp = m.sp;
+    return `<div class="ck-sub">단면설계·설비계획</div><ul class="ck-list">` +
+      ck(m.H <= sp.limit + 1e-9, "건물 높이", `${m.H} / ${sp.limit}m 이하`) +
+      ck(p3.f1 >= 4.2, "1층 층고", `${p3.f1.toFixed(1)}m (4.2 이상)`) +
+      (m.n > 1 ? ck(p3.fu >= 3.6, "기준층 층고", `${p3.fu.toFixed(1)}m (3.6 이상)`) : "") +
+      ck(p3.ceil >= 2.7, "천장고", `${p3.ceil.toFixed(1)}m (2.7 이상)`) +
+      ck(m.plenum >= 0.9 - 1e-9, "천장 속(덕트)", `${m.plenum}m (0.9 이상)`) +
+      ck(m.slopeOk, "지붕 물매", `${p3.slope} (1/50 이상)`) +
+      ck(m.parOk, "파라펫", `${p3.parapet.toFixed(1)}m (0.6~1.2)`) +
+      ck(m.foundOk, "기초", `${p3.found} · ${sp.soft ? "연약 지반" : "양호한 지반"}`) +
+      ck(m.needCore ? m.contCore : null, "계단·코어 수직 연속", !m.needCore ? "1층 건물" : m.contCore ? "최고층까지 이어짐" : m.hasCore ? "층마다 끊김" : "없음") +
+      ck(m.shafts ? m.shaftFull > 0 && m.nearCore > 0 : false, "설비 샤프트", `${m.shafts}칸 · 최고층까지 ${m.shaftFull} · 코어 옆 ${m.nearCore}`) +
+      `</ul><div class="ck-sub">구조계획</div><ul class="ck-list">` +
+      ck(m.bTotal ? m.covered === m.bTotal : null, "기둥에 닿은 건물 칸", `${m.covered} / ${m.bTotal}칸`) +
+      ck(m.corners ? m.cornerCols === m.corners : null, "외곽 모서리 기둥", `${m.cornerCols} / ${m.corners}`) +
+      ck(sp.region.size ? m.interiorFree === 0 : null, "무주공간 안 기둥", sp.region.size ? `${m.interiorFree}개` : "무주공간 없음") +
+      ck(m.beamGood, "큰보 방향", `${p3.beam === "x" ? "가로(동서)" : "세로(남북)"}${m.beamGood == null ? "" : m.beamGood ? " · 짧은 변" : " · 긴 변"}`) +
+      ck(m.floating === 0, "건물 밖 기둥", `${m.floating}개`) + `</ul>`;
+  }
+
+  function renderPeriodSide(p, conds) {
+    const st = STAGES[currentStageIdx];
+    // 왼쪽: 과제 지문과 채점 항목
+    const brief = document.getElementById("periodBrief");
+    if (brief) {
+      const ung = EXAM_UNGRADED[p] || [];
+      brief.innerHTML = `<div class="period-brief-head">${PERIOD_INFO[p].name} 과제 지문</div>
+        <ul class="pb-conditions">${conds.map((t) => `<li>${t}</li>`).join("")}</ul>
+        <div class="brief-rubric"><b>채점 항목 [추정 배점]</b><ul style="margin:0; padding-left:18px;">${EXAM_TASKS[p].map((t, ti) =>
+          `<li><b style="display:inline">${t.n} ${t.max}점</b>: ${t.items.map(([n, full], ii) => (ung[ti] || []).includes(ii)
+            ? `<span class="na">${n} ${full}(게임 미채점)</span>` : `${n} ${full}`).join(" · ")}</li>`).join("")}</ul></div>`;
+    }
+    // 오른쪽: 자가점검 · 범례 · 풀이 순서
+    const side = document.getElementById(p === 1 ? "p1Side" : "p3Side");
+    if (!side) return;
+    let check = `<div class="ck-off">자가점검을 껐습니다. 실전처럼 제출해서 채점 결과로 확인하세요.</div>`;
+    if (selfCheckOn) {
+      const m = (p === 1 ? gradeP1(st) : gradeP3(st)).metrics;
+      check = p === 1 ? p1CheckHtml(m) : p3CheckHtml(m);
+    }
+    side.innerHTML = `
+      <div class="side-block">
+        <div class="section-title"><span>${p === 1 ? "대지계획" : "단면·구조"} 자가점검 <small>지문 조건 기준</small></span>
+          <button type="button" class="self-toggle${selfCheckOn ? " active-toggle" : ""}" data-selfcheck>${selfCheckOn ? "ON" : "OFF"}</button></div>
+        ${check}
+        <div class="side-note">점수는 제출해야 나옵니다. 여기는 지문 조건을 지켰는지만 보여 줍니다.</div>
+      </div>
+      <div class="side-block">
+        <div class="section-title"><span>범례</span></div>
+        <ul class="legend-list">${PERIOD_LEGEND[p]().map(([css, n]) => `<li><i style="${css}"></i>${n}</li>`).join("")}</ul>
+        ${p === 1 ? `<div class="side-note">층수 도구를 고르면 판 왼쪽에 줄마다 허용 층수가 나오고, 넘은 칸은 빨간 글씨로 표시됩니다.</div>` : `<div class="side-note">기둥은 격자점(작은 점)을 누르고, 샤프트는 건물 칸을 누릅니다.</div>`}
+      </div>
+      <div class="side-block">
+        <div class="section-title"><span>${p}교시 풀이 순서 <small>[학습 팁]</small></span></div>
+        <ol class="side-steps">${PERIOD_STEPS[p].map((t) => `<li>${t}</li>`).join("")}</ol>
+        <div class="side-note">게임에서 정리한 순서이며 공식 풀이 절차는 아닙니다.</div>
+      </div>`;
+    side.querySelector("[data-selfcheck]").addEventListener("click", () => {
+      selfCheckOn = !selfCheckOn;
+      storageSet("arch_mock_selfcheck", selfCheckOn);
+      renderPeriodBoard();
+    });
+  }
+
+  const MEMO_HINTS = {
+    1: "접도·정북 일조로 잡은 허용 층수, 건물·마당 배치 이유, 차량·보행 동선 분리 방법을 메모하세요.",
+    2: "접도 방위, 코어 위치 및 1F~최고층 수직관통, 로비-코어 연계, 단면 위계를 메모하세요.",
+    3: "층고 배분 근거, 천장 속 확보, 기초 선택, 기둥 간격과 큰보 방향을 메모하세요."
+  };
+
   function setPeriod(p) {
     currentPeriod = p;
     document.querySelectorAll("#periodTabs [data-period]").forEach((b) => b.classList.toggle("active", Number(b.dataset.period) === p));
     document.body.classList.toggle("period-board-active", p !== 2);
+    [1, 2, 3].forEach((n) => document.body.classList.toggle(`period-${n}`, n === p));
+    const memo = document.getElementById("reviewMemoInput");
+    if (memo) memo.placeholder = MEMO_HINTS[p];
+    const massLabel = { 1: "대지 검토", 2: "3D·단면", 3: "3D·구조 검토" }[p];
+    const navMass = document.querySelector('.mobile-nav-btn[data-mview="mass"] span:last-child');
+    if (navMass) navMass.textContent = massLabel;
+    if (p === 1 && document.getElementById("panel-mass")?.classList.contains("active")) switchTab("brief");
     const board = document.getElementById("periodBoard");
     board.style.display = p === 2 ? "none" : "block";
     document.getElementById("pbTitle").textContent = p === 1
