@@ -1517,6 +1517,19 @@
     .relation-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 10px; color: var(--ink-muted); font-family: var(--mono); }
     .relation-legend i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
 
+    /* 휴대폰 세로 → 가로 권장 안내 */
+    .rotate-card { max-width: 340px; text-align: center; }
+    .rotate-icon { width: 92px; height: 72px; display: block; margin: 2px auto 8px; }
+    .rotate-icon .ph { fill: var(--surface-soft); stroke: var(--ink); stroke-width: 2.5; }
+    .rotate-icon .ph-land { transform-origin: 46px 38px; animation: rotateHint 2.4s ease-in-out infinite; }
+    .rotate-icon .arr { fill: none; stroke: var(--accent, #cf3a2c); stroke-width: 2.5; stroke-linecap: round; }
+    @keyframes rotateHint { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+    .rotate-card h3 { margin: 0 0 6px; font-size: 16px; }
+    .rotate-card p { margin: 0 0 12px; font-size: 12.5px; line-height: 1.55; color: var(--ink-muted); }
+    .rotate-actions { display: grid; gap: 7px; }
+    .rotate-actions button { min-height: 42px; font-weight: 800; }
+    .rotate-never { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 11.5px; color: var(--ink-muted); }
+
     /* 교시별 판 */
     .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 7px; }
     .period-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; border: 1px solid var(--line); background: var(--surface); text-align: left; font-weight: 800; font-size: 12px; min-height: 40px; }
@@ -2037,6 +2050,22 @@
       <h3 id="infoTitle" style="margin:8px 0 6px;"></h3>
       <div id="infoBody" style="font-size:12.5px; margin-bottom:12px;"></div>
       <div id="infoActions" style="display:grid; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div id="rotateHintModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rotateHintTitle">
+    <div class="modal-card rotate-card">
+      <svg class="rotate-icon" viewBox="0 0 92 76" aria-hidden="true">
+        <g class="ph-land"><rect class="ph" x="31" y="8" width="30" height="58" rx="5"/><line x1="42" y1="59" x2="50" y2="59" stroke="#16181c" stroke-width="2.5" stroke-linecap="round"/></g>
+        <path class="arr" d="M72 20 a26 26 0 0 1 4 26"/><path class="arr" d="M70 44 l6 3 l3 -6"/>
+      </svg>
+      <h3 id="rotateHintTitle">가로 화면으로 돌려 주세요</h3>
+      <p>휴대폰을 가로로 두면 도면은 왼쪽에 크게, 도구·조건·제출은 오른쪽에 나뉘어 보여서 작도하기 훨씬 편합니다. 세로로도 계속할 수 있습니다.</p>
+      <div class="rotate-actions">
+        <button type="button" class="btn-submit" id="rotateHintLandBtn">가로로 돌리기</button>
+        <button type="button" id="rotateHintCloseBtn">세로로 계속하기</button>
+      </div>
+      <label class="rotate-never"><input type="checkbox" id="rotateHintNever" /> 다시 보지 않기</label>
     </div>
   </div>
 
@@ -7838,6 +7867,31 @@
     );
   });
 
+  // 휴대폰을 세로로 열면 가로 화면을 권하는 안내(방문당 한 번, '다시 보지 않기' 가능)
+  function initRotateHint() {
+    const modal = document.getElementById("rotateHintModal");
+    if (!modal || !isPhoneDevice() || storageGet("arch_mock_rotate_hint_off", false) === true) return;
+    let shown = false;
+    try { shown = sessionStorage.getItem("arch_mock_rotate_hint_shown") === "1"; } catch (_) {}
+    const isPortrait = () => window.innerHeight > window.innerWidth;
+    const close = () => {
+      modal.classList.remove("open");
+      if (document.getElementById("rotateHintNever").checked) storageSet("arch_mock_rotate_hint_off", true);
+    };
+    document.getElementById("rotateHintCloseBtn").addEventListener("click", close);
+    document.getElementById("rotateHintLandBtn").addEventListener("click", () => {
+      close();
+      applyOrientationMode("landscape"); lockPhoneOrientation("landscape"); handleViewportChange();
+    });
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+    const onTurn = () => setTimeout(() => { if (!isPortrait() && modal.classList.contains("open")) close(); }, 150);
+    window.addEventListener("resize", onTurn);
+    window.addEventListener("orientationchange", onTurn);
+    if (shown || !isPortrait()) return;
+    try { sessionStorage.setItem("arch_mock_rotate_hint_shown", "1"); } catch (_) {}
+    setTimeout(() => { if (isPortrait()) modal.classList.add("open"); }, 600);
+  }
+
   // 휴대폰: 전체화면 + 방향 고정 시도. 아이폰 등 미지원이면 직접 돌리도록 안내
   async function lockPhoneOrientation(mode) {
     try {
@@ -8329,6 +8383,7 @@
   initStageSelect();
   loadStage(0);
   setMobileView("plan");
+  initRotateHint();
   syncStickyOffset();
   resizeCanvas();
   draw3DMass();
