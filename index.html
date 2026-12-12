@@ -1466,6 +1466,17 @@
       body.mobile-nav-active[data-mobile-view="plan"] .toast { top: auto; bottom: 12px; }
       body.mobile-nav-active.menu-open .header-right { left: auto; width: min(420px, 70vw); top: 0; max-height: none; border-top: none; border-left: 2px solid var(--ink); }
     }
+    /* 휴대폰 가로: 교시 탭을 오른쪽 맨 위에. 1·3교시 판은 격자 배치 대신 세로로 스크롤 */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body.mobile-nav-active[data-mobile-view="plan"] .col-center > .card { grid-template-rows: auto auto auto auto 1fr; }
+      body.mobile-nav-active[data-mobile-view="plan"] #periodTabs { grid-column: 2; grid-row: 1; margin-bottom: 4px; }
+      body.mobile-nav-active[data-mobile-view="plan"] .mobile-status { grid-row: 2; }
+      body.mobile-nav-active[data-mobile-view="plan"] #relationChipBar { grid-row: 3; }
+      body.mobile-nav-active[data-mobile-view="plan"] .plan-tray { grid-row: 4 / 6; }
+      body.mobile-nav-active.period-board-active[data-mobile-view="plan"] .col-center > .card { display: block; overflow-y: auto; }
+      body.mobile-nav-active.period-board-active .pb-canvas { max-width: min(560px, calc(100dvh - 60px)); }
+    }
+    body.mobile-nav-active.period-board-active[data-mobile-view="plan"] { padding-bottom: calc(var(--mobile-nav-h) + 12px); }
     /* 실 관계 칩 · 다이어그램 */
     .relation-bar { margin-bottom: 7px; padding: 7px 8px; border: 1px solid var(--line); background: var(--surface); }
     .relation-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); margin-bottom: 5px; }
@@ -1486,6 +1497,84 @@
     .relation-diagram svg { width: 100%; max-width: 340px; display: block; margin: 0 auto; }
     .relation-legend { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; font-size: 10px; color: var(--ink-muted); font-family: var(--mono); }
     .relation-legend i { display: inline-block; width: 14px; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+
+    /* 교시별 판 */
+    .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 7px; }
+    .period-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 8px; border: 1px solid var(--line); background: var(--surface); text-align: left; font-weight: 800; font-size: 12px; min-height: 40px; }
+    .period-tab small { font-weight: 500; font-size: 10.5px; color: var(--ink-muted); }
+    .period-tab.active { border-color: var(--line-strong); box-shadow: inset 0 -3px 0 var(--accent, #cf3a2c); }
+    body.period-board-active .plan-only { display: none !important; }
+    .period-board { display: none; }
+    .pb-title { font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+    .pb-conditions { margin: 0 0 7px; padding: 7px 9px 7px 22px; font-size: 11.5px; line-height: 1.5; background: var(--surface-soft); border: 1px solid var(--line); }
+    .pb-conditions li { margin-bottom: 3px; }
+    .pb-note { color: var(--ink-muted); }
+    .pb-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .pb-tool { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; font-size: 11.5px; min-height: 32px; }
+    .pb-tool i { width: 12px; height: 12px; border: 1px solid #16181c; display: inline-block; }
+    .pb-tool.selected { border-color: var(--line-strong); background: #16181c; color: #fff; }
+    .pb-stats { font-size: 11.5px; margin-bottom: 6px; color: var(--ink-muted); }
+    .pb-stats b { color: var(--ink); }
+    .pb-canvas { width: 100%; max-width: 560px; margin: 0 auto; touch-action: none; }
+    .pb-svg { width: 100%; height: auto; display: block; user-select: none; }
+    .pb-cell { fill: #fbfaf7; stroke: #d2d0c8; stroke-width: 1; }
+    .pb-restricted { fill: url(#pbHatch); }
+    .pb-boundary { fill: none; stroke: #16181c; stroke-width: 2; stroke-dasharray: 10 4 2 4; }
+    .pb-road { fill: #e9e8e3; }
+    .pb-road-t { font-size: 11px; fill: #62656c; text-anchor: middle; }
+    .pb-tree { fill: #dcefe2; stroke: #2f7a4b; stroke-width: 2; }
+    .pb-pond { fill: #d7e8f5; stroke: #4c86b8; stroke-width: 1.5; }
+    .pb-label { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #fff; pointer-events: none; }
+    .pb-label-D, .pb-label-W { fill: #16181c; }
+    .pb-over { fill: #ffd2cc; text-decoration: underline; }
+    .pb-ruler { font-size: 10px; fill: #cf3a2c; text-anchor: end; font-weight: 700; }
+    .pb-bld { fill: #dfe7f2; stroke: #2f5c9b; stroke-width: 1; }
+    .pb-core { fill: #8b8f97; }
+    .pb-column-free { fill: none; stroke: #2f5c9b; stroke-width: 1; stroke-dasharray: 3 3; }
+    .pb-h { font-size: 9.5px; fill: #16181c; pointer-events: none; }
+    .pb-shaft { fill: #fff; stroke: #cf3a2c; stroke-width: 2; }
+    .pb-shaft-t { font-size: 8.5px; font-weight: 700; fill: #cf3a2c; text-anchor: middle; pointer-events: none; }
+    .pb-col { fill: #16181c; }
+    .pb-pt { fill: #9a9890; }
+    .pb-beam { stroke: #b08900; stroke-width: 3; }
+    .pb-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .pb-actions .btn-submit { flex: 1; }
+    .pb-section { margin-top: 8px; }
+    .pb-sec-ctrl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; font-size: 11px; margin-bottom: 6px; }
+    .pb-sel { display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
+    .pb-sel select { font-size: 12px; padding: 3px; border: 1px solid var(--line); }
+    .pb-sec-svg { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+    .sec-gl { stroke: #16181c; stroke-width: 2; }
+    .sec-floor { fill: #fbfaf7; stroke: #16181c; stroke-width: 1.5; }
+    .sec-plenum { fill: #f1efe8; }
+    .sec-ceil { stroke: #62656c; stroke-dasharray: 4 3; }
+    .sec-par { fill: #16181c; }
+    .sec-limit { stroke: #cf3a2c; stroke-width: 1.5; stroke-dasharray: 8 4; }
+    .sec-dim { stroke: #62656c; }
+    .sec-t { font-size: 10.5px; fill: #16181c; }
+    .sec-lim-t, .sec-bad { fill: #cf3a2c; font-weight: 700; }
+    /* 가채점표 항목 채점 결과 */
+    .exam-rubric { margin: 6px 0 8px; padding: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 11.5px; }
+    .rubric-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12.5px; }
+    .rubric-score { font-weight: 800; padding: 2px 7px; border: 1.5px solid currentColor; }
+    .rubric-score.pass { color: #cf3a2c; }
+    .rubric-score.fail { color: #16181c; }
+    .rubric-task { margin-bottom: 7px; }
+    .rubric-task-head { display: flex; justify-content: space-between; font-size: 12px; border-bottom: 1px solid var(--line-strong); padding-bottom: 2px; margin-bottom: 2px; }
+    .rubric-task-head em { font-style: normal; color: var(--ink-muted); font-size: 10.5px; }
+    .rubric-table { width: 100%; border-collapse: collapse; }
+    .rubric-table td { border-bottom: 1px solid var(--line); padding: 3px 3px; vertical-align: top; }
+    .rubric-table tr.ungraded td { color: var(--ink-muted); }
+    .rb-name { width: 28%; font-weight: 700; }
+    .rb-name small { display: block; font-weight: 500; color: var(--ink-muted); }
+    .rb-lv { width: 14%; white-space: nowrap; }
+    .rb-pts { width: 9%; text-align: right; font-family: 'IBM Plex Mono', monospace; }
+    .rb-why { color: var(--ink-muted); font-size: 10.5px; }
+    .lv-a, .lv-b, .lv-c, .lv-d, .lv-x { font-weight: 800; padding: 0 4px; }
+    .lv-a { color: #166534; } .lv-b { color: #92400e; } .lv-c { color: #b45309; } .lv-d { color: #991b1b; }
+    .lv-x { font-weight: 500; font-size: 10px; }
+    .rubric-notes { color: #991b1b; font-size: 11px; margin-top: 3px; }
+    .rubric-legend { margin: 4px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-muted); }
   </style>
 </head>
 <body>
@@ -1596,6 +1685,7 @@
           </div>
           <div id="revealedTypologyBox" style="display:none; margin-bottom:8px; padding:7px 9px; border-radius:8px; background:#eef2ff; border:1px solid #c7d2fe; font-size:11.5px; color:#1e3a8a; font-weight:700;"></div>
           <div id="praiseBadges"></div>
+          <div id="examRubric" class="exam-rubric" style="display:none;"></div>
           <div id="relationDiagram" class="relation-diagram"></div>
           <ul id="feedbackList" class="feedback-list" style="margin-top:6px;"></ul>
         </div>
@@ -1617,14 +1707,14 @@
       <!-- 점수 및 1·2·3교시 세부 채점 카드 -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span id="scorePill" class="pill">종합 점수 <strong id="currentScore">0%</strong></span>
+          <span id="scorePill" class="pill">이번 교시 <strong id="currentScore">0%</strong></span>
           <span style="font-size:11.5px;">제출 시도: <strong id="attemptCount">0</strong>회</span>
         </div>
         <div id="scoreBreakdown" style="display:none; flex-direction:column; gap:5px; margin-top:8px; font-size:11.5px;">
-          <div>1교시 법규·현장: <strong id="scoreSession1">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession1" style="height:100%; width:0; background:#366ca8; border-radius:4px;"></div></div></div>
-          <div>2교시 배치·동선: <strong id="scoreSession2">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession2" style="height:100%; width:0; background:#eb9e38; border-radius:4px;"></div></div></div>
-          <div>3교시 매스·단면: <strong id="scoreSession3">0 / 30</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession3" style="height:100%; width:0; background:#1f7a56; border-radius:4px;"></div></div></div>
-          <div>보너스(시간·힌트): <strong id="scoreBonus">0 / 10</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barBonus" style="height:100%; width:0; background:#7c3aed; border-radius:4px;"></div></div></div>
+          <div>1교시 대지계획: <strong id="scoreSession1">미응시</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession1" style="height:100%; width:0; background:#366ca8; border-radius:4px;"></div></div></div>
+          <div>2교시 건축설계1(평면): <strong id="scoreSession2">미응시</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession2" style="height:100%; width:0; background:#eb9e38; border-radius:4px;"></div></div></div>
+          <div>3교시 건축설계2(단면·구조): <strong id="scoreSession3">미응시</strong> <div style="height:5px; background:#eee; border-radius:4px; margin-top:2px;"><div id="barSession3" style="height:100%; width:0; background:#1f7a56; border-radius:4px;"></div></div></div>
+          <div style="color:var(--ink-muted);">교시마다 100점 만점, 60점 이상이면 그 교시 합격 [공식] · <span id="practiceLog"></span></div>
         </div>
       </div>
     </section>
@@ -1632,7 +1722,7 @@
     <!-- 중앙 컬럼: 8x8 건축 배치 제도판 -->
     <section class="col-center">
       <div class="card">
-        <button type="button" id="mobileStatus" class="mobile-status" aria-label="면적·동선·관계 현황"></button>
+        <button type="button" id="mobileStatus" class="mobile-status plan-only" aria-label="면적·동선·관계 현황"></button>
         <div id="quickBriefCard" class="quick-brief-card collapsed">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">
             <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:1px 5px; min-height:26px; font-weight:800;">
@@ -1647,7 +1737,25 @@
           <div id="quickBriefBody" class="quick-brief-body" style="font-size:11.5px; margin-top:4px;"></div>
         </div>
 
-        <div class="stat-strip">
+        <div id="periodTabs" class="period-tabs" role="tablist" aria-label="교시 선택">
+          <button type="button" class="period-tab" data-period="1">1교시 대지계획<small>배치·주차·사선</small></button>
+          <button type="button" class="period-tab active" data-period="2">2교시 건축설계1<small>평면설계</small></button>
+          <button type="button" class="period-tab" data-period="3">3교시 건축설계2<small>단면·설비·구조</small></button>
+        </div>
+        <div id="periodBoard" class="period-board">
+          <div id="pbTitle" class="pb-title"></div>
+          <ul id="pbConditions" class="pb-conditions"></ul>
+          <div id="pbTools" class="pb-tools"></div>
+          <div id="pbStats" class="pb-stats"></div>
+          <div id="pbCanvas" class="pb-canvas"></div>
+          <div id="pbSection" class="pb-section"></div>
+          <div class="pb-actions">
+            <button type="button" class="btn-submit" id="pbSubmitBtn">이 교시 제출·채점</button>
+            <button type="button" id="pbResetBtn">이 판 초기화</button>
+          </div>
+        </div>
+
+        <div class="stat-strip plan-only">
           <div class="stat-box">
             <span>건축면적(조경제외)</span>
             <strong id="statFootprint">0</strong>/<span id="statMaxFootprint">18</span>칸
@@ -1666,15 +1774,15 @@
           </div>
         </div>
 
-        <div class="area-gauge-wrap">
+        <div class="area-gauge-wrap plan-only">
           <div id="areaGaugeFill" class="area-gauge-fill"></div>
         </div>
 
-        <div id="floorConditionBar" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; font-size:10.5px; padding:6px 7px; border-radius:9px; background:var(--surface-soft); border:1px solid var(--line);"></div>
+        <div id="floorConditionBar" class="plan-only" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:7px; font-size:10.5px; padding:6px 7px; border-radius:9px; background:var(--surface-soft); border:1px solid var(--line);"></div>
 
-        <div id="relationChipBar" class="relation-bar" style="display:none;"></div>
+        <div id="relationChipBar" class="relation-bar plan-only" style="display:none;"></div>
 
-        <div class="grid-stage-shell">
+        <div class="grid-stage-shell plan-only">
           <!-- 층 탭: 보는 층(layer-btn)과 칠하는 층(height-btn)을 한 버튼으로 -->
           <div class="floor-tabs" id="floorTabs" aria-label="계획 층 선택">
             <button type="button" class="floor-tab layer-btn active" data-layer="all">전체<small>적층 보기</small></button>
@@ -1698,7 +1806,7 @@
           </div>
         </div>
 
-        <div id="planTray" class="plan-tray">
+        <div id="planTray" class="plan-tray plan-only">
         <div class="tray-head"><span id="trayHeadText">실 선택</span><button type="button" id="trayPeekBtn" class="tray-peek">엿보기 (-3)</button></div>
         <div id="trayChips" class="tray-chips"></div>
         <div class="plan-actions">
@@ -2392,7 +2500,8 @@
       ...options.filter(o => (wrongFloor.get(o.id) || []).length).map(o => `층별 배치 오류: ${o.name}은(는) ${o.floor}층 프로그램이나 다른 층에 배치됨`),
       ...relationDetails.filter(r => !r.ok).map(r => `${r.label}: ${!r.hasBoth ? "두 실 모두 배치 필요" : r.type === "adjacent" ? (r.crossFloor ? "층이 달라 위아래로 겹치게 배치 필요" : "같은 층에서 인접 배치 필요") : (r.crossFloor ? "위아래로 겹치지 않게 배치 필요" : "같은 층에서 직접 맞닿지 않도록 분리 필요")}`)
     ];
-    return { areaScore, relationScore, score: areaScore + relationScore, areaDetails, relationDetails, diagnostics };
+    const wrongFloorNames = options.filter(o => (wrongFloor.get(o.id) || []).length).map(o => o.name);
+    return { areaScore, relationScore, score: areaScore + relationScore, areaDetails, relationDetails, diagnostics, wrongFloorNames };
   }
 
   function createEmptyGrid() {
@@ -2500,7 +2609,8 @@
   }
 
   function getPassThreshold() {
-    return trackMode === "nonmajor" ? 70 : 80;
+    // 실제 시험: 과목(교시)마다 100점 만점에 60점 이상 합격 [공식]
+    return 60;
   }
 
   function updatePassTargetUI() {
@@ -2512,6 +2622,7 @@
   function formatHintByMode(txt) {
     // 지문 데이터에 남은 그림문자 제거(도면 기호는 그리드에서 따로 그림)
     txt = String(txt || "").replace(/\s?[🌳💧]\s?/gu, "").replace(/\(\)/g, "");
+    txt = txt.replace(/\[([123])교시(?:[·\s]([^\]]*))?\]/g, (m, n, rest) => `[${rest || { 1: "대지 조건", 2: "평면 계획", 3: "층수·코어" }[n]}]`);
     if (trackMode !== "nonmajor") return txt;
     return txt
       .replace(/건폐 상한|건축면적/g, "건물 바닥면적")
@@ -2921,7 +3032,7 @@
   let stageSnapshots = storageGet("arch_mock_snapshots", {});
 
   function getWeakAreaLabel(areaKey) {
-    const mapMajor = { law: "1교시 법규·건폐", flow: "2교시 배치·동선", section: "3교시 층별·코어·단면" };
+    const mapMajor = { law: "대지·현황 조건", flow: "동선·기능 연계", section: "층별 계획·코어" };
     const mapNonMajor = { law: "땅 조건·면적", flow: "배치·동선", section: "층 높이·코어" };
     return (trackMode === "nonmajor" ? mapNonMajor : mapMajor)[areaKey] || areaKey;
   }
@@ -3760,15 +3871,14 @@
     if (!bodyEl || !checksEl) return;
 
     const labels = trackMode === "nonmajor"
-      ? ["1교시 땅조건", "2교시 배치·동선", "3교시 층높이·코어"]
-      : ["1교시 법규", "2교시 배치·동선", "3교시 코어·단면"];
+      ? ["1교시 대지", "2교시 평면", "3교시 단면·구조"]
+      : ["1교시 대지계획", "2교시 평면설계", "3교시 단면·구조"];
 
     checksEl.innerHTML = labels.map((lbl, i) => {
       let cls = "q-chip";
-      if (lastHintChecks && typeof lastHintChecks[i] === "boolean") {
-        cls += lastHintChecks[i] ? " ok" : " fail";
-      }
-      return `<span class="${cls}">${lbl}</span>`;
+      const best = periodBestFor(st.id, i + 1);
+      if (best != null) cls += best >= 60 ? " ok" : " fail";
+      return `<span class="${cls}">${lbl}${best != null ? ` ${best}` : ""}</span>`;
     }).join("");
 
     const briefHints = trackMode === "major" ? getMajorBriefHints(st) : st.baseHints;
@@ -3992,15 +4102,18 @@
   }
   function totalStars() {
     const validIds = new Set(STAGES.map((stage) => stage.id));
-    return Object.entries(bestScores).reduce((sum, [id, score]) =>
-      sum + (validIds.has(id) ? starsFor(score) : 0), 0);
+    const ids = new Set([...Object.keys(bestScores), ...Object.keys(examBestStore())]);
+    return [...ids].map((id) => [id]).reduce((sum, [id]) =>
+      sum + (validIds.has(id) ? stageStars(id) : 0), 0);
   }
   function avgBestScore() {
     const passLine = getPassThreshold();
     const validIds = new Set(STAGES.map((stage) => stage.id));
-    const vals = Object.entries(bestScores)
-      .filter(([id, value]) => validIds.has(id) && value >= passLine)
-      .map(([, value]) => value);
+    const vals = [];
+    validIds.forEach((id) => [1, 2, 3].forEach((p) => {
+      const v = periodBestFor(id, p);
+      if (v != null && v >= passLine) vals.push(v);
+    }));
     if (vals.length === 0) return 0;
     return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
   }
@@ -4284,7 +4397,7 @@
     STAGES.forEach((st, idx) => {
       const opt = document.createElement("option");
       opt.value = idx;
-      const stars = starsFor(bestScores[st.id]);
+      const stars = stageStars(st.id);
       const isCleared = stars > 0;
       opt.textContent = getDisplayTitle(st, idx, isCleared) + (stars ? " " + "★".repeat(stars) : "");
       stageSelect.appendChild(opt);
@@ -4300,7 +4413,7 @@
 
   function refreshStageHeaderLabels() {
     const st = STAGES[currentStageIdx];
-    const isCleared = starsFor(bestScores[st.id]) > 0 || stageSolved;
+    const isCleared = stageStars(st.id) > 0 || stageSolved;
     typologyPillEl.textContent = getDisplayTypology(st, isCleared);
     typologyPillEl.className = isCleared ? "pill cleared" : "pill blind-badge";
     clientNameEl.textContent = st.client;
@@ -4348,6 +4461,7 @@
     scorePillEl.classList.remove("cleared");
     attemptCountEl.textContent = "0";
     document.getElementById("scoreBreakdown").style.display = "none";
+    resetPeriodBoards();
 
     renderSiteFeatureBar();
     renderReviewMemoAndSnapshots();
@@ -4369,8 +4483,8 @@
   function updateClearedBadge() {
     const st = STAGES[currentStageIdx];
     const passLine = getPassThreshold();
-    const best = bestScores[st.id];
-    stageClearedBadgeEl.textContent = best >= passLine ? `최고 ${best}% (합격)` : best ? `최고 ${best}%` : `합격선 ${passLine}%`;
+    const stars = stageStars(st.id);
+    stageClearedBadgeEl.textContent = stars ? `합격 교시 ${stars}/3` : `교시별 합격선 ${passLine}점`;
   }
 
   function buildGridDOM() {
@@ -4788,7 +4902,7 @@
     hintListEl.innerHTML = "";
     const labels = trackMode === "nonmajor"
       ? ["땅 조건·보존구역", "배치·동선·마당", "층 높이·수직코어 구성"]
-      : ["1교시 · 법규·대지 조건", "2교시 · 공간구성·동선", "3교시 · 층별 계획·단면"];
+      : ["대지·현황 조건", "공간구성·동선", "층별 계획·코어"];
     const visibleHints = trackMode === "major" ? getMajorBriefHints(st) : st.baseHints;
     visibleHints.forEach((txt, i) => {
       const li = document.createElement("li");
@@ -4826,7 +4940,7 @@
         statusBadge = `<span class="check-pill ${fr.passed ? "ok" : "fail"}">${fr.passed ? "✓ 충족" : "✕ 미충족"}</span>`;
         li.classList.add(fr.passed ? "ok" : "fail");
       }
-      li.innerHTML = `<div class="hint-top"><span class="hint-badge">3교시 · ${fr.floor}F 개별 조건</span>${statusBadge}</div><div>${formatHintByMode(fr.text.replace(/^\dF 조건:\s*/, ""))}</div>`;
+      li.innerHTML = `<div class="hint-top"><span class="hint-badge">${fr.floor}F 개별 조건</span>${statusBadge}</div><div>${formatHintByMode(fr.text.replace(/^\dF 조건:\s*/, ""))}</div>`;
       hintListEl.appendChild(li);
     });
     if (trackMode === "nonmajor") for (let i = 0; i < unlockedExtraHints; i++) {
@@ -5099,42 +5213,40 @@
     renderFloorConditionBar(floorEval.results);
     const session3Score = Math.max(0, Math.min(30, Math.round(floorEval.score + heightScore * 0.7 + bestIoU * 5 + ruleScore * 0.5 - corePenalty)));
 
-    const timePenalty = (stageTimeLimit > 0 && remainingSeconds < 0) ? Math.min(3, Math.ceil(Math.abs(remainingSeconds) / 60)) : 0;
-    const bonusTotal = Math.max(0, Math.round(10 - unlockedExtraHints * 2.5 - Math.max(0, attempts - 1) * 1 - (peekUsed ? 3 : 0) - timePenalty));
-    const finalScore = Math.min(100, session1Score + session2Score + session3Score + bonusTotal);
+    const examRes = gradePlanSession({
+      st, ruleScore, floorEval, lawViolations, natureViolations, overFp, bestIoU,
+      zoneFit: (zonePresenceScore + centroidScore) / 23, heightScore,
+      majorEval: majorProgramEval, zoneReport, activeZones: activeTargetZones.length,
+      access, coreLinkPts, coreCheck, pBuild, tBuild
+    });
+    const examItems = examRes.tasks[0].items;
+    const lvOf = (i) => examItems[i].level;
+    const finalScore = examRes.score;
+    lastExamResult[2] = examRes;
+    recordPeriodBest(st, 2, finalScore);
+    renderExamRubric(examRes);
 
     lastHintChecks = [
-      session1Score >= 21 && lawViolations === 0 && natureViolations === 0 && overFp === 0,
-      session2Score >= 21 && access.ratio === 1,
-      session3Score >= 21 && corePenalty === 0
+      lvOf(0) === "상" && lawViolations === 0 && natureViolations === 0 && overFp === 0,
+      (lvOf(3) === "상" || lvOf(3) === "중") && access.ratio === 1,
+      lvOf(4) === "상"
     ];
     renderHints();
     renderRelationChips();
     renderRelationDiagram(true);
 
     animateCount(currentScoreEl, finalScore);
-    document.getElementById("scoreBreakdown").style.display = "flex";
-    document.getElementById("scoreSession1").textContent = `${session1Score} / 30`;
-    document.getElementById("scoreSession2").textContent = `${session2Score} / 30`;
-    document.getElementById("scoreSession3").textContent = `${session3Score} / 30`;
-    document.getElementById("scoreBonus").textContent = `${bonusTotal} / 10`;
-    requestAnimationFrame(() => {
-      document.getElementById("barSession1").style.width = `${(session1Score / 30) * 100}%`;
-      document.getElementById("barSession2").style.width = `${(session2Score / 30) * 100}%`;
-      document.getElementById("barSession3").style.width = `${(session3Score / 30) * 100}%`;
-      document.getElementById("barBonus").style.width = `${(bonusTotal / 10) * 100}%`;
-    });
+    updatePeriodScoreCard();
+    const practiceEl = document.getElementById("practiceLog");
+    if (practiceEl) practiceEl.textContent = `연습 기록: 추가 지문 ${unlockedExtraHints}회 · 엿보기 ${peekUsed ? "사용" : "없음"} (점수에는 넣지 않음)`;
 
-    const praises = [];
-    if (session1Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 땅·보존 조건 양호" : "✓ 1교시 법규·현장 충족");
-    if (session2Score >= 22) praises.push(trackMode === "nonmajor" ? "✓ 배치·동선 양호" : "✓ 2교시 배치·동선 양호");
-    if (session3Score >= 22 && corePenalty === 0) praises.push(trackMode === "nonmajor" ? "✓ 층 높이·수직코어 양호" : "✓ 3교시 수직코어·단면 충족");
+    const praises = examItems.filter((it) => it.level === "상").map((it) => `✓ ${it.name}`);
     praiseBadgesEl.innerHTML = praises.map((p) => `<span class="praise-badge">${p}</span>`).join("");
 
     const feedbackEl = document.getElementById("feedbackList");
     const revealedBox = document.getElementById("revealedTypologyBox");
 
-    if (finalScore >= passLine && corePenalty === 0) {
+    if (examRes.passed) {
       stageSolved = true;
       winStreak += 1;
       storageSet("arch_mock_win_streak", winStreak);
@@ -5152,8 +5264,8 @@
         revealedBox.style.display = "block";
         revealedBox.textContent = `출제 유형: ${st.typology}`;
       }
-      const stars = starsFor(finalScore);
-      clientCommentEl.textContent = `${trackMode === "nonmajor" ? "비전공자" : "전공자 실별 프로그램·관계 검토 포함"} 합격 기준(${passLine}%)을 통과했습니다! ${"★".repeat(stars)} (종합 ${finalScore}%)`;
+      const stars = stageStars(st.id);
+      clientCommentEl.textContent = `2교시 건축설계1 ${finalScore}점으로 합격선(${passLine}점)을 넘었습니다. ${"★".repeat(stars)} 1교시·3교시 판도 같은 대지로 풀어 보세요.`;
       if (!bestScores[st.id] || finalScore > bestScores[st.id]) {
         const prevRank = rankFor(totalStars());
         bestScores[st.id] = finalScore;
@@ -5167,7 +5279,7 @@
       // 도면 위 날인을 먼저 보여준 뒤 결과 모달을 띄움
       setTimeout(() => {
         launchConfetti();
-        openContractModal(st, finalScore, session1Score, session2Score, session3Score);
+        openContractModal(st, finalScore);
       }, 750);
     } else {
       winStreak = 0;
@@ -5176,13 +5288,13 @@
       weaknessStats[st.ruleType] = (weaknessStats[st.ruleType] || 0) + 1;
       storageSet("arch_mock_weakness", weaknessStats);
 
-      if (session1Score < 21 || lawViolations > 0 || natureViolations > 0 || overFp > 0) {
+      if (lvOf(0) !== "상" || lawViolations > 0 || natureViolations > 0 || overFp > 0) {
         areaWeakness.law = (areaWeakness.law || 0) + 1;
       }
-      if (session2Score < 21 || access.ratio < 1 || (st.ruleType === "separation" && !subSeparatedFromEntry)) {
+      if (lvOf(3) !== "상" || access.ratio < 1 || (st.ruleType === "separation" && !subSeparatedFromEntry)) {
         areaWeakness.flow = (areaWeakness.flow || 0) + 1;
       }
-      if (session3Score < 21 || corePenalty > 0) {
+      if (lvOf(4) !== "상" || corePenalty > 0) {
         areaWeakness.section = (areaWeakness.section || 0) + 1;
       }
       storageSet("arch_mock_area_weakness", areaWeakness);
@@ -5199,9 +5311,9 @@
 
       clientCommentEl.textContent = trust > 0
         ? (corePenalty > 0
-          ? `종합 ${finalScore}% — 2층 이상 건물에 필수적인 '3. 서브/코어(1F~최고층 수직관통)' 조건이 미충족되었습니다. (남은 검토 ${trust}회)`
-          : `종합 ${finalScore}% (합격선 ${passLine}%). 아래 검토 의견을 반영해 보완해 보세요. (남은 검토 ${trust}회)`)
-        : `종합 ${finalScore}%… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
+          ? `2교시 ${finalScore}점(과락) — 2층 이상 건물은 '3. 서브/코어'가 1F~최고층까지 이어져야 직통계단이 됩니다. 이 항목이 0점 처리되었습니다. (남은 검토 ${trust}회)`
+          : `2교시 ${finalScore}점(합격선 ${passLine}점). 채점표의 '중·하·누락' 항목부터 보완해 보세요. (남은 검토 ${trust}회)`)
+        : `2교시 ${finalScore}점… 신뢰도를 모두 소진해 해당 과제를 처음부터 다시 설계합니다.`;
 
       const tips = buildExamFeedback(st, lawViolations, natureViolations, pBuild, maxFp, zoneReport, tBuild, pAvgH, tAvgH, access, entryConnectedToSub, subSeparatedFromEntry, coreCheck);
       feedbackEl.innerHTML = tips.map((t) => `<li class="feedback-item">${t}</li>`).join("");
@@ -5226,14 +5338,794 @@
 
     saveNote(st, {
       score: finalScore,
-      sessions: [session1Score, session2Score, session3Score, bonusTotal],
+      sessions: [periodBestFor(st.id, 1), finalScore, periodBestFor(st.id, 3)],
       passed: stageSolved,
-      tips: stageSolved ? praises : [...document.querySelectorAll("#feedbackList .feedback-item")].map((li) => li.textContent)
+      tips: [...examTipsFrom(examRes), ...(stageSolved ? [] : [...document.querySelectorAll("#feedbackList .feedback-item")].map((li) => li.textContent))]
     });
 
     if (isPortraitMobileMode()) setMobileView("client");
     else switchTab("client");
   }
+
+  // ===== 실제 시험 구조: 교시별 판 · 가채점표 항목 채점 =====
+  // 항목 이름·배점은 가채점표 문서(스터디 앱 가채점 탭과 같은 표)를 그대로 씀.
+  // [공식] 과목당 100점 만점, 60점 이상 합격. 나머지(교시 안의 60/40 나눔, 항목 배점, 상중하 비율, 감점 규칙)는 [추정].
+  // 태그: law=법규, room=실·시설 구성, flow=동선·피난, struct=구조
+  const EXAM_PASS = 60;
+  const EXAM_TASKS = {
+    1: [{ n: "배치계획", max: 60, items: [["조닝·시설 배치", 18, "room"], ["이격·법규", 10, "law"], ["동선", 14, ""], ["지형·레벨", 10, ""], ["도면작성요령", 8, ""]] },
+        { n: "대지분석·대지주차", max: 40, items: [["법규 제한 적용", 12, "law"], ["건축가능영역·규모", 10, ""], ["주차계획", 10, ""], ["표현", 8, ""]] }],
+    2: [{ n: "평면설계", max: 100, items: [["주제·현황 조건 해석", 15, "law"], ["매스·조닝", 20, ""], ["실 구성", 20, "room"], ["동선·기능 연계", 20, ""], ["구조·코어·피난", 15, "flow struct"], ["도면작성요령", 10, ""]] }],
+    3: [{ n: "단면설계·설비계획", max: 60, items: [["단면 구성", 14, ""], ["구조체·기초·지붕", 12, "struct"], ["계단·수직요소", 8, "flow"], ["부분단면 상세", 8, ""], ["설비 통합", 12, ""], ["도면작성요령", 6, ""]] },
+        { n: "구조계획", max: 40, items: [["구조 모듈 계획", 9, ""], ["부재 배치", 22, "struct"], ["도면작성요령·가독성", 9, ""]] }]
+  };
+  const EXAM_FAULT_INFO = {
+    inc: { label: "미완성", effect: "과제 상한 40%", periods: [1, 2, 3], paste: "미완성" },
+    wrong: { label: "다른 과제 수행", effect: "과제 상한 30%", periods: [1, 2, 3], paste: "다른 과제" },
+    viol: { label: "건축선·제한선 침범", effect: "법규 항목 0점", periods: [1, 2], paste: "건축선 침범" },
+    miss: { label: "요구 실·시설 누락", effect: "건당 실 구성 1/3 감점", periods: [1, 2], paste: "실누락" },
+    stair: { label: "직통계단 위반", effect: "동선·피난 항목 0점", periods: [2, 3], paste: "직통계단" },
+    struct: { label: "구조 불성립", effect: "구조 항목 절반", periods: [2, 3], paste: "구조 불성립" }
+  };
+  const EXAM_LEVEL_VALUE = { "상": 1, "중": 0.6, "하": 0.3, "누락": 0 };
+  const PERIOD_INFO = {
+    1: { name: "1교시 대지계획", short: "대지계획", tag: "배치·주차·사선" },
+    2: { name: "2교시 건축설계1", short: "평면설계", tag: "평면설계" },
+    3: { name: "3교시 건축설계2", short: "단면·구조", tag: "단면·설비·구조" }
+  };
+  let currentPeriod = 2;
+  // 다른 초기화 코드가 이 줄보다 먼저 부를 수 있어 처음 쓸 때 읽음
+  var examBestCache = null;
+  function examBestStore() { if (!examBestCache) examBestCache = storageGet("arch_mock_exam_best", {}) || {}; return examBestCache; }
+  const lastExamResult = { 1: null, 2: null, 3: null };
+
+  // 게임 판 데이터로 낸 비율(0~1)을 상·중·하·누락으로 [게임 판단]
+  function examLevelFor(r) {
+    if (r == null) return null;
+    return r >= 0.85 ? "상" : r >= 0.55 ? "중" : r >= 0.25 ? "하" : "누락";
+  }
+  const r1x = (v) => Math.round(v * 10) / 10;
+
+  // 스터디 앱 가채점 탭과 같은 계산: 판정 → 감점 → 상한. '게임 미채점'(null) 항목은 빼고 계산
+  function examTaskCalc(period, ti, ratios, faults, whys) {
+    const d = EXAM_TASKS[period][ti];
+    const f = { inc: false, wrong: false, viol: false, miss: 0, stair: false, struct: false, ...faults };
+    const allowed = (k) => EXAM_FAULT_INFO[k].periods.includes(period);
+    const notes = [];
+    const items = d.items.map(([name, full, tags], i) => {
+      const level = examLevelFor(ratios[i]);
+      return { name, full, tags: tags.split(" ").filter(Boolean), level, pts: level ? full * EXAM_LEVEL_VALUE[level] : 0, why: whys[i] || "" };
+    });
+    items.forEach((it) => {
+      if (!it.level) return;
+      const has = (t) => it.tags.includes(t);
+      if (has("law") && f.viol && allowed("viol")) { if (it.pts) notes.push(`${it.name} 0점(건축선·제한선 침범)`); it.pts = 0; }
+      if (has("room") && f.miss > 0 && allowed("miss")) { const c = Math.min(it.pts, it.full / 3 * f.miss); if (c) notes.push(`${it.name} −${r1x(c)}점(누락 ${f.miss}건)`); it.pts -= c; }
+      if (has("flow") && f.stair && allowed("stair")) { if (it.pts) notes.push(`${it.name} 0점(직통계단)`); it.pts = 0; }
+      if (has("struct") && f.struct && allowed("struct")) { const c = it.pts / 2; if (c) notes.push(`${it.name} 절반(구조 불성립)`); it.pts -= c; }
+    });
+    const judgedMax = items.reduce((s, it) => s + (it.level ? it.full : 0), 0);
+    let pts = items.reduce((s, it) => s + it.pts, 0);
+    if (f.inc && allowed("inc") && pts > judgedMax * 0.4) { notes.push("미완성 → 상한 40%"); pts = judgedMax * 0.4; }
+    if (f.wrong && allowed("wrong") && pts > judgedMax * 0.3) { notes.push("다른 과제 수행 → 상한 30%"); pts = judgedMax * 0.3; }
+    const faultKeys = Object.keys(EXAM_FAULT_INFO).filter((k) => allowed(k) && (k === "miss" ? f.miss > 0 : f[k]));
+    return { name: d.n, max: d.max, judgedMax, pts: r1x(pts), items, notes, faults: f, faultKeys };
+  }
+
+  function examPeriodCalc(period, tasks) {
+    const pts = tasks.reduce((s, t) => s + t.pts, 0);
+    const judgedMax = tasks.reduce((s, t) => s + t.judgedMax, 0);
+    const score = judgedMax ? Math.round(pts / judgedMax * 100) : 0;
+    return { period, tasks, pts: r1x(pts), judgedMax, score, passed: score >= EXAM_PASS };
+  }
+
+  function periodBestFor(id, p) {
+    const rec = examBestStore()[id] || {};
+    if (rec[p] != null) return rec[p];
+    if (p === 2 && bestScores[id] != null) return bestScores[id];
+    return null;
+  }
+  // 별 = 합격한 교시 수(최대 3)
+  function stageStars(id) {
+    return [1, 2, 3].filter((p) => (periodBestFor(id, p) || 0) >= 60).length;
+  }
+  function recordPeriodBest(st, p, score) {
+    const store = examBestStore();
+    const rec = store[st.id] || {};
+    const improved = rec[p] == null || score > rec[p];
+    if (improved) {
+      rec[p] = score;
+      store[st.id] = rec;
+      storageSet("arch_mock_exam_best", store);
+    }
+    return improved;
+  }
+
+  function renderExamRubric(res) {
+    const box = document.getElementById("examRubric");
+    if (!box) return;
+    const lvCls = { "상": "lv-a", "중": "lv-b", "하": "lv-c", "누락": "lv-d" };
+    const taskHtml = res.tasks.map((t) => `
+      <div class="rubric-task">
+        <div class="rubric-task-head"><b>${escapeHtml(t.name)}</b><span>${t.pts} / ${t.judgedMax}${t.judgedMax < t.max ? ` <em>(배점 ${t.max} 중 채점 ${t.judgedMax})</em>` : ""}</span></div>
+        <table class="rubric-table"><tbody>
+          ${t.items.map((it) => `<tr class="${it.level ? "" : "ungraded"}">
+            <td class="rb-name">${escapeHtml(it.name)}<small>${it.full}점</small></td>
+            <td class="rb-lv">${it.level ? `<span class="${lvCls[it.level]}">${it.level}</span>` : `<span class="lv-x">게임 미채점</span>`}</td>
+            <td class="rb-pts">${it.level ? r1x(it.pts) : "–"}</td>
+            <td class="rb-why">${escapeHtml(it.why)}</td>
+          </tr>`).join("")}
+        </tbody></table>
+        ${t.notes.length ? `<div class="rubric-notes">감점: ${t.notes.map(escapeHtml).join(" · ")}</div>` : ""}
+      </div>`).join("");
+    box.innerHTML = `
+      <div class="rubric-head">
+        <b>${PERIOD_INFO[res.period].name}</b>
+        <span class="rubric-score ${res.passed ? "pass" : "fail"}">${res.score}점 · ${res.passed ? "합격" : "과락"}</span>
+      </div>
+      ${taskHtml}
+      <p class="rubric-legend"><b>[공식]</b> 과목당 100점 만점, 60점 이상이면 그 과목 합격(건축사법 시행령 제11조). <b>[추정]</b> 교시 안의 과제 배점, 항목 배점, 상·중·하 반영 비율(100·60·30·0%), 감점 규칙은 가채점표 문서 기준이며 공개된 공식 채점표는 없습니다. 판정은 게임이 판의 배치를 보고 자동으로 매긴 것입니다. '게임 미채점' 항목은 빼고 남은 배점을 100점으로 환산했습니다.</p>`;
+    box.style.display = "block";
+  }
+
+  function examTipsFrom(res) {
+    const tips = [];
+    res.tasks.forEach((t) => t.items.forEach((it) => {
+      if (it.level && it.level !== "상") tips.push(`[${t.name} · ${it.name} ${it.level}] ${it.why}`);
+    }));
+    res.tasks.forEach((t) => t.notes.forEach((n) => tips.push(`[${t.name} 감점] ${n}`)));
+    return tips;
+  }
+
+  function updatePeriodScoreCard() {
+    const st = STAGES[currentStageIdx];
+    if (!st) return;
+    [1, 2, 3].forEach((p) => {
+      const last = lastExamResult[p];
+      const best = periodBestFor(st.id, p);
+      const el = document.getElementById(`scoreSession${p}`);
+      const bar = document.getElementById(`barSession${p}`);
+      if (!el || !bar) return;
+      const shown = last ? last.score : best;
+      el.textContent = shown == null ? "미응시" : `${shown} / 100${shown >= EXAM_PASS ? " 합격" : " 과락"}`;
+      el.style.color = shown == null ? "var(--ink-muted)" : shown >= EXAM_PASS ? "#166534" : "#991b1b";
+      requestAnimationFrame(() => { bar.style.width = `${shown || 0}%`; });
+    });
+    const tab = (p) => document.querySelector(`#periodTabs [data-period="${p}"] small`);
+    [1, 2, 3].forEach((p) => {
+      const b = periodBestFor(st.id, p);
+      const t = tab(p);
+      if (t) t.textContent = b == null ? PERIOD_INFO[p].tag : `최고 ${b}점${b >= EXAM_PASS ? " ✓" : ""}`;
+    });
+    document.getElementById("scoreBreakdown").style.display = "flex";
+  }
+
+  // ----- 판 공통: 대지 SVG -----
+  const PB_CELL = 56, PB_PAD = 22, PB_SIZE = PB_CELL * GRID_SIZE + PB_PAD * 2;
+  const pbX = (x) => PB_PAD + x * PB_CELL, pbY = (y) => PB_PAD + y * PB_CELL;
+  const pbKey = (y, x) => `${y},${x}`;
+  const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const inGrid = (y, x) => y >= 0 && y < GRID_SIZE && x >= 0 && x < GRID_SIZE;
+
+  function siteLayerSvg(st, opts = {}) {
+    const restricted = getStageRestrictedSet(st), trees = getStageTreeSet(st), ponds = getStagePondSet(st);
+    let s = `<defs><pattern id="pbHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fbe9e6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#e7a49a" stroke-width="2"/></pattern></defs>`;
+    const road = (dir) => {
+      const w = PB_PAD - 4;
+      if (dir === "N") return `<rect x="${PB_PAD}" y="2" width="${PB_CELL * GRID_SIZE}" height="${w}" class="pb-road"/><text x="${PB_SIZE / 2}" y="${2 + w / 2 + 4}" class="pb-road-t">도로</text>`;
+      if (dir === "S") return `<rect x="${PB_PAD}" y="${PB_SIZE - PB_PAD + 2}" width="${PB_CELL * GRID_SIZE}" height="${w}" class="pb-road"/><text x="${PB_SIZE / 2}" y="${PB_SIZE - PB_PAD + 2 + w / 2 + 4}" class="pb-road-t">도로</text>`;
+      if (dir === "W") return `<rect x="2" y="${PB_PAD}" width="${w}" height="${PB_CELL * GRID_SIZE}" class="pb-road"/><text x="${2 + w / 2}" y="${PB_SIZE / 2}" class="pb-road-t" transform="rotate(-90 ${2 + w / 2} ${PB_SIZE / 2})">도로</text>`;
+      return `<rect x="${PB_SIZE - PB_PAD + 2}" y="${PB_PAD}" width="${w}" height="${PB_CELL * GRID_SIZE}" class="pb-road"/><text x="${PB_SIZE - PB_PAD + 2 + w / 2}" y="${PB_SIZE / 2}" class="pb-road-t" transform="rotate(90 ${PB_SIZE - PB_PAD + 2 + w / 2} ${PB_SIZE / 2})">도로</text>`;
+    };
+    (st.frontageDirs || []).forEach((d) => { s += road(d); });
+    for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+      const k = pbKey(y, x);
+      s += `<rect x="${pbX(x)}" y="${pbY(y)}" width="${PB_CELL}" height="${PB_CELL}" class="pb-cell${restricted.has(k) ? " pb-restricted" : ""}"/>`;
+      if (ponds.has(k)) s += `<rect x="${pbX(x) + 4}" y="${pbY(y) + 4}" width="${PB_CELL - 8}" height="${PB_CELL - 8}" rx="10" class="pb-pond"/>`;
+      if (trees.has(k) && !opts.hideTrees) s += `<circle cx="${pbX(x) + PB_CELL / 2}" cy="${pbY(y) + PB_CELL / 2}" r="${PB_CELL * 0.3}" class="pb-tree"/>`;
+    }
+    s += `<rect x="${PB_PAD}" y="${PB_PAD}" width="${PB_CELL * GRID_SIZE}" height="${PB_CELL * GRID_SIZE}" class="pb-boundary"/>`;
+    return s;
+  }
+
+  function boardSvgShell(inner) {
+    return `<svg id="pbSvg" class="pb-svg" viewBox="0 0 ${PB_SIZE} ${PB_SIZE}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+  }
+
+  function cellFromEvent(e) {
+    const svg = document.getElementById("pbSvg");
+    if (!svg) return null;
+    const r = svg.getBoundingClientRect();
+    const sx = (e.clientX - r.left) / r.width * PB_SIZE, sy = (e.clientY - r.top) / r.height * PB_SIZE;
+    const x = Math.floor((sx - PB_PAD) / PB_CELL), y = Math.floor((sy - PB_PAD) / PB_CELL);
+    const px = Math.round((sx - PB_PAD) / PB_CELL), py = Math.round((sy - PB_PAD) / PB_CELL);
+    const nearPoint = Math.hypot(sx - pbX(px), sy - pbY(py)) < PB_CELL * 0.32;
+    return { y, x, py, px, nearPoint, inside: inGrid(y, x) };
+  }
+
+  function edgeOnRoad(st, y, x) {
+    const d = st.frontageDirs || [];
+    return (d.includes("N") && y === 0) || (d.includes("S") && y === GRID_SIZE - 1) || (d.includes("W") && x === 0) || (d.includes("E") && x === GRID_SIZE - 1);
+  }
+
+  function stageHash(st) {
+    let h = 0;
+    for (const ch of String(st.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return h;
+  }
+
+  // ===== 1교시 대지계획 판 =====
+  const P1_TOOLS = [
+    ["B", "건물", "#2f5c9b"], ["Y", "마당", "#60b67e"], ["P", "주차 1대", "#8b8f97"],
+    ["D", "차로", "#c9c4bb"], ["W", "보행로", "#e9b45a"], ["F", "층수 (건물 칸 누르기)", "#16181c"], ["X", "지우개", "#ffffff"]
+  ];
+  let p1 = null;
+  let p1Tool = "B";
+  let pbPainting = false;
+
+  function p1Spec(st) {
+    let fp = 0, gardens = 0, gross = 0, maxF = 1;
+    for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+      const ch = st.target[y][x], h = st.heights[y][x] || 0;
+      if (ch === "G") gardens++;
+      else if (ch !== "." && h > 0) { fp++; gross += h; maxF = Math.max(maxF, h); }
+    }
+    const northRoad = (st.frontageDirs || []).includes("N");
+    const allowed = (y) => Math.min(maxF, northRoad ? (y === 0 ? 2 : 3) : (y === 0 ? 1 : y === 1 ? 2 : 3));
+    const restricted = getStageRestrictedSet(st), trees = getStageTreeSet(st), ponds = getStagePondSet(st);
+    const caps = [];
+    for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+      const k = pbKey(y, x);
+      if (!restricted.has(k) && !trees.has(k) && !ponds.has(k)) caps.push(allowed(y));
+    }
+    caps.sort((a, b) => b - a);
+    const capacity = caps.slice(0, fp).reduce((a, b) => a + b, 0);
+    return {
+      fp, gardenReq: Math.max(1, gardens), parkReq: Math.max(2, Math.round(fp / 4)),
+      grossReq: Math.min(gross, capacity), maxF, allowed, northRoad,
+      maxFp: st.maxFootprint || 18
+    };
+  }
+
+  function newP1() {
+    return { cells: Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => ({ t: null, f: 1 }))) };
+  }
+
+  function p1Conditions(st, sp) {
+    const dirs = { N: "북측", S: "남측", E: "동측", W: "서측" };
+    return [
+      `<b>대지</b> ${(st.frontageDirs || []).map((d) => dirs[d]).join("·")} 도로에 접합니다. 붉은 빗금은 건축선 후퇴 구역(건물·주차 불가), 원은 보호수목, 푸른 칸은 연못(둘 다 아무것도 두지 않음)입니다. 건물은 보호수목과 맞닿지 않게 한 칸 띄웁니다.`,
+      `<b>시설</b> 건물 ${sp.fp}칸(±1칸), 마당 ${sp.gardenReq}칸 이상(건물과 맞닿게), 주차 ${sp.parkReq}대(1칸 = 1대, 1대 이상은 건물이나 보행로에 붙여 장애인 주차).`,
+      `<b>동선</b> 주차는 차로를 거쳐 도로에, 건물은 보행로를 거쳐 도로에 이어야 합니다. 보행로는 차로·주차와 맞닿지 않게 분리합니다(보차분리).`,
+      `<b>대지분석</b> 정북 일조: ${sp.northRoad ? "북측이 도로라 북쪽 첫 줄은 2층까지" : "북쪽 대지경계선에서 첫 줄은 1층, 둘째 줄은 2층까지"}, 그 밖은 ${sp.maxF}층까지. 건물 칸의 층수 합(연면적) ${sp.grossReq}칸 이상, 건축면적 ${sp.maxFp}칸 이하.`,
+      `<span class="pb-note">위 수치는 게임 지문 설정입니다. 실제 시험처럼 1교시는 2교시와 별개 문제라, 건물 위치는 2교시 기준안과 달라도 됩니다.</span>`
+    ];
+  }
+
+  function renderP1Board() {
+    const st = STAGES[currentStageIdx];
+    if (!p1) p1 = newP1();
+    const sp = p1Spec(st);
+    let s = siteLayerSvg(st);
+    const fill = Object.fromEntries(P1_TOOLS.map(([k, , c]) => [k, c]));
+    for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+      const c = p1.cells[y][x];
+      if (!c.t) continue;
+      s += `<rect x="${pbX(x) + 2}" y="${pbY(y) + 2}" width="${PB_CELL - 4}" height="${PB_CELL - 4}" rx="4" fill="${fill[c.t]}" class="pb-paint pb-${c.t}"/>`;
+      const label = c.t === "B" ? `${c.f}F` : c.t === "P" ? "P" : c.t === "D" ? "차로" : c.t === "W" ? "보행" : "마당";
+      const over = c.t === "B" && c.f > sp.allowed(y);
+      s += `<text x="${pbX(x) + PB_CELL / 2}" y="${pbY(y) + PB_CELL / 2 + 5}" class="pb-label pb-label-${c.t}${over ? " pb-over" : ""}">${label}</text>`;
+    }
+    if (p1Tool === "F") {
+      for (let y = 0; y < GRID_SIZE; y++) s += `<text x="${PB_PAD - 6}" y="${pbY(y) + PB_CELL / 2 + 4}" class="pb-ruler">${sp.allowed(y)}F</text>`;
+    }
+    document.getElementById("pbConditions").innerHTML = p1Conditions(st, sp).map((t) => `<li>${t}</li>`).join("");
+    document.getElementById("pbTools").innerHTML = P1_TOOLS.map(([k, name, c]) =>
+      `<button type="button" class="pb-tool${p1Tool === k ? " selected" : ""}" data-tool="${k}"><i style="background:${c}"></i>${name}</button>`).join("");
+    const cnt = (t) => p1.cells.flat().filter((c) => c.t === t).length;
+    const gross = p1.cells.flat().reduce((s2, c) => s2 + (c.t === "B" ? c.f : 0), 0);
+    document.getElementById("pbStats").innerHTML =
+      `건물 <b>${cnt("B")}</b>/${sp.fp}칸 · 마당 <b>${cnt("Y")}</b>/${sp.gardenReq} · 주차 <b>${cnt("P")}</b>/${sp.parkReq}대 · 연면적 <b>${gross}</b>/${sp.grossReq}칸`;
+    document.getElementById("pbCanvas").innerHTML = boardSvgShell(s);
+    document.getElementById("pbSection").innerHTML = "";
+    bindBoardPointer();
+  }
+
+  function p1Apply(y, x, first) {
+    const st = STAGES[currentStageIdx];
+    const c = p1.cells[y][x];
+    const trees = getStageTreeSet(st), ponds = getStagePondSet(st);
+    const k = pbKey(y, x);
+    if (p1Tool === "F") {
+      if (!first) return;
+      if (c.t === "B") c.f = c.f % p1Spec(st).maxF + 1;
+      else showToast("층수는 건물 칸에서 정합니다");
+    } else if (p1Tool === "X") { c.t = null; c.f = 1; }
+    else {
+      if ((trees.has(k) || ponds.has(k)) && first) showToast("보호수목·연못 칸입니다 (감점 대상)");
+      c.t = p1Tool;
+      if (p1Tool !== "B") c.f = 1;
+    }
+    renderP1Board();
+  }
+
+  function gradeP1(st) {
+    const sp = p1Spec(st);
+    const cells = p1.cells;
+    const restricted = getStageRestrictedSet(st), trees = getStageTreeSet(st), ponds = getStagePondSet(st);
+    const list = (t) => { const a = []; cells.forEach((row, y) => row.forEach((c, x) => { if (c.t === t) a.push([y, x]); })); return a; };
+    const B = list("B"), Y = list("Y"), P = list("P"), D = list("D"), W = list("W");
+    const at = (y, x) => (inGrid(y, x) ? cells[y][x].t : null);
+    const touches = (arr, types) => arr.some(([y, x]) => NB4.some(([dy, dx]) => types.includes(at(y + dy, x + dx))));
+    // 건물 덩어리 수
+    const seen = new Set();
+    let comps = 0;
+    B.forEach(([sy, sx]) => {
+      if (seen.has(pbKey(sy, sx))) return;
+      comps++;
+      const q = [[sy, sx]]; seen.add(pbKey(sy, sx));
+      while (q.length) { const [y, x] = q.pop(); NB4.forEach(([dy, dx]) => { const ny = y + dy, nx = x + dx; if (at(ny, nx) === "B" && !seen.has(pbKey(ny, nx))) { seen.add(pbKey(ny, nx)); q.push([ny, nx]); } }); }
+    });
+    // 도로에서 차로·주차로 닿는 주차
+    const reach = (starts, through) => {
+      const r = new Set(), q = [];
+      starts.forEach(([y, x]) => { r.add(pbKey(y, x)); q.push([y, x]); });
+      while (q.length) { const [y, x] = q.pop(); NB4.forEach(([dy, dx]) => { const ny = y + dy, nx = x + dx; if (through.includes(at(ny, nx)) && !r.has(pbKey(ny, nx))) { r.add(pbKey(ny, nx)); q.push([ny, nx]); } }); }
+      return r;
+    };
+    const carReach = reach(D.filter(([y, x]) => edgeOnRoad(st, y, x)), ["D", "P"]);
+    const parkOk = P.filter(([y, x]) => carReach.has(pbKey(y, x))).length;
+    const walkReach = reach(W.filter(([y, x]) => edgeOnRoad(st, y, x)), ["W"]);
+    const bldReached = B.some(([y, x]) => edgeOnRoad(st, y, x)) || W.some(([y, x]) => walkReach.has(pbKey(y, x)) && NB4.some(([dy, dx]) => at(y + dy, x + dx) === "B"));
+    let crossings = 0;
+    W.forEach(([y, x]) => NB4.forEach(([dy, dx]) => { if (["D", "P"].includes(at(y + dy, x + dx))) crossings++; }));
+    const onRestricted = [...B, ...P].filter(([y, x]) => restricted.has(pbKey(y, x))).length;
+    const onNature = [...B, ...Y, ...P, ...D, ...W].filter(([y, x]) => trees.has(pbKey(y, x)) || ponds.has(pbKey(y, x))).length;
+    const treeAdj = B.filter(([y, x]) => NB4.some(([dy, dx]) => trees.has(pbKey(y + dy, x + dx)))).length;
+
+    const diff = Math.abs(B.length - sp.fp);
+    const sizeR = !B.length ? 0 : diff <= 1 ? 1 : diff <= 2 ? 0.6 : diff <= 4 ? 0.3 : 0;
+    const gardenR = Math.min(1, Y.length / sp.gardenReq);
+    const gardenTouch = Y.length > 0 && touches(Y, ["B"]);
+    const zoningR = 0.4 * sizeR + 0.2 * gardenR + 0.2 * (gardenTouch ? 1 : 0) + 0.2 * (comps === 1 ? 1 : comps > 1 ? 0.5 : 0);
+    const lawR = Math.max(0, 1 - onNature * 0.5 - treeAdj * 0.25);
+    const parkReachR = P.length ? parkOk / P.length : 0;
+    const sepR = crossings === 0 ? 1 : crossings === 1 ? 0.5 : 0;
+    const flowR = (parkReachR + (bldReached ? 1 : 0) + sepR) / 3;
+    const t1 = examTaskCalc(1, 0, [zoningR, lawR, flowR, null, null], {
+      viol: onRestricted > 0, miss: (B.length ? 0 : 1) + (Y.length ? 0 : 1), inc: B.length === 0
+    }, [
+      `건물 ${B.length}/${sp.fp}칸, 마당 ${Y.length}/${sp.gardenReq}칸${gardenTouch ? "(건물과 접함)" : Y.length ? "(건물과 떨어짐)" : ""}, 건물 ${comps}덩어리`,
+      `${onRestricted ? `후퇴 구역에 건물·주차 ${onRestricted}칸, ` : ""}보호수목·연못 침범 ${onNature}칸, 수목과 맞닿은 건물 ${treeAdj}칸`,
+      `도로까지 이어진 주차 ${parkOk}/${P.length}대, 건물 보행 접근 ${bldReached ? "있음" : "없음"}, 보행로–차로 맞닿음 ${crossings}곳`,
+      "등고선·레벨이 없는 판이라 채점하지 않음",
+      "치수·선 표현은 판에서 판정할 수 없음"
+    ]);
+
+    const envOver = B.filter(([y, x]) => cells[y][x].f > sp.allowed(y)).length;
+    const gross = B.reduce((s, [y, x]) => s + cells[y][x].f, 0);
+    const overFp = Math.max(0, B.length - sp.maxFp);
+    const scaleR = Math.min(1, gross / sp.grossReq) * (overFp ? 0.5 : 1);
+    const accessible = P.some(([y, x]) => NB4.some(([dy, dx]) => ["B", "W"].includes(at(y + dy, x + dx))));
+    const parkR = 0.5 * Math.min(1, P.length / sp.parkReq) + 0.35 * parkReachR + 0.15 * (accessible ? 1 : 0);
+    const t2 = examTaskCalc(1, 1, [envOver ? 0 : B.length ? 1 : 0, scaleR, parkR, null], {
+      viol: envOver > 0, inc: B.length === 0
+    }, [
+      envOver ? `정북 일조 허용 층수를 넘은 건물 ${envOver}칸` : "정북 일조·최고 층수 제한 안에 있음",
+      `연면적 ${gross}/${sp.grossReq}칸, 건축면적 ${B.length}/${sp.maxFp}칸${overFp ? " (초과)" : ""}`,
+      `주차 ${P.length}/${sp.parkReq}대, 도로 연결 ${parkOk}대, 장애인 주차 ${accessible ? "있음" : "없음"}`,
+      "제한선·선 굵기 표현은 판에서 판정할 수 없음"
+    ]);
+    return examPeriodCalc(1, [t1, t2]);
+  }
+
+  // ===== 3교시 단면·구조 판 =====
+  const P3_OPTS = {
+    f1: [3.6, 3.9, 4.2, 4.5, 4.8, 5.1], fu: [3.3, 3.6, 3.9, 4.2, 4.5], ceil: [2.4, 2.6, 2.7, 3.0, 3.3],
+    parapet: [0.3, 0.6, 0.9, 1.2, 1.5], slope: ["1/100", "1/50", "1/20"], found: ["독립기초", "매트기초"]
+  };
+  let p3 = null;
+  let p3Tool = "C";
+
+  function p3BasePlan(st) {
+    const cells = Array.from({ length: GRID_SIZE }, () => Array.from({ length: GRID_SIZE }, () => ({ h: 0, sub: [], top: null })));
+    let mine = 0;
+    gridState.forEach((row) => row.forEach((c) => { if (getCellHeight(c) > 0) mine++; }));
+    const zmap = { E: "entry", M: "main", S: "sub", G: "garden" };
+    for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+      const out = cells[y][x];
+      if (mine) {
+        const c = gridState[y][x];
+        out.h = getCellHeight(c);
+        out.sub = c.floors.map((z) => z === "sub");
+        out.top = out.h ? c.floors[out.h - 1] : null;
+        out.floors = c.floors.slice();
+      } else {
+        const ch = st.target[y][x], h = ch === "G" || ch === "." ? 0 : (st.heights[y][x] || 0);
+        out.h = h;
+        out.sub = [0, 1, 2].map((i) => ch === "S" && i < h);
+        out.top = h ? zmap[ch] : null;
+        out.floors = [0, 1, 2].map((i) => (i < h ? zmap[ch] : null));
+      }
+    }
+    return { cells, fromMine: mine > 0 };
+  }
+
+  function newP3(st) {
+    const base = p3BasePlan(st);
+    return { base, f1: 4.5, fu: 3.6, ceil: 2.7, parapet: 0.9, slope: "1/100", found: "독립기초", shafts: new Set(), cols: new Set(), beam: "x" };
+  }
+
+  function p3Spec(st) {
+    const cells = p3.base.cells;
+    const maxF = Math.max(1, ...cells.flat().map((c) => c.h));
+    const extra = [0, 0.3, 0.6][stageHash(st) % 3];
+    const limit = r1x(4.2 + 3.9 * (maxF - 1) + 0.9 + extra);
+    const soft = stageHash(st) % 2 === 1;
+    // 무주공간: 최상층 메인 칸 중 가장 큰 덩어리
+    const topMain = new Set();
+    cells.forEach((row, y) => row.forEach((c, x) => { if (c.h === maxF && c.floors[maxF - 1] === "main") topMain.add(pbKey(y, x)); }));
+    let region = new Set();
+    const seen = new Set();
+    topMain.forEach((k) => {
+      if (seen.has(k)) return;
+      const comp = new Set([k]); const q = [k]; seen.add(k);
+      while (q.length) { const [y, x] = q.pop().split(",").map(Number); NB4.forEach(([dy, dx]) => { const nk = pbKey(y + dy, x + dx); if (topMain.has(nk) && !seen.has(nk)) { seen.add(nk); comp.add(nk); q.push(nk); } }); }
+      if (comp.size > region.size) region = comp;
+    });
+    let ys = [], xs = [];
+    region.forEach((k) => { const [y, x] = k.split(",").map(Number); ys.push(y); xs.push(x); });
+    const spanY = region.size ? Math.max(...ys) - Math.min(...ys) + 1 : 0, spanX = region.size ? Math.max(...xs) - Math.min(...xs) + 1 : 0;
+    // 큰보는 무주공간의 짧은 변 방향으로 건너지른다 [게임 판단]
+    const beamOk = spanX === spanY ? null : spanX < spanY ? "x" : "y";
+    return { maxF, limit, soft, region, beamOk };
+  }
+
+  function p3Conditions(st, sp) {
+    return [
+      `<b>높이</b> 건물 높이(1층 바닥에서 파라펫 위까지) ${sp.limit}m 이하. 1층 층고 4.2m 이상(로비), 기준층 층고 3.6m 이상, 천장고 2.7m 이상, 천장 속(층고−천장고) 0.9m 이상(덕트).`,
+      `<b>지붕·기초</b> 평지붕 물매 1/50 이상, 파라펫 0.6~1.2m. 지반은 ${sp.soft ? "연약 지반(매트기초)" : "양호한 지반(독립기초)"}입니다.`,
+      `<b>설비</b> 설비 샤프트 1칸 이상을 최고층까지 이어지는 칸에, 계단·코어(진회색) 옆에 둡니다.`,
+      `<b>구조</b> 기둥은 격자점에 둡니다. 모든 건물 칸은 모서리 한 곳 이상에 기둥이 닿아야 하고(기둥 간격 2칸 이하), 건물 외곽 모서리에는 기둥을 둡니다. 빗금 친 최상층 메인 공간은 안쪽에 기둥이 없는 무주공간이며, 큰보는 그 공간의 짧은 변 방향으로 겁니다.`,
+      `<span class="pb-note">위 수치는 게임 지문 설정입니다. 실제 시험은 문제지의 조건을 따릅니다. 평면은 ${p3.base.fromMine ? "2교시 판의 내 계획안" : "지문 기준 매스(2교시 판이 비어 있음)"}을 씁니다.</span>`
+    ];
+  }
+
+  function p3Select(id, label, list, val) {
+    return `<label class="pb-sel">${label}<select data-p3="${id}">${list.map((v) => `<option value="${v}"${String(v) === String(val) ? " selected" : ""}>${typeof v === "number" ? v.toFixed(1) + "m" : v}</option>`).join("")}</select></label>`;
+  }
+
+  function p3SectionSvg(sp) {
+    const W = 340, H = 230, base = H - 24, scale = 150 / Math.max(sp.limit, 6);
+    const floors = [];
+    let z = 0;
+    for (let i = 0; i < sp.maxF; i++) { const fh = i === 0 ? p3.f1 : p3.fu; floors.push([z, fh]); z += fh; }
+    const top = z + p3.parapet;
+    let s = `<line x1="10" y1="${base}" x2="${W - 10}" y2="${base}" class="sec-gl"/><text x="12" y="${base + 14}" class="sec-t">G.L</text>`;
+    floors.forEach(([z0, fh], i) => {
+      const y0 = base - z0 * scale, y1 = base - (z0 + fh) * scale;
+      const ceilY = base - (z0 + p3.ceil) * scale;
+      s += `<rect x="70" y="${y1}" width="190" height="${y0 - y1}" class="sec-floor"/>`;
+      s += `<rect x="70" y="${y1}" width="190" height="${Math.max(0, ceilY - y1)}" class="sec-plenum"/>`;
+      s += `<line x1="70" y1="${ceilY}" x2="260" y2="${ceilY}" class="sec-ceil"/>`;
+      s += `<text x="165" y="${(y0 + ceilY) / 2 + 4}" class="sec-t" text-anchor="middle">${i + 1}F 층고 ${fh.toFixed(1)}</text>`;
+    });
+    const roofY = base - z * scale, parY = base - top * scale;
+    s += `<rect x="70" y="${parY}" width="6" height="${roofY - parY}" class="sec-par"/><rect x="254" y="${parY}" width="6" height="${roofY - parY}" class="sec-par"/>`;
+    const limY = base - sp.limit * scale;
+    s += `<line x1="40" y1="${limY}" x2="${W - 20}" y2="${limY}" class="sec-limit"/><text x="${W - 22}" y="${limY - 4}" class="sec-t sec-lim-t" text-anchor="end">높이 제한 ${sp.limit}m</text>`;
+    s += `<line x1="285" y1="${base}" x2="285" y2="${parY}" class="sec-dim"/><text x="290" y="${(base + parY) / 2}" class="sec-t ${top > sp.limit + 1e-9 ? "sec-bad" : ""}">${r1x(top)}m</text>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="pb-sec-svg">${s}</svg>`;
+  }
+
+  function renderP3Board() {
+    const st = STAGES[currentStageIdx];
+    if (!p3) p3 = newP3(st);
+    const sp = p3Spec(st);
+    const cells = p3.base.cells;
+    let s = siteLayerSvg(st);
+    for (let y = 0; y < GRID_SIZE; y++) for (let x = 0; x < GRID_SIZE; x++) {
+      const c = cells[y][x];
+      if (!c.h) continue;
+      const core = c.sub.some(Boolean);
+      s += `<rect x="${pbX(x) + 1}" y="${pbY(y) + 1}" width="${PB_CELL - 2}" height="${PB_CELL - 2}" class="pb-bld${core ? " pb-core" : ""}"/>`;
+      if (sp.region.has(pbKey(y, x))) s += `<rect x="${pbX(x) + 1}" y="${pbY(y) + 1}" width="${PB_CELL - 2}" height="${PB_CELL - 2}" class="pb-column-free"/>`;
+      s += `<text x="${pbX(x) + 6}" y="${pbY(y) + 14}" class="pb-h">${c.h}F${core ? " 코어" : ""}</text>`;
+      if (p3.shafts.has(pbKey(y, x))) s += `<rect x="${pbX(x) + PB_CELL / 2 - 9}" y="${pbY(y) + PB_CELL / 2 - 6}" width="18" height="18" class="pb-shaft"/><text x="${pbX(x) + PB_CELL / 2}" y="${pbY(y) + PB_CELL / 2 + 7}" class="pb-shaft-t">DS</text>`;
+    }
+    // 큰보: 기둥이 있는 줄을 따라 가는 방향 표시
+    const cols = [...p3.cols].map((k) => k.split(",").map(Number));
+    const lineKey = (j, i) => (p3.beam === "x" ? j : i);
+    const groups = new Map();
+    cols.forEach(([j, i]) => { const g = lineKey(j, i); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p3.beam === "x" ? i : j); });
+    groups.forEach((arr, g) => {
+      arr.sort((a, b) => a - b);
+      for (let n = 1; n < arr.length; n++) {
+        if (arr[n] - arr[n - 1] > 2) continue;
+        if (p3.beam === "x") s += `<line x1="${pbX(arr[n - 1])}" y1="${pbY(g)}" x2="${pbX(arr[n])}" y2="${pbY(g)}" class="pb-beam"/>`;
+        else s += `<line x1="${pbX(g)}" y1="${pbY(arr[n - 1])}" x2="${pbX(g)}" y2="${pbY(arr[n])}" class="pb-beam"/>`;
+      }
+    });
+    for (let j = 0; j <= GRID_SIZE; j++) for (let i = 0; i <= GRID_SIZE; i++) {
+      const has = p3.cols.has(pbKey(j, i));
+      if (has) s += `<rect x="${pbX(i) - 6}" y="${pbY(j) - 6}" width="12" height="12" class="pb-col"/>`;
+      else if (p3Tool === "C") s += `<circle cx="${pbX(i)}" cy="${pbY(j)}" r="2.2" class="pb-pt"/>`;
+    }
+    document.getElementById("pbConditions").innerHTML = p3Conditions(st, sp).map((t) => `<li>${t}</li>`).join("");
+    document.getElementById("pbTools").innerHTML =
+      `<button type="button" class="pb-tool${p3Tool === "C" ? " selected" : ""}" data-tool="C"><i style="background:#16181c"></i>기둥 (격자점)</button>` +
+      `<button type="button" class="pb-tool${p3Tool === "S" ? " selected" : ""}" data-tool="S"><i style="background:#cf3a2c"></i>설비 샤프트</button>` +
+      `<button type="button" class="pb-tool" data-tool="beam"><i style="background:#b08900"></i>큰보 방향: ${p3.beam === "x" ? "가로(동서)" : "세로(남북)"}</button>` +
+      `<button type="button" class="pb-tool" data-tool="autoCols">기둥 모두 지우기</button>`;
+    document.getElementById("pbStats").innerHTML =
+      `기둥 <b>${p3.cols.size}</b>개 · 샤프트 <b>${p3.shafts.size}</b>칸 · 높이 <b>${r1x(p3.f1 + p3.fu * (sp.maxF - 1) + p3.parapet)}</b>/${sp.limit}m`;
+    document.getElementById("pbCanvas").innerHTML = boardSvgShell(s);
+    document.getElementById("pbSection").innerHTML =
+      `<div class="pb-sec-ctrl">${p3Select("f1", "1층 층고", P3_OPTS.f1, p3.f1)}${sp.maxF > 1 ? p3Select("fu", "기준층 층고", P3_OPTS.fu, p3.fu) : ""}${p3Select("ceil", "천장고", P3_OPTS.ceil, p3.ceil)}${p3Select("parapet", "파라펫", P3_OPTS.parapet, p3.parapet)}${p3Select("slope", "지붕 물매", P3_OPTS.slope, p3.slope)}${p3Select("found", "기초", P3_OPTS.found, p3.found)}</div>` +
+      p3SectionSvg(sp);
+    document.querySelectorAll("#pbSection select[data-p3]").forEach((sel) => sel.addEventListener("change", () => {
+      const k = sel.dataset.p3;
+      p3[k] = ["slope", "found"].includes(k) ? sel.value : Number(sel.value);
+      renderP3Board();
+    }));
+    bindBoardPointer();
+  }
+
+  function p3Apply(hit, first) {
+    if (!first) return;
+    const c = hit.inside ? p3.base.cells[hit.y][hit.x] : null;
+    if (p3Tool === "C") {
+      if (hit.py < 0 || hit.py > GRID_SIZE || hit.px < 0 || hit.px > GRID_SIZE || !hit.nearPoint) return;
+      const k = pbKey(hit.py, hit.px);
+      if (p3.cols.has(k)) p3.cols.delete(k); else p3.cols.add(k);
+    } else if (p3Tool === "S") {
+      if (!c || !c.h) { showToast("샤프트는 건물 칸에 둡니다"); return; }
+      const k = pbKey(hit.y, hit.x);
+      if (p3.shafts.has(k)) p3.shafts.delete(k); else p3.shafts.add(k);
+    }
+    renderP3Board();
+  }
+
+  function gradeP3(st) {
+    const sp = p3Spec(st);
+    const cells = p3.base.cells;
+    const n = sp.maxF;
+    const H = r1x(p3.f1 + p3.fu * (n - 1) + p3.parapet);
+    const plenum = r1x(Math.min(p3.f1, n > 1 ? p3.fu : p3.f1) - p3.ceil);
+    const secChecks = [H <= sp.limit + 1e-9, p3.f1 >= 4.2, n === 1 || p3.fu >= 3.6, p3.ceil >= 2.7];
+    const slopeOk = ["1/50", "1/20"].includes(p3.slope);
+    const parOk = p3.parapet >= 0.6 && p3.parapet <= 1.2;
+    const foundOk = p3.found === (sp.soft ? "매트기초" : "독립기초");
+    // 계단·코어: 1층~최고층까지 같은 칸에 이어진 코어가 있는가
+    const built = cells.flat().filter((c) => c.h > 0);
+    const hasCore = built.some((c) => c.sub.some(Boolean));
+    const contCore = built.some((c) => c.h === n && c.sub.slice(0, n).every(Boolean));
+    const needCore = n >= 2;
+    const coreR = !needCore ? 1 : contCore ? 1 : hasCore ? 0.3 : 0;
+    // 설비 샤프트
+    const shafts = [...p3.shafts].map((k) => k.split(",").map(Number));
+    const shaftFull = shafts.filter(([y, x]) => cells[y][x].h === n);
+    const nearCore = shafts.filter(([y, x]) => cells[y][x].sub.some(Boolean) || NB4.some(([dy, dx]) => inGrid(y + dy, x + dx) && cells[y + dy][x + dx].sub.some(Boolean)));
+    const mepR = shafts.length ? (1 + (shaftFull.length ? 1 : 0) + (nearCore.length ? 1 : 0) + (plenum >= 0.9 - 1e-9 ? 1 : 0)) / 4 : (plenum >= 0.9 - 1e-9 ? 0.25 : 0);
+    const t1 = examTaskCalc(3, 0, [
+      secChecks.filter(Boolean).length / secChecks.length,
+      ((slopeOk ? 1 : 0) + (parOk ? 1 : 0) + (foundOk ? 1 : 0)) / 3,
+      coreR, null, mepR, null
+    ], { stair: needCore && !contCore }, [
+      `높이 ${H}/${sp.limit}m${secChecks[0] ? "" : " (초과)"}, 1층 층고 ${p3.f1.toFixed(1)}m, ${n > 1 ? `기준층 ${p3.fu.toFixed(1)}m, ` : ""}천장고 ${p3.ceil.toFixed(1)}m`,
+      `물매 ${p3.slope}${slopeOk ? "" : " (부족)"}, 파라펫 ${p3.parapet.toFixed(1)}m${parOk ? "" : " (범위 밖)"}, ${p3.found}${foundOk ? "" : " (지반과 맞지 않음)"}`,
+      !needCore ? "1층 건물이라 수직 코어가 필요 없음" : contCore ? "계단·코어가 1층~최고층까지 이어짐" : hasCore ? "코어가 층마다 끊김" : "계단·코어 없음",
+      "방수·단열 상세는 판에서 판정할 수 없음",
+      `샤프트 ${shafts.length}칸(최고층까지 ${shaftFull.length}, 코어 옆 ${nearCore.length}), 천장 속 ${plenum}m`,
+      "실명·치수 표기는 판에서 판정할 수 없음"
+    ]);
+
+    const colAt = (j, i) => p3.cols.has(pbKey(j, i));
+    const isB = (y, x) => inGrid(y, x) && cells[y][x].h > 0;
+    const bCells = [];
+    cells.forEach((row, y) => row.forEach((c, x) => { if (c.h) bCells.push([y, x]); }));
+    const covered = bCells.filter(([y, x]) => colAt(y, x) || colAt(y, x + 1) || colAt(y + 1, x) || colAt(y + 1, x + 1)).length;
+    let corners = 0, cornerCols = 0, interiorFree = 0;
+    const floating = [];
+    for (let j = 0; j <= GRID_SIZE; j++) for (let i = 0; i <= GRID_SIZE; i++) {
+      const around = [[j - 1, i - 1], [j - 1, i], [j, i - 1], [j, i]];
+      const nb = around.filter(([y, x]) => isB(y, x)).length;
+      const diag = nb === 2 && ((isB(j - 1, i - 1) && isB(j, i)) || (isB(j - 1, i) && isB(j, i - 1)));
+      if (nb === 1 || nb === 3 || diag) { corners++; if (colAt(j, i)) cornerCols++; }
+      if (colAt(j, i) && nb === 0) floating.push(pbKey(j, i));
+      if (colAt(j, i) && around.every(([y, x]) => sp.region.has(pbKey(y, x)))) interiorFree++;
+    }
+    const moduleR = bCells.length ? covered / bCells.length : 0;
+    const beamR = sp.beamOk == null ? 1 : p3.beam === sp.beamOk ? 1 : 0;
+    const memberR = 0.5 * (corners ? cornerCols / corners : 0) + 0.3 * (interiorFree ? 0 : 1) + 0.2 * beamR;
+    const t2 = examTaskCalc(3, 1, [moduleR, p3.cols.size ? memberR : 0, null], {
+      struct: floating.length > 0, inc: p3.cols.size === 0
+    }, [
+      `기둥에 닿은 건물 칸 ${covered}/${bCells.length}${covered < bCells.length ? " (기둥 간격 2칸 초과 구간 있음)" : ""}`,
+      `외곽 모서리 기둥 ${cornerCols}/${corners}, 무주공간 안 기둥 ${interiorFree}개, 큰보 ${p3.beam === "x" ? "가로" : "세로"}${sp.beamOk == null ? "" : p3.beam === sp.beamOk ? " (짧은 변)" : " (긴 변 방향)"}${floating.length ? `, 건물 밖 기둥 ${floating.length}개` : ""}`,
+      "부재 기호·일람·범례는 판에서 판정할 수 없음"
+    ]);
+    return examPeriodCalc(3, [t1, t2]);
+  }
+
+  // ===== 2교시 평면설계 100점: 지금 판 데이터를 가채점표 항목으로 판정 =====
+  function gradePlanSession(c) {
+    const { st, ruleScore, floorEval, lawViolations, natureViolations, overFp, bestIoU, zoneFit, heightScore,
+      majorEval, zoneReport, activeZones, access, coreLinkPts, coreCheck, pBuild, tBuild } = c;
+    const lv = [];
+    const whys = [];
+    // 1. 주제·현황 조건 해석: 과제 유형 규칙 + 층별 지문 조건 + 보존 요소·건축면적
+    const ruleR = Math.min(1, ruleScore / 15);
+    const floorR = floorEval.results.length ? floorEval.passedCount / floorEval.results.length : 1;
+    const siteOk = natureViolations === 0 && overFp === 0;
+    lv.push(0.45 * ruleR + 0.35 * floorR + 0.2 * (siteOk ? 1 : 0));
+    whys.push(`과제 유형 조건 ${Math.round(ruleR * 100)}%, 층별 지문 조건 ${floorEval.passedCount}/${floorEval.results.length}${natureViolations ? `, 보호수목·연못 침범 ${natureViolations}칸` : ""}${overFp ? `, 건축면적 ${overFp}칸 초과` : ""}${lawViolations ? `, 후퇴 구역 침범 ${lawViolations}칸` : ""}`);
+    // 2. 매스·조닝: 기준 매스와 겹침 + 영역 위치 + 층수 위계
+    lv.push(0.4 * bestIoU + 0.4 * zoneFit + 0.2 * (heightScore / 7));
+    whys.push(`기준 매스와 겹침 ${Math.round(bestIoU * 100)}%, 영역 위치 일치 ${Math.round(zoneFit * 100)}%, 층수 위계 ${Math.round(heightScore / 7 * 100)}%`);
+    // 3. 실 구성
+    let miss = 0;
+    if (majorEval) {
+      const present = majorEval.areaDetails.filter((d) => d.actual > 0 || majorEval.wrongFloorNames.includes(d.name));
+      miss = majorEval.areaDetails.length - present.length;
+      const per = present.map((d) => (d.actual > 0 ? Math.min(1, d.actual / d.required) : 0.3));
+      lv.push(per.length ? per.reduce((a, b) => a + b, 0) / per.length : 0);
+      const short = majorEval.areaDetails.filter((d) => d.actual > 0 && d.actual < d.required).length;
+      whys.push(`요구 실 ${present.length}/${majorEval.areaDetails.length}실 배치${short ? `, 면적 부족 ${short}실` : ""}${majorEval.wrongFloorNames.length ? `, 다른 층 배치 ${majorEval.wrongFloorNames.length}실` : ""}`);
+    } else {
+      miss = zoneReport.filter((r) => r.type === "missing").length;
+      const areaR = Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild, 1);
+      lv.push(activeZones ? areaR : 0);
+      whys.push(`요구 영역 ${activeZones - miss}/${activeZones}개, 연면적 비율 ${Math.round(areaR * 100)}%`);
+    }
+    // 4. 동선·기능 연계
+    const relR = majorEval ? (majorEval.relationDetails.length ? majorEval.relationDetails.filter((r) => r.ok).length / majorEval.relationDetails.length : 1) : 1;
+    lv.push(0.4 * access.ratio + 0.35 * relR + 0.25 * (coreLinkPts / 3.5));
+    whys.push(`실 접근(로비·복도 연결) ${Math.round(access.ratio * 100)}%${majorEval ? `, 실 간 인접·분리 ${Math.round(relR * 100)}%` : ""}, ${st.ruleType === "separation" ? (coreLinkPts >= 3.5 ? "서비스 동선 분리됨" : "서비스 동선이 로비와 섞임") : (coreLinkPts >= 3.5 ? "로비에서 코어 바로 연결" : "로비–코어 연결 약함")}`);
+    // 5. 구조·코어·피난
+    const floating = [];
+    if (st.ruleType !== "pilotis") {
+      gridState.forEach((row, y) => row.forEach((cell, x) => {
+        for (let i = 1; i < 3; i++) if (cell.floors[i] && !cell.floors[i - 1]) { floating.push(`${y},${x}`); break; }
+      }));
+    }
+    const stair = coreCheck.requiresCore && !coreCheck.hasContinuousCore;
+    lv.push(!coreCheck.requiresCore ? 1 : coreCheck.hasContinuousCore ? 1 : coreCheck.hasAnySub ? 0.3 : 0);
+    whys.push(`${!coreCheck.requiresCore ? "1층 건물" : coreCheck.hasContinuousCore ? "계단·코어 1층~최고층 연속" : coreCheck.hasAnySub ? "코어가 층마다 끊김(직통계단 아님)" : "계단·코어 없음"}${floating.length ? `, 아래층 없이 뜬 칸 ${floating.length}개` : ""}`);
+    // 6. 도면작성요령: 전공자 모드는 칸마다 실명을 붙였는지로 판정. 비전공자 모드는 실명이 없어 미채점
+    if (trackMode === "major") {
+      let slots = 0, named = 0;
+      gridState.flat().forEach((cell) => cell.floors.forEach((z, i) => {
+        if (!z) return;
+        slots++;
+        if (cell.programs?.[i] || z === "entry") named++;
+      }));
+      lv.push(slots ? named / slots : 0);
+      whys.push(`실명이 붙은 칸 ${named}/${slots}`);
+    } else {
+      lv.push(null);
+      whys.push("비전공자 모드는 실명 표기가 없어 채점하지 않음");
+    }
+    const targetMaxH = Math.max(...st.heights.flat());
+    const myMaxH = Math.max(0, ...gridState.flat().map(getCellHeight));
+    const inc = myMaxH < targetMaxH || pBuild < tBuild * 0.5;
+    const t = examTaskCalc(2, 0, lv, { viol: lawViolations > 0, miss, stair, struct: floating.length > 0, inc }, whys);
+    if (inc) t.notes.unshift(myMaxH < targetMaxH ? `지문은 ${targetMaxH}층인데 ${myMaxH}층까지만 계획(층 누락)` : "계획 면적이 지문의 절반 미만");
+    return examPeriodCalc(2, [t]);
+  }
+
+  // ----- 판 공통: 입력 · 전환 · 제출 -----
+  function bindBoardPointer() {
+    const svg = document.getElementById("pbSvg");
+    if (!svg) return;
+    svg.addEventListener("pointerdown", (e) => {
+      const hit = cellFromEvent(e);
+      if (!hit) return;
+      e.preventDefault();
+      if (currentPeriod === 1) { if (!hit.inside) return; pbPainting = p1Tool !== "F"; p1Apply(hit.y, hit.x, true); }
+      else p3Apply(hit, true);
+    });
+  }
+  document.addEventListener("pointermove", (e) => {
+    if (!pbPainting || currentPeriod !== 1) return;
+    const hit = cellFromEvent(e);
+    if (!hit || !hit.inside) return;
+    const c = p1.cells[hit.y][hit.x];
+    const want = p1Tool === "X" ? null : p1Tool;
+    if (c.t !== want) p1Apply(hit.y, hit.x, false);
+  });
+  document.addEventListener("pointerup", () => { pbPainting = false; });
+
+  function renderPeriodBoard() {
+    if (currentPeriod === 1) renderP1Board();
+    else if (currentPeriod === 3) renderP3Board();
+  }
+
+  function setPeriod(p) {
+    currentPeriod = p;
+    document.querySelectorAll("#periodTabs [data-period]").forEach((b) => b.classList.toggle("active", Number(b.dataset.period) === p));
+    document.body.classList.toggle("period-board-active", p !== 2);
+    const board = document.getElementById("periodBoard");
+    board.style.display = p === 2 ? "none" : "block";
+    document.getElementById("pbTitle").textContent = p === 1
+      ? "1교시 대지계획 — 배치계획 60 · 대지분석·대지주차 40 [추정 배점]"
+      : p === 3 ? "3교시 건축설계2 — 단면설계·설비계획 60 · 구조계획 40 [추정 배점]" : "";
+    if (p === 3 && p3) {
+      // 2교시 판이 바뀌었으면 평면을 다시 받아 옴(기둥·샤프트는 유지)
+      const st = STAGES[currentStageIdx];
+      p3.base = p3BasePlan(st);
+    }
+    renderPeriodBoard();
+    const res = lastExamResult[p];
+    const box = document.getElementById("examRubric");
+    if (res) renderExamRubric(res); else if (box) box.style.display = "none";
+  }
+
+  function resetPeriodBoards() {
+    p1 = null; p3 = null;
+    lastExamResult[1] = lastExamResult[2] = lastExamResult[3] = null;
+    const box = document.getElementById("examRubric");
+    if (box) { box.style.display = "none"; box.innerHTML = ""; }
+    if (currentPeriod !== 2) renderPeriodBoard();
+    updatePeriodScoreCard();
+  }
+
+  function submitPeriodBoard() {
+    const st = STAGES[currentStageIdx];
+    const res = currentPeriod === 1 ? gradeP1(st) : gradeP3(st);
+    lastExamResult[currentPeriod] = res;
+    const improved = recordPeriodBest(st, currentPeriod, res.score);
+    renderExamRubric(res);
+    updatePeriodScoreCard();
+    animateCount(currentScoreEl, res.score);
+    scorePillEl.classList.toggle("cleared", res.passed);
+    sfxSubmit(res.passed);
+    renderCharacter(res.passed ? "happy" : "thinking");
+    showSheetStamp(res.passed ? "합격" : "과락", res.passed ? "ok" : "ng");
+    clientCommentEl.textContent = `${PERIOD_INFO[currentPeriod].name} ${res.score}점 — ${res.passed ? "60점 이상이라 이 교시는 합격입니다." : "60점에 못 미쳐 이 교시는 과락입니다. 아래 표에서 '중·하·누락' 항목부터 보완해 보세요."}`;
+    praiseBadgesEl.innerHTML = res.tasks.map((t) => `<span class="praise-badge">${escapeHtml(t.name)} ${t.pts}/${t.judgedMax}</span>`).join("");
+    document.getElementById("feedbackList").innerHTML = examTipsFrom(res).slice(0, 8).map((t) => `<li class="feedback-item">${escapeHtml(t)}</li>`).join("");
+    if (stageNotes[st.id]) {
+      const note = stageNotes[st.id];
+      if (Array.isArray(note.sessions) && note.sessions.length === 3) {
+        note.sessions[currentPeriod - 1] = res.score;
+        storageSet("arch_mock_notes", stageNotes);
+      }
+    }
+    if (improved && res.passed) {
+      initStageSelect();
+      refreshStageHeaderLabels();
+      renderQuickBriefCard();
+    }
+    if (isPortraitMobileMode()) setMobileView("client");
+    else switchTab("client");
+  }
+
+  function submitCurrentBoard() {
+    if (currentPeriod === 2) evaluateDesign();
+    else submitPeriodBoard();
+  }
+
+  document.getElementById("periodTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-period]");
+    if (b) setPeriod(Number(b.dataset.period));
+  });
+  document.getElementById("pbTools").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tool]");
+    if (!b) return;
+    const t = b.dataset.tool;
+    if (currentPeriod === 1) { p1Tool = t; renderP1Board(); return; }
+    if (t === "beam") p3.beam = p3.beam === "x" ? "y" : "x";
+    else if (t === "autoCols") p3.cols.clear();
+    else p3Tool = t;
+    renderP3Board();
+  });
+  document.getElementById("pbSubmitBtn").addEventListener("click", submitPeriodBoard);
+  document.getElementById("pbResetBtn").addEventListener("click", () => {
+    const st = STAGES[currentStageIdx];
+    if (currentPeriod === 1) p1 = newP1(); else p3 = newP3(st);
+    renderPeriodBoard();
+  });
 
   // ===== 이미지 저장 · 오답노트 =====
   let stageNotes = storageGet("arch_mock_notes", {});
@@ -5413,21 +6305,25 @@
 
     // 점수 + 판정 도장
     text("", 64, note.passed ? "#cf3a2c" : "#16181c", 600, FONT_MONO);
-    c.fillText(`${note.score}%`, pad, y + 60);
-    const stampX = pad + c.measureText(`${note.score}%`).width + 28;
+    const scoreTxt = (note.sessions || []).length === 4 ? `${note.score}%` : `${note.score}점`;
+    c.fillText(scoreTxt, pad, y + 60);
+    const stampX = pad + c.measureText(scoreTxt).width + 28;
     c.save(); c.translate(stampX + 62, y + 36); c.rotate(-0.1);
     c.strokeStyle = note.passed ? "#cf3a2c" : "#16181c"; c.lineWidth = 4; c.strokeRect(-62, -26, 124, 52);
     text("", 26, note.passed ? "#cf3a2c" : "#16181c", 700); c.textAlign = "center"; c.fillText(note.passed ? "합 격" : "보 완", 0, 10);
     c.restore();
     c.textAlign = "left";
-    const labels = ["1교시", "2교시", "3교시", "보너스"], maxes = [30, 30, 30, 10];
-    const colW = inner / 4;
+    const oldNote = (note.sessions || []).length === 4;
+    const labels = oldNote ? ["1교시", "2교시", "3교시", "보너스"] : ["1교시 대지계획", "2교시 건축설계1", "3교시 건축설계2"];
+    const maxes = oldNote ? [30, 30, 30, 10] : [100, 100, 100];
+    const colW = inner / labels.length;
     labels.forEach((l, i) => {
       const bx = pad + i * colW, by = y + 96;
+      const v = (note.sessions || [])[i];
       text("", 16, "#62656c", 500, FONT_MONO); c.fillText(l, bx, by);
-      text("", 24, "#16181c", 600, FONT_MONO); c.fillText(`${note.sessions[i]} / ${maxes[i]}`, bx, by + 30);
+      text("", 24, "#16181c", 600, FONT_MONO); c.fillText(v == null ? "미응시" : `${v} / ${maxes[i]}`, bx, by + 30);
       c.fillStyle = "#e9e8e3"; c.fillRect(bx, by + 42, colW - 24, 6);
-      c.fillStyle = "#1d6b4c"; c.fillRect(bx, by + 42, (colW - 24) * note.sessions[i] / maxes[i], 6);
+      c.fillStyle = !oldNote && v != null && v < 60 ? "#cf3a2c" : "#1d6b4c"; c.fillRect(bx, by + 42, (colW - 24) * (v || 0) / maxes[i], 6);
     });
     y += 170;
 
@@ -5492,7 +6388,7 @@
     list.innerHTML = notes.map((n) => `<button type="button" class="note-row" data-note="${escapeHtml(n.stageId)}">
         <span class="note-badge ${n.passed ? "ok" : ""}">${n.passed ? "합격" : "보완"}</span>
         <span class="note-title">${escapeHtml(n.title)}</span>
-        <span class="note-meta">${n.score}% · ${new Date(n.ts).toLocaleDateString("ko-KR")}</span>
+        <span class="note-meta">${(n.sessions || []).length === 4 ? `${n.score}%` : `2교시 ${n.score}점`} · ${new Date(n.ts).toLocaleDateString("ko-KR")}</span>
       </button>`).join("");
     list.querySelectorAll(".note-row").forEach((b) => b.addEventListener("click", () => openNote(b.dataset.note)));
   }
@@ -6375,7 +7271,7 @@
   });
   document.getElementById("openRender3DBtn").addEventListener("click", () => {
     const st = STAGES[currentStageIdx];
-    if (!stageSolved && !(bestScores[st.id] >= getPassThreshold())) { showToast("합격하면 완성작 투시도가 열립니다."); return; }
+    if (!stageSolved && !((periodBestFor(st.id, 2) || 0) >= getPassThreshold())) { showToast("2교시를 합격하면 완성작 투시도가 열립니다."); return; }
     openRenderModal();
   });
 
@@ -6453,15 +7349,16 @@
     return cells.map((c) => `<div class="mini-cell" style="background:${MINI_COLORS[c.zone] || "transparent"}">${c.height > 0 ? c.height : ""}</div>`).join("");
   }
 
-  function openContractModal(st, score, s1, s2, s3) {
+  function openContractModal(st, score) {
     const passLine = getPassThreshold();
     document.getElementById("winTypologyBadge").textContent = `출제 유형 · ${st.typology}`;
     document.getElementById("winTitle").textContent = st.title;
     document.getElementById("winDesc").textContent = formatHintByMode(st.revealSummary);
     document.getElementById("winScoreSummary").innerHTML =
-      `종합 점수: <strong>${score}%</strong> (1교시 ${s1}/30 · 2교시 ${s2}/30 · 3교시 ${s3}/30)<br />` +
-      `제출 ${attempts}회 · 잔여시간 ${formatTime(remainingSeconds)} · <span style="color: var(--ink-muted);">합격 ${passLine}% · ★★ 88% · ★★★ 95%</span>`;
-    const stars = starsFor(score);
+      `2교시 건축설계1: <strong>${score}점</strong> 합격<br />` +
+      `교시별 최고: ${[1, 2, 3].map((p) => { const v = periodBestFor(st.id, p); return `${p}교시 ${v == null ? "미응시" : v + "점"}`; }).join(" · ")}<br />` +
+      `제출 ${attempts}회 · 잔여시간 ${formatTime(remainingSeconds)} · <span style="color: var(--ink-muted);">교시마다 ${passLine}점 이상 합격 · 별 = 합격한 교시 수</span>`;
+    const stars = stageStars(st.id);
     document.getElementById("winStars").innerHTML = [0, 1, 2]
       .map((i) => `<span class="${i < stars ? "" : "off"}">★</span>`)
       .join("");
@@ -7201,7 +8098,7 @@
 
   document.getElementById("pcHintBtn").addEventListener("click", requestExtraHint);
   document.getElementById("mobileHintBtn").addEventListener("click", requestExtraHint);
-  document.getElementById("pcSubmitBtn").addEventListener("click", evaluateDesign);
+  document.getElementById("pcSubmitBtn").addEventListener("click", submitCurrentBoard);
   document.getElementById("mobileSubmitBtn").addEventListener("click", evaluateDesign);
   document.getElementById("newRandomBtn").addEventListener("click", () => generateRandomExamStage(false));
   document.getElementById("weakRandomBtn").addEventListener("click", () => generateRandomExamStage(true));
@@ -7301,7 +8198,7 @@
     if (zoneKeys[e.code]) document.querySelector(`.zone-btn[data-zone="${zoneKeys[e.code]}"]`).click();
     else if (heightKeys[e.code]) document.querySelector(`.height-btn[data-height="${heightKeys[e.code]}"]`).click();
     else if (e.code === "KeyH") requestExtraHint();
-    else if (e.code === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); evaluateDesign(); }
+    else if (e.code === "Enter" && e.target.tagName !== "BUTTON" && e.target.tagName !== "SELECT") { e.preventDefault(); submitCurrentBoard(); }
   });
 
   function handleViewportChange() {
