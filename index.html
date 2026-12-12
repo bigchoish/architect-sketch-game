@@ -1649,6 +1649,9 @@
     .p1-fl { fill: #2f5c9b; }
     .p1-stall { fill: #fff; stroke: #62656c; stroke-width: 1.5; }
     .p1-stall-dis { stroke: #4c86b8; stroke-width: 2.5; }
+    .p1-stall-bad { fill: #ffe3df; stroke: #c0392b; stroke-dasharray: 4 3; }
+    .p1-stall-t-bad { fill: #c0392b !important; }
+    .p1-cut { stroke: #c0392b; stroke-width: 2.5; stroke-dasharray: 4 3; }
     .p1-stall-t { font-size: 10px; font-weight: 700; text-anchor: middle; fill: #62656c; pointer-events: none; }
     .p1-tbl-h { font-size: 11.5px; font-weight: 700; margin: 8px 0 4px; }
     .p1-tbl, .brief-table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -5885,7 +5888,7 @@
       `<b>4. 배치 계획 조건</b>` + ul([...sc.rules.map((r) => r.txt), `건축물 사이는 10m(2칸) 이상 띄웁니다.`, ...sc.gaps.map((g) => g[3]), `건축물은 보호수목에서 한 칸 이상 띄웁니다.`]),
       `<b>5. 동선 및 주차 계획</b>` + ul([
         `차량 동선: ${DIR_KO[sc.park.from]} 도로 → 차로 → 주차장. 다른 도로로는 차량 출입구를 두지 않습니다.`,
-        `주차장: ${sc.park.n}대 이상(판에서 주차 1칸 = 2대). 모든 주차면이 차로로 진입 도로와 이어져야 합니다.`,
+        `주차장: ${sc.park.n}대 이상(판에서 주차 1칸 = 2대). 모든 주차 칸이 ${DIR_KO[sc.park.from]} 진입 도로에 직접 닿거나 차로로 이어져야 합니다.`,
         `보행 동선: ${DIR_KO[main.d]} 주도로에서 보행로와 외부공간을 거쳐 모든 동의 출입구에 이르게 합니다.`,
         `보차분리: 보행로와 차로·주차가 맞닿는 곳(횡단)은 1곳 이하로 합니다.`
       ]),
@@ -5894,13 +5897,22 @@
     ];
   }
 
+  // 차량 동선: 지정 진입 도로에 맞닿은 차로·주차 칸에서 출발해 차로·주차 칸으로 이어진 범위
+  function p1ACarReach(sc, paint) {
+    const starts = [];
+    for (let y = 0; y < P1N; y++) for (let x = 0; x < P1N; x++) if ((paint[y][x] === "D" || paint[y][x] === "P") && p1OnEdge(y, x, sc.park.from)) starts.push([y, x]);
+    return p1Reach(starts, (y, x) => paint[y][x] === "D" || paint[y][x] === "P");
+  }
+
   function renderP1A(st) {
     const sc = p1AScen(st), a = p1.a;
     let s = p1SiteSvg(sc.roads, { river: sc.river, trees: sc.trees, pond: sc.pond });
+    const carReach = p1ACarReach(sc, a.paint);
     for (let y = 0; y < P1N; y++) for (let x = 0; x < P1N; x++) {
       const t = a.paint[y][x];
       if (!t) continue;
-      s += `<rect x="${p1X(x) + 1}" y="${p1Y(y) + 1}" width="${P1C - 2}" height="${P1C - 2}" rx="3" fill="${P1_COLORS[t]}" class="pb-paint pb-${t}"/>`;
+      const cut = (t === "P" || t === "D") && !carReach.has(p1Key(y, x));
+      s += `<rect x="${p1X(x) + 1}" y="${p1Y(y) + 1}" width="${P1C - 2}" height="${P1C - 2}" rx="3" fill="${P1_COLORS[t]}" class="pb-paint pb-${t}${cut ? " p1-cut" : ""}"><title>${cut ? `${DIR_KO[sc.park.from]} 진입 도로와 이어지지 않음` : ""}</title></rect>`;
       s += `<text x="${p1X(x) + P1C / 2}" y="${p1Y(y) + P1C / 2 + 4}" class="pb-label pb-label-${t}">${t === "P" ? "P2" : t === "D" ? "차" : "보"}</text>`;
     }
     sc.fac.forEach((f) => {
@@ -5994,7 +6006,7 @@
     const occ = p1AOcc(sc);
     const list = (t) => { const r = []; paint.forEach((row, y) => row.forEach((v, x) => { if (v === t) r.push([y, x]); })); return r; };
     const D = list("D"), P = list("P"), W = list("W");
-    const carReach = p1Reach(D.filter(([y, x]) => p1OnEdge(y, x, sc.park.from)), (y, x) => paint[y][x] === "D" || paint[y][x] === "P");
+    const carReach = p1ACarReach(sc, paint);
     const pOk = P.filter(([y, x]) => carReach.has(p1Key(y, x))).length;
     const wrongEntry = sc.roads.filter((r) => r.d !== sc.park.from && D.some(([y, x]) => p1OnEdge(y, x, r.d))).length;
     const pedCell = (y, x) => paint[y][x] === "W" || (occ[y][x] && occ[y][x][5] === "O");
@@ -6068,7 +6080,7 @@
     });
     const valid = stallRes.filter((r) => r.ok).length, disValid = stallRes.filter((r) => r.disOk).length;
     const truth = { site: P1B_SITE, barea: bArea, bcr: r1x(bcr * 10) / 10, gross, far: r1x(far * 10) / 10, floors: maxFl, height: maxFl * P1B_FH, legal, plan: valid };
-    return { sc, lim, F, G, maxFl, ringB, sunOver, capOver, bArea, gross, bcr, far, legal, disReq, valid, disValid, stalls: b.stalls.length, truth };
+    return { sc, lim, F, G, maxFl, ringB, sunOver, capOver, bArea, gross, bcr, far, legal, disReq, valid, disValid, stalls: b.stalls.length, stallRes, truth };
   }
   const P1_FORM = [["site", "대지면적", "㎡", 1], ["barea", "건축면적", "㎡", 1], ["bcr", "건폐율", "%", 0.1], ["gross", "연면적(지상)", "㎡", 1],
     ["far", "용적률", "%", 0.1], ["floors", "최고 층수", "층", 0], ["height", "최고 높이", "m", 0.1], ["legal", "법정 주차대수", "대", 0], ["plan", "계획 주차대수", "대", 0]];
@@ -6085,7 +6097,7 @@
       `<b>제2과제 대지분석·대지주차 (40점)</b> 36×36m 대지(1칸 = 3m, 층고 3m)에 ${sc.use}${eulReul(sc.use)} 계획합니다. 층수 도구로 칸마다 층수를 칠하고, 주차면과 차로를 그린 뒤 아래 개요표를 내 도면 기준으로 채웁니다.`,
       `<b>법규</b> ${sc.zone}, 건폐율 ${sc.bcr}% 이하(${lim.fpCap}칸), 용적률 ${sc.far}% 이하(${lim.farCap}칸), ${sc.capWhy}. 건축선·인접대지경계선에서 3m(가장자리 1칸) 띄웁니다.`,
       `<b>정북 일조</b> 북측 인접대지경계선에서 높이 10m 이하 부분 1.5m, 10m 초과 17m 이하 부분 5m, 17m 초과 부분은 높이의 1/2 이상 띄웁니다(건축법 제61조①). 줄별 허용 층수는 판 왼쪽 빨간 숫자입니다.`,
-      `<b>주차</b> ${sc.use} 시설면적 ${sc.per}㎡당 1대(주차장법 시행령 별표1, 0.5대 이상 올림). 주차면 1면 = 1×2칸, 진입 쪽 앞 2칸(6m)이 차로여야 하고 차로는 도로까지 이어져야 합니다. 법정 10대 이상이면 장애인전용 1면 이상을 건물에 붙여 둡니다.`
+      `<b>주차</b> ${sc.use} 시설면적 ${sc.per}㎡당 1대(주차장법 시행령 별표1, 0.5대 이상 올림). 주차면 1면 = 1×2칸, 진입 쪽 앞 2칸(6m)이 차로여야 하고 차로는 도로까지 이어져야 합니다(차로를 먼저 그리면 주차면이 차로 쪽으로 자동으로 돌아갑니다). 법정 10대 이상이면 장애인전용 1면 이상을 건물에 붙여 둡니다.`
     ];
   }
   function p1BBrief(sc, lim) {
@@ -6143,10 +6155,12 @@
       s += `<rect x="${p1X(x) + 1}" y="${p1Y(y) + 1}" width="${P1C - 2}" height="${P1C - 2}" class="p1-fl" style="fill-opacity:${0.25 + 0.75 * f / Math.max(sc.cap, 1)}"/>`;
       s += `<text x="${p1X(x) + P1C / 2}" y="${p1Y(y) + P1C / 2 + 4}" class="pb-label${bad ? " pb-over" : ""}">${f}F</text>`;
     }
-    b.stalls.forEach((stl) => {
+    const stallRes = p1BMetrics(st).stallRes;
+    b.stalls.forEach((stl, i) => {
+      const bad = !stallRes[i].ok;
       const [[y1, x1], [y2, x2]] = p1BStallCells(stl);
       const X = p1X(Math.min(x1, x2)) + 3, Y = p1Y(Math.min(y1, y2)) + 3, Wd = (Math.abs(x2 - x1) + 1) * P1C - 6, Ht = (Math.abs(y2 - y1) + 1) * P1C - 6;
-      s += `<rect x="${X}" y="${Y}" width="${Wd}" height="${Ht}" class="p1-stall${stl.dis ? " p1-stall-dis" : ""}"/><text x="${X + Wd / 2}" y="${Y + Ht / 2 + 4}" class="p1-stall-t">${stl.dis ? "장애" : "P"}</text>`;
+      s += `<rect x="${X}" y="${Y}" width="${Wd}" height="${Ht}" class="p1-stall${stl.dis ? " p1-stall-dis" : ""}${bad ? " p1-stall-bad" : ""}"><title>${bad ? "주차면 앞(긴 방향)에 차로 2칸(6m)이 없거나, 그 차로가 도로까지 이어지지 않음" : ""}</title></rect><text x="${X + Wd / 2}" y="${Y + Ht / 2 + 4}" class="p1-stall-t${bad ? " p1-stall-t-bad" : ""}">${bad ? "✕" : stl.dis ? "장애" : "P"}</text>`;
     });
     for (let y = 0; y < P1N; y++) s += `<text x="${P1PAD - 5}" y="${p1Y(y) + P1C / 2 + 4}" class="pb-ruler${b.tool === "F" ? "" : " pb-ruler-dim"}">${p1BAllowed(sc, y)}F</text>`;
     const m = p1BMetrics(st);
@@ -6181,7 +6195,14 @@
       b.drive[y][x] = true;
     } else if (b.tool === "S" || b.tool === "K") {
       if (!first) return;
-      const s = { y, x, o: b.dir, dis: b.tool === "K" };
+      // 앞에 차로 2칸(6m)이 있는 방향으로 자동으로 돌려 놓고, 없으면 차로가 붙은 방향, 그래도 없으면 버튼 방향
+      // 누른 칸을 포함하는 놓임(누른 칸이 앞·뒤 어느 쪽이든) 가운데 차로 쪽을 향하는 것을 고름
+      const free = (c) => p1BStallCells(c).every(([cy, cx]) => p1In(cy, cx) && !b.fl[cy][cx] && !b.drive[cy][cx] && stallAt(cy, cx) < 0);
+      const faces = (c, n) => p1BFronts(c).some((fr) => fr.slice(0, n).every(([cy, cx]) => p1In(cy, cx) && b.drive[cy][cx]));
+      const alt = b.dir === "v" ? "h" : "v";
+      const cand = [{ y, x, o: b.dir }, b.dir === "v" ? { y: y - 1, x, o: "v" } : { y, x: x - 1, o: "h" }, { y, x, o: alt }, alt === "v" ? { y: y - 1, x, o: "v" } : { y, x: x - 1, o: "h" }];
+      const pick = cand.find((c) => free(c) && faces(c, 2)) || cand.find((c) => free(c) && faces(c, 1)) || cand[0];
+      const s = { y: pick.y, x: pick.x, o: pick.o, dis: b.tool === "K" };
       const cells = p1BStallCells(s);
       if (!cells.every(([cy, cx]) => p1In(cy, cx))) { showToast("대지 밖으로 나갑니다"); return; }
       if (cells.some(([cy, cx]) => b.fl[cy][cx] || b.drive[cy][cx] || stallAt(cy, cx) >= 0)) { showToast("다른 것과 겹칩니다"); return; }
@@ -6702,7 +6723,7 @@
       a.gapRes.map((g) => ck(noneA ? null : g.ok, `동간 이격 ${g.A}–${g.B}`, `${g.need * 5}m 이상`)).join("") +
       ck(noneA ? null : a.treeNear === 0, "보호수목 이격", a.treeNear ? `붙은 동 ${a.treeNear}개` : "띄움") +
       ck(a.stalls >= a.sc.park.n, "주차 대수", `${a.stalls} / ${a.sc.park.n}대`) +
-      ck(a.pCells ? a.pOk === a.pCells && !a.wrongEntry : null, "차량 동선", `진입 도로 연결 ${a.pOk}/${a.pCells}칸${a.wrongEntry ? " · 다른 도로 출입" : ""}`) +
+      ck(a.pCells ? a.pOk === a.pCells && !a.wrongEntry : null, "차량 동선", `${DIR_KO[a.sc.park.from]} 진입 도로와 이어진 주차 ${a.pOk}/${a.pCells}칸${a.wrongEntry ? " · 다른 도로 출입" : ""}${a.pOk < a.pCells ? " (빨간 점선 칸)" : ""}`) +
       ck(noneA ? null : a.bReached === a.bTotal, "보행 접근", `${a.bReached} / ${a.bTotal}개 동`) +
       ck(a.crossings <= 1, "보차분리", `맞닿음 ${a.crossings}곳 (1곳 이하)`) +
       `</ul><div class="ck-sub">제2과제 대지분석·대지주차</div><ul class="ck-list">` +
@@ -6713,7 +6734,7 @@
       ck(noneB ? null : b.far <= sc.far + 1e-9, "용적률", `${r1x(b.far)} / ${sc.far}%`) +
       ck(noneB ? null : b.G >= b.lim.opt * 0.85, "규모(이론 최대 대비)", `${b.gross} / ${b.lim.opt * P1B_CELL_M2}㎡`) +
       ck(noneB ? null : b.valid >= b.legal, "주차 대수", `유효 ${b.valid} / 법정 ${b.legal}대`) +
-      ck(b.stalls ? b.valid === b.stalls : null, "주차면 진입(앞 6m 차로)", `${b.valid} / ${b.stalls}면`) +
+      ck(b.stalls ? b.valid === b.stalls : null, "주차면 진입(앞 6m 차로)", `${b.valid} / ${b.stalls}면${b.valid < b.stalls ? " (✕ 표시 면)" : ""}`) +
       (b.disReq ? ck(b.disValid >= b.disReq, "장애인전용 주차", `${b.disValid} / ${b.disReq}면`) : "") +
       ck(noneB ? null : b.formOk === b.form.length, "건축 개요표", `${b.formOk} / ${b.form.length}항목 일치`) + `</ul>`;
   }
