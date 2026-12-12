@@ -1536,10 +1536,12 @@
     body:not(.mobile-nav-active) .period-board .pb-conditions { display: none; }
     .period-brief-head { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
     .period-brief .pb-conditions { display: block; }
+    .period-brief .brief-sub { margin: 2px 0 4px; padding-left: 16px; list-style: disc; }
+    .period-brief .brief-sub li { margin-bottom: 1px; }
     .brief-rubric { margin-top: 8px; font-size: 11.5px; line-height: 1.5; }
     .brief-rubric b { display: block; margin-bottom: 2px; }
     .brief-rubric li { margin-bottom: 3px; }
-    .brief-rubric .na { color: var(--ink-muted); }
+    .brief-rubric .na, .period-brief .pb-conditions .na { color: var(--ink-muted); }
     .side-period .section-title { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 6px; font-weight: 800; font-size: 12px; }
     .side-period .section-title small { font-weight: 500; color: var(--ink-muted); }
     .side-block { margin-bottom: 10px; }
@@ -1591,6 +1593,7 @@
     .pb-label-D, .pb-label-W { fill: #16181c; }
     .pb-over { fill: #ffd2cc; text-decoration: underline; }
     .pb-ruler { font-size: 10px; fill: #cf3a2c; text-anchor: end; font-weight: 700; }
+    .pb-ruler-dim { opacity: 0.6; }
     .pb-bld { fill: #dfe7f2; stroke: #2f5c9b; stroke-width: 1; }
     .pb-core { fill: #8b8f97; }
     .pb-column-free { fill: url(#pbFreeHatch); stroke: #2f5c9b; stroke-width: 1.5; stroke-dasharray: 4 3; }
@@ -5682,7 +5685,83 @@
       `<b>시설</b> 건물 ${sp.fp}칸(±1칸), 마당 ${sp.gardenReq}칸 이상(건물과 맞닿게), 주차 ${sp.parkReq}대(1칸 = 1대, 1대 이상은 건물이나 보행로에 붙여 장애인 주차).`,
       `<b>동선</b> 주차는 차로를 거쳐 도로에, 건물은 보행로를 거쳐 도로에 이어야 합니다. 보행로는 차로·주차와 맞닿지 않게 분리합니다(보차분리).`,
       `<b>대지분석</b> 정북 일조: ${sp.northRoad ? "북측이 도로라 북쪽 첫 줄은 2층까지" : "북쪽 대지경계선에서 첫 줄은 1층, 둘째 줄은 2층까지"}, 그 밖은 ${sp.maxF}층까지. 건물 칸의 층수 합(연면적) ${sp.grossReq}칸 이상, 건축면적 ${sp.maxFp}칸 이하.`,
-      `<span class="pb-note">위 수치는 게임 지문 설정입니다. 실제 시험처럼 1교시는 2교시와 별개 문제라, 건물 위치는 2교시 기준안과 달라도 됩니다.</span>`
+      `<span class="pb-note">요약 지문입니다. 대지 현황·동선·주차·도면 작성 요령까지 담은 전체 지문은 '지문' 탭에 있습니다. 수치는 게임 지문 설정입니다.</span>`
+    ];
+  }
+
+  // 1교시 배치계획 전체 지문: 실제 기출 지문 구성(과제 개요 → 대지 현황 → 계획 시설·규모 → 배치·동선·주차 → 대지분석 → 도면 작성 요령 → 유의 사항)을 따름
+  function p1Brief(st, sp) {
+    const dirs = { N: "북측", S: "남측", E: "동측", W: "서측" };
+    const fd = st.frontageDirs || [];
+    const roadW = (String(st.client || "").match(/(\d+)m/) || [])[1];
+    const roadTxt = fd.map((d) => dirs[d]).join("·") + (roadW && fd.length === 1 ? ` ${roadW}m` : "") + " 도로";
+    const where = (y, x) => {
+      const ns = y <= 2 ? "북" : y >= 5 ? "남" : "", ew = x <= 2 ? "서" : x >= 5 ? "동" : "";
+      return ns || ew ? `${ns}${ew}측` : "중앙";
+    };
+    // 대지 끝에서 이어진 줄은 "남측 끝 2줄"처럼 묶어서 씀
+    const edgeBands = (list, lo, hi) => {
+      const set = new Set(list), out = [];
+      let a = 0; while (set.has(a)) { set.delete(a); a++; }
+      if (a) out.push(`${lo} ${a}줄`);
+      let b = 0; while (set.has(GRID_SIZE - 1 - b)) { set.delete(GRID_SIZE - 1 - b); b++; }
+      if (b) out.push(`${hi} ${b}줄`);
+      set.forEach((i) => out.push(`${lo}에서 ${i + 1}번째 줄`));
+      return out;
+    };
+    const rParts = [...edgeBands(st.restrictedRows || [], "북측", "남측"), ...edgeBands(st.restrictedCols || [], "서측", "동측")];
+    if ((st.restrictedCoords || []).length) rParts.push(`그 밖 ${st.restrictedCoords.length}칸`);
+    const trees = st.protectedTrees || [], ponds = st.pondCoords || [];
+    const restrictedN = getStageRestrictedSet(st).size;
+    const title = st.programName || "근린 커뮤니티 시설";
+    const ul = (arr) => `<ul class="brief-sub">${arr.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    const allowRows = [];
+    for (let y = 0; y < GRID_SIZE && sp.allowed(y) < sp.maxF; y++) allowRows.push(`${y === 0 ? "첫" : y === 1 ? "둘째" : `${y + 1}번째`} 줄 ${sp.allowed(y)}층`);
+    const allowTxt = (sp.northRoad ? "북측이 도로라 " : "북쪽 대지경계선부터 ") + (allowRows.length ? allowRows.join(", ") + ", 그 밖은" : "모든 줄") + ` ${sp.maxF}층까지`;
+    const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? a : b; };
+    return [
+      `<b>과제명</b> ${title} 배치계획`,
+      `<b>1. 과제 개요</b> 주어진 대지에 ${title}${josa(title, "을", "를")} 계획하려 합니다. 대지 현황과 계획 조건을 고려해 건축물, 외부공간, 주차장, 차량·보행 동선을 배치하고 대지분석에 따른 건축 가능 규모를 확인하세요.`,
+      `<b>2. 대지 현황</b>` + ul([
+        `접도: ${roadTxt}에 접합니다. 차량과 보행자는 모두 이 도로에서 진입합니다.`,
+        `대지 규모: 8×8 모듈(1칸은 게임 계획 모듈이며 실제 ㎡가 아님). 굵은 점선이 대지경계선입니다.`,
+        restrictedN ? `건축선 후퇴: ${rParts.join(", ") || `${restrictedN}칸`}(붉은 빗금). 건축물과 주차는 둘 수 없고, 차로·보행로·마당은 둘 수 있습니다.` : "건축선 후퇴 구역은 없습니다.",
+        trees.length ? `보호수목: ${trees.length}그루(${trees.map(([y, x]) => where(y, x)).join("·")}, 초록 원). 현 위치에 보존합니다.` : "보호수목은 없습니다.",
+        ponds.length ? `연못: ${ponds.length}칸(${[...new Set(ponds.map(([y, x]) => where(y, x)))].join("·")}, 푸른 칸). 현 상태로 보존합니다.` : "연못은 없습니다.",
+        `지형: 평탄지로 봅니다(레벨 차 없음).`
+      ]),
+      `<b>3. 계획 시설 및 규모</b>` + ul([
+        `건축물: 1동, 건축면적 ${sp.fp}칸(±1칸), 최고 ${sp.maxF}층, 연면적(건물 칸 층수의 합) ${sp.grossReq}칸 이상`,
+        `외부공간(마당): ${sp.gardenReq}칸 이상`,
+        `주차장: ${sp.parkReq}대(1칸 = 1대), 장애인전용 주차 1대 이상 포함`,
+        `차로·보행로: 동선 조건을 만족하도록 필요한 만큼`
+      ]),
+      `<b>4. 배치 계획 조건</b>` + ul([
+        `건축물은 한 덩어리(1동)로 계획합니다.`,
+        `마당은 건축물에 맞닿게 두어 건물과 외부공간이 이어지게 합니다.`,
+        `보호수목과 연못 칸에는 어떤 시설도 두지 않고, 건축물은 보호수목과 맞닿지 않게 한 칸 이상 띄웁니다.`,
+        restrictedN ? `건축선 후퇴 구역(붉은 빗금)에는 건축물과 주차를 두지 않습니다.` : `대지경계선 밖으로 시설을 두지 않습니다.`
+      ]),
+      `<b>5. 동선 계획 조건</b>` + ul([
+        `차량 동선: 도로 → 차로 → 주차. 모든 주차면이 차로를 거쳐 도로와 이어져야 합니다(도로에 붙은 차로 칸이 차량 출입구).`,
+        `보행 동선: 도로 → 보행로 → 건축물. 건축물이 도로에 바로 접하면 보행 접근이 된 것으로 봅니다.`,
+        `보차분리: 보행로는 차로·주차와 맞닿지 않게 분리합니다.`
+      ]),
+      `<b>6. 주차 계획 조건</b>` + ul([
+        `주차 ${sp.parkReq}대 이상을 확보합니다.`,
+        `장애인전용 주차 1대 이상을 건축물이나 보행로에 맞닿게 둡니다.`
+      ]),
+      `<b>7. 대지분석(법규 조건)</b>` + ul([
+        `정북방향 일조: ${allowTxt}입니다. 줄별 허용 층수는 판 왼쪽 빨간 숫자로 보입니다.`,
+        `건축면적: ${sp.maxFp}칸 이하`,
+        `연면적: ${sp.grossReq}칸 이상(건물 칸마다 층수 도구로 층수를 정함)`
+      ]),
+      `<b>8. 도면 작성 요령</b> 건축물 외곽선과 층수, 주출입구, 주차구획과 장애인전용 주차 표시, 차량·보행 동선, 주요 치수를 표현합니다. <span class="na">판에서는 표현을 채점하지 않습니다(게임 미채점).</span>`,
+      `<b>9. 유의 사항</b>` + ul([
+        `위 수치와 조건은 게임 지문 설정입니다. 실제 시험은 문제지의 조건을 따릅니다.`,
+        `1교시는 2교시와 별개 문제라, 건물 위치는 2교시 기준안과 달라도 됩니다.`,
+        `건축선·제한선을 침범하면 법규 항목이 0점이 되고, 건축물이나 마당이 없으면 시설 누락으로 감점됩니다.`
+      ])
     ];
   }
 
@@ -5700,9 +5779,8 @@
       const over = c.t === "B" && c.f > sp.allowed(y);
       s += `<text x="${pbX(x) + PB_CELL / 2}" y="${pbY(y) + PB_CELL / 2 + 5}" class="pb-label pb-label-${c.t}${over ? " pb-over" : ""}">${label}</text>`;
     }
-    if (p1Tool === "F") {
-      for (let y = 0; y < GRID_SIZE; y++) s += `<text x="${PB_PAD - 6}" y="${pbY(y) + PB_CELL / 2 + 4}" class="pb-ruler">${sp.allowed(y)}F</text>`;
-    }
+    // 정북 일조 허용 층수: 줄마다 왼쪽에 항상 표시(층수 도구를 고르면 진하게)
+    for (let y = 0; y < GRID_SIZE; y++) s += `<text x="${PB_PAD - 6}" y="${pbY(y) + PB_CELL / 2 + 4}" class="pb-ruler${p1Tool === "F" ? "" : " pb-ruler-dim"}">${sp.allowed(y)}F</text>`;
     document.getElementById("pbConditions").innerHTML = p1Conditions(st, sp).map((t) => `<li>${t}</li>`).join("");
     document.getElementById("pbTools").innerHTML = P1_TOOLS.map(([k, name, c]) =>
       `<button type="button" class="pb-tool${p1Tool === k ? " selected" : ""}" data-tool="${k}"><i style="background:${c}"></i>${name}</button>`).join("");
@@ -5713,7 +5791,7 @@
     document.getElementById("pbCanvas").innerHTML = boardSvgShell(s);
     document.getElementById("pbSection").innerHTML = "";
     bindBoardPointer();
-    renderPeriodSide(1, p1Conditions(st, sp));
+    renderPeriodSide(1, p1Brief(st, sp));
   }
 
   function p1Apply(y, x, first) {
@@ -6141,7 +6219,8 @@
     1: () => P1_TOOLS.filter(([k]) => !["F", "X"].includes(k)).map(([, n, c]) => [`background:${c}`, n]).concat([
       ["background:repeating-linear-gradient(45deg,#f6d6d1 0 3px,#fff 3px 6px)", "건축선 후퇴(건물·주차 불가)"],
       ["background:#dcefe2;border-color:#2f7a4b;border-radius:50%", "보호수목"], ["background:#d7e8f5;border-color:#4c86b8", "연못"],
-      ["background:#e9e8e3", "도로"], ["border-style:dashed;background:transparent", "대지경계선"]]),
+      ["background:#e9e8e3", "도로"], ["border-style:dashed;background:transparent", "대지경계선"],
+      ["border:none;border-left:3px solid #cf3a2c;background:transparent;width:6px", "왼쪽 빨간 숫자: 줄별 정북 일조 허용 층수"]]),
     3: () => [["background:#dfe7f2;border-color:#2f5c9b", "건물 칸"], ["background:#8b8f97", "계단·코어"],
       ["border:1.5px dashed #2f5c9b;background:repeating-linear-gradient(45deg,#2f5c9b 0 1.5px,#dfe7f2 1.5px 5px)", "무주공간(최상층 메인, 빗금)"], ["background:#fff;border:2px solid #cf3a2c", "DS 설비 샤프트"],
       ["background:#16181c", "기둥(격자점)"], ["background:#b08900;height:4px;border:none", "큰보"], ["border:none;border-top:2px dashed #cf3a2c;height:0", "높이 제한선(단면)"]]
