@@ -1756,15 +1756,17 @@
 
         <div id="panel-mass" class="panel">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:11.5px; font-weight:700;">등각 3D 매스 뷰 (드래그 회전 · 휠 확대)</span>
+            <span class="p2-only" style="font-size:11.5px; font-weight:700;">등각 3D 매스 뷰 (드래그 회전 · 휠 확대)</span>
+            <span class="p3-only" style="font-size:11.5px; font-weight:700;">3교시 구조 3D (드래그 회전 · 휠 확대)</span>
             <div style="display:flex; gap:4px;">
-              <button type="button" id="toggle3DFlowBtn">3D 동선 OFF</button>
+              <button type="button" id="toggle3DFlowBtn" class="p2-only">3D 동선 OFF</button>
               <button type="button" id="save3DPngBtn">PNG</button>
-              <button type="button" id="openRender3DBtn">투시도</button>
+              <button type="button" id="openRender3DBtn" class="p2-only">투시도</button>
               <button type="button" id="resetViewBtn">시점 초기화</button>
             </div>
           </div>
           <canvas id="massCanvas"></canvas>
+          <div class="side-note p3-only">3교시 판의 평면·층고를 그대로 세웠습니다. 검은 선은 기둥, 빨간 기둥은 설비 샤프트이며 건물 위에 겹쳐 보입니다.</div>
         </div>
       </div>
 
@@ -1787,7 +1789,7 @@
     <section class="col-center">
       <div class="card">
         <button type="button" id="mobileStatus" class="mobile-status plan-only" aria-label="면적·동선·관계 현황"></button>
-        <div id="quickBriefCard" class="quick-brief-card collapsed">
+        <div id="quickBriefCard" class="quick-brief-card collapsed p2-only">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">
             <button type="button" id="quickBriefToggle" class="btn-ghost" style="padding:1px 5px; min-height:26px; font-weight:800;">
               <span id="quickBriefArrow">▸</span> 요약 지문
@@ -5955,6 +5957,7 @@
     }));
     bindBoardPointer();
     renderPeriodSide(3, p3Conditions(st, sp));
+    if (document.getElementById("panel-mass")?.classList.contains("active")) draw3DMass();
   }
 
   function p3Apply(hit, first) {
@@ -6263,6 +6266,7 @@
       p3.base = p3BasePlan(st);
     }
     renderPeriodBoard();
+    if (p !== 1 && document.getElementById("panel-mass")?.classList.contains("active")) requestAnimationFrame(() => draw3DMass());
     const res = lastExamResult[p];
     const box = document.getElementById("examRubric");
     if (res) renderExamRubric(res); else if (box) box.style.display = "none";
@@ -7648,7 +7652,14 @@
     const treeSet = getStageTreeSet(st);
     const pondSet = getStagePondSet(st);
     // 층 탭을 고르면 그 층 위는 잘라 내 평면처럼 보이게
-    const cutFloor = viewLayerFilter === "all" ? 0 : Number(viewLayerFilter);
+    const p3Mode = currentPeriod === 3 && !!p3;
+    const cutFloor = p3Mode || viewLayerFilter === "all" ? 0 : Number(viewLayerFilter);
+    // 3교시: 층고(m)를 그대로 높이에 반영(2교시는 층마다 같은 높이)
+    const zAt = (n) => {
+      if (!p3Mode) return n * 0.66;
+      const u = 0.66 / 3.9;
+      return n <= 0 ? 0 : (p3.f1 + p3.fu * (n - 1)) * u;
+    };
 
     // 접도 방향의 도로
     (st.frontageDirs || []).forEach((d) => {
@@ -7707,10 +7718,11 @@
     const blocks = [];
     for (let gy = 0; gy < GRID_SIZE; gy++) {
       for (let gx = 0; gx < GRID_SIZE; gx++) {
-        const cell = gridState[gy][gx];
+        const pc = p3Mode ? p3.base.cells[gy][gx] : null;
+        const cell = p3Mode ? { floors: (pc.floors || [null, null, null]).map((z, i) => (i < pc.h ? z : null)) } : gridState[gy][gx];
         if (!cell) continue;
-        const zone = getCellPrimaryZone(cell);
-        const height = getCellHeight(cell);
+        const zone = p3Mode ? (pc.h ? (pc.floors.find(Boolean) || "main") : "empty") : getCellPrimaryZone(cell);
+        const height = p3Mode ? pc.h : getCellHeight(cell);
         const isProtectedTree = treeSet.has(`${gy},${gx}`);
         if (zone === "empty" && !isProtectedTree) continue;
         const wx = gx - half + 0.5, wy = gy - half + 0.5;
@@ -7779,7 +7791,6 @@
         return;
       }
 
-      const floorUnit = 0.66;
       const corner = (sx, sy, z) => project3D(wx + sx * s, wy + sy * s, z, cx, cy, scale);
       const sides = [
         { a: [-1, 1], b: [1, 1], nx: 0, ny: 1, shade: "left", dir: "front" },
@@ -7800,13 +7811,13 @@
         const fz = floors[fl - 1];
         if (!fz) continue;
         const fc = ZONE_COLORS[fz] || ZONE_COLORS.main;
-        const z0 = (fl - 1) * floorUnit, z1 = fl * floorUnit;
+        const z0 = zAt(fl - 1), z1 = zAt(fl);
 
         if (fl > 1 && !floors[fl - 2]) {
           // 필로티 기둥: 아래에 층이 있으면 그 지붕에서, 없으면 땅에서
           let below = fl - 2;
           while (below >= 0 && !floors[below]) below--;
-          const zBase = (below + 1) * floorUnit;
+          const zBase = zAt(below + 1);
           [[-0.36, -0.36], [0.36, 0.36]].forEach(([px, py]) => {
             const pBot = project3D(wx + px, wy + py, zBase, cx, cy, scale);
             const pTop = project3D(wx + px, wy + py, z0, cx, cy, scale);
@@ -7831,7 +7842,27 @@
       }
     });
 
-    if (show3DFlow) {
+    if (p3Mode) {
+      // 기둥(격자점)과 설비 샤프트를 건물 위에 겹쳐 그림
+      const cellsP3 = p3.base.cells;
+      const hAt = (y, x) => (y >= 0 && x >= 0 && y < GRID_SIZE && x < GRID_SIZE ? cellsP3[y][x].h : 0);
+      p3.cols.forEach((k) => {
+        const [j, i] = k.split(",").map(Number);
+        const top = zAt(Math.max(hAt(j - 1, i - 1), hAt(j - 1, i), hAt(j, i - 1), hAt(j, i), 1));
+        const b = project3D(i - half, j - half, 0, cx, cy, scale), t = project3D(i - half, j - half, top, cx, cy, scale);
+        ctx.strokeStyle = "#16181c"; ctx.lineWidth = Math.max(2.5, scale * 0.1);
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+      });
+      p3.shafts.forEach((k) => {
+        const [y, x] = k.split(",").map(Number);
+        const wx = x - half + 0.5, wy = y - half + 0.5;
+        const b = project3D(wx, wy, 0, cx, cy, scale), t = project3D(wx, wy, zAt(hAt(y, x)) + 0.12, cx, cy, scale);
+        ctx.strokeStyle = "#cf3a2c"; ctx.lineWidth = Math.max(4, scale * 0.22);
+        ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+      });
+    }
+
+    if (show3DFlow && !p3Mode) {
       const conn = analyzeConnectivity(gridState);
       if (conn.routePoints.length >= 2) {
         const projPts = conn.routePoints.map((p) =>
