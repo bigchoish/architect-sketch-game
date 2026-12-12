@@ -5029,7 +5029,7 @@
   // 2교시 평면설계 지문을 실제 시험지 구성(과제 개요 → 대지 조건 → 건축 개요 → 실별 소요면적표 → 설계 조건 → 도면 작성 요령 → 유의 사항)으로 보여 줌
   // 1칸 = 6m×6m = 36㎡ [게임 모듈 환산]
   function planExamBriefHtml(st) {
-    const M2 = 36, dirs = { N: "북측", S: "남측", E: "동측", W: "서측" };
+    const MOD = stageModule(st), M2 = MOD * MOD, SITE = 8 * MOD, dirs = { N: "북측", S: "남측", E: "동측", W: "서측" };
     const opts = getStageProgramOptions(st);
     const floors = [...new Set(opts.map((o) => o.floor))].sort((a, b) => a - b);
     const maxF = Math.max(1, ...st.heights.flat(), ...floors);
@@ -5044,25 +5044,25 @@
       const list = opts.filter((o) => o.floor === fl);
       const sub = list.reduce((s, o) => s + o.required, 0);
       total += sub;
-      return list.map((o, i) => `<tr>${i === 0 ? `<th rowspan="${list.length + 1}">${fl}층</th>` : ""}<td>${escapeHtml(o.name)}</td><td>${o.required}칸</td><td>${o.required * M2}㎡</td></tr>`).join("") +
-        `<tr class="ref-sub"><td>소계</td><td>${sub}칸</td><td>${sub * M2}㎡</td></tr>`;
+      return list.map((o, i) => `<tr>${i === 0 ? `<th rowspan="${list.length + 1}">${fl}층</th>` : ""}<td>${escapeHtml(o.name)}</td><td>${o.required}칸</td><td>${fmtNum(o.required * M2)}㎡</td></tr>`).join("") +
+        `<tr class="ref-sub"><td>소계</td><td>${sub}칸</td><td>${fmtNum(sub * M2)}㎡</td></tr>`;
     }).join("");
     const sec = (t, body) => `<div class="ref-sec"><b>${t}</b>${body}</div>`;
     return sec(`과제명: ${escapeHtml(st.programName || "복합 시설")}`, "") +
       sec("1. 과제 개요", `<p>주어진 대지에 ${escapeHtml(st.programName || "시설")}${eulReul(st.programName || "시설")} 계획하려 합니다. 대지 현황, 실별 소요면적, 설계 조건을 고려해 ${floors.length > 1 ? `${floors[0]}층~${floors[floors.length - 1]}층` : "1층"} 평면도를 작성하세요.</p>`) +
       sec("2. 대지 조건", ul([
-        `대지: 48m×48m = 2,304㎡(판 8×8칸, 1칸 = 6m×6m = 36㎡)`,
+        `대지: ${fmtNum(SITE)}m×${fmtNum(SITE)}m = ${fmtNum(SITE * SITE)}㎡(판 8×8칸, 1칸 = ${MOD}m×${MOD}m = ${fmtNum(M2)}㎡)`,
         `접도: ${fd.map((d) => dirs[d]).join("·")}${roadW && fd.length === 1 ? ` ${roadW}m` : ""} 도로`,
         restricted ? `건축선 후퇴 구역 ${restricted}칸(붉은 빗금)에는 건축물을 두지 않습니다.` : "건축선 후퇴 구역은 없습니다.",
         `보호수목 ${trees}그루, 연못 ${ponds}칸은 현 상태로 보존합니다.`
       ])) +
       sec("3. 건축 개요", ul([
-        `규모: 지상 ${maxF}층, 구조: 철근콘크리트조, 기둥 간격 6m(1칸)`,
+        `규모: 지상 ${maxF}층, 구조: 철근콘크리트조, 기둥 간격 ${MOD}m(1칸)`,
         `층고: 1층 4.2m, 기준층 3.9m [게임 지문 설정]`,
-        `건축면적: ${fp}칸(${fp * M2}㎡) 이하, 건폐율 ${Math.round(fp * M2 / 2304 * 1000) / 10}% 이하`,
-        `연면적: 실별 소요면적 합계 ${total}칸(${total * M2}㎡) 내외`
+        `건축면적: ${fp}칸(${fmtNum(fp * M2)}㎡) 이하, 건폐율 ${Math.round(fp / 64 * 1000) / 10}% 이하`,
+        `연면적: 실별 소요면적 합계 ${total}칸(${fmtNum(total * M2)}㎡) 내외`
       ])) +
-      sec("4. 실별 소요면적표", `<table class="ref-table ref-area"><tr><th>층</th><th>실명</th><th>칸</th><th>면적</th></tr>${rows}<tr class="ref-sub"><th>합계</th><td></td><td>${total}칸</td><td>${total * M2}㎡</td></tr></table>${outdoor.length ? ul(outdoor.map((t) => `외부공간: ${escapeHtml(t)}`)) : ""}`) +
+      sec("4. 실별 소요면적표", `<table class="ref-table ref-area"><tr><th>층</th><th>실명</th><th>칸</th><th>면적</th></tr>${rows}<tr class="ref-sub"><th>합계</th><td></td><td>${total}칸</td><td>${fmtNum(total * M2)}㎡</td></tr></table>${outdoor.length ? ul(outdoor.map((t) => `외부공간: ${escapeHtml(t)}`)) : ""}`) +
       sec("5. 설계 조건", ul(getMajorRelations(st).map((t) => escapeHtml(t)))) +
       sec("6. 도면 작성 요령", ul(["각 층 평면도 축척 1/200", "기둥 중심선과 주요 치수, 실명과 면적, 바닥 레벨을 표기합니다.", "주출입구·부출입구, 계단·승강기·화장실을 표시합니다.",
         "<span class=\"na\">게임에서는 칸마다 실명을 붙였는지로 판정합니다.</span>"])) +
@@ -5723,14 +5723,21 @@
     for (const ch of String(st.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return h;
   }
+  // 문제마다 다른 기둥 간격(1칸 크기) [게임 설정, 기출에서 흔한 6.0·7.2·7.5·8.1m]
+  function stageMix(st, salt) { let h = (stageHash(st) ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return (h ^ (h >>> 16)) >>> 0; }
+  function stageModule(st) { return [6, 7.2, 7.5, 8.1][stageMix(st, 1) % 4]; }
+  const fmtNum = (v) => (Math.round(v * 100) / 100).toLocaleString("ko-KR");
 
   // ===== 1교시 대지계획 판: 제1과제 배치계획 + 제2과제 대지분석·대지주차 =====
   // 실제 출제 구조(2025~2026 과제명)를 따름: 배치계획은 큰 대지에 여러 동과 외부공간·주차를 배치하고,
   // 대지분석·주차는 용도지역·건폐율·용적률·정북 일조로 건축가능영역과 규모를 찾고 법정 주차대수와 개요를 산정함.
   const P1N = 12, P1C = 38, P1PAD = 26, P1SIZE = P1C * P1N + P1PAD * 2;
   const p1X = (x) => P1PAD + x * P1C, p1Y = (y) => P1PAD + y * P1C;
-  const p1In = (y, x) => y >= 0 && y < P1N && x >= 0 && x < P1N;
-  const p1Ring = (y, x) => y === 0 || x === 0 || y === P1N - 1 || x === P1N - 1;
+  // 지금 그리는·채점하는 과제의 대지 크기(칸). 판 12×12 가운데 왼쪽 위부터 p1W×p1H가 대지
+  let p1W = P1N, p1H = P1N;
+  function p1UseSite(sc) { p1W = sc.w || P1N; p1H = sc.h || P1N; }
+  const p1In = (y, x) => y >= 0 && y < p1H && x >= 0 && x < p1W;
+  const p1Ring = (y, x) => y === 0 || x === 0 || y === p1H - 1 || x === p1W - 1;
   const DIR_KO = { N: "북측", S: "남측", E: "동측", W: "서측" };
   const P1_COLORS = { B: "#2f5c9b", O: "#60b67e", D: "#c9c4bb", W: "#e9b45a", P: "#8b8f97" };
 
@@ -5772,7 +5779,7 @@
         { t: "touch", a: "O2", b: "B", txt: "치유정원은 재활동에 접하게 둡니다." }, { t: "touch", a: "O2", b: "C", txt: "치유정원은 숙소동에도 접하게 둡니다." },
         { t: "inner", a: "O2", txt: "치유정원은 대지 가장자리 띠(1칸)에 걸치지 않게 안쪽에 둡니다." }] }
   ];
-  // 제2과제 대지분석·대지주차 시나리오 [게임 설정]. 대지 36×36m, 1칸 = 3m, 층고 3m, 북측은 인접대지
+  // 제2과제 대지분석·대지주차 시나리오 [게임 설정]. 대지 27~36m(문제마다 다름), 1칸 = 3m, 층고 3m, 북측은 인접대지
   const P1B_SCEN = [
     { use: "제2종 근린생활시설", zone: "제2종 일반주거지역", bcr: 60, far: 200, cap: 5, capWhy: "지구단위계획 최고 5층", per: 200, roads: [{ d: "S", w: 8 }] },
     { use: "업무시설", zone: "제3종 일반주거지역", bcr: 50, far: 250, cap: 7, capWhy: "지구단위계획 최고 7층", per: 150, roads: [{ d: "S", w: 10 }, { d: "E", w: 6 }] },
@@ -5781,15 +5788,28 @@
     { use: "업무시설", zone: "제2종 일반주거지역", bcr: 60, far: 220, cap: 6, capWhy: "지구단위계획 최고 6층", per: 150, roads: [{ d: "E", w: 12 }] },
     { use: "교육연구시설(학원)", zone: "제3종 일반주거지역", bcr: 50, far: 220, cap: 6, capWhy: "지구단위계획 최고 6층", per: 300, roads: [{ d: "S", w: 10 }] }
   ];
-  const P1B_SITE = 1296, P1B_CELL_M2 = 9, P1B_FH = 3;
+  const P1B_CELL_M2 = 9, P1B_FH = 3;
 
   function p1ScenIdx(st) {
     const t = getMajorTemplateStage(st);
     const i = BASE_STAGES.findIndex((b) => b.id === t?.id);
     return i >= 0 ? i % 6 : stageHash(st) % 6;
   }
-  const p1AScen = (st) => P1A_SCEN[p1ScenIdx(st)];
-  const p1BScen = (st) => P1B_SCEN[p1ScenIdx(st)];
+  // 문제마다 대지 크기·도로 폭이 달라지게 [게임 설정]. 배치계획 1칸 = 5m(55~60m), 대지분석 1칸 = 3m(27~36m)
+  function p1Vary(st, base, sizes, minW) {
+    const hh = stageMix(st, sizes.length);
+    let w = sizes[hh % sizes.length], h = sizes[Math.floor(hh / sizes.length) % sizes.length];
+    const pts = [...(base.trees || []), ...(base.pond || [])];
+    const maxDim = Math.max(0, ...(base.fac || []).map((f) => Math.max(f[2], f[3])));
+    while (w < P1N && (pts.some(([, x]) => x > w - 2) || maxDim > w - 2)) w++;
+    while (h < P1N && (pts.some(([y]) => y > h - 2) || maxDim > h - 2)) h++;
+    const dw = [0, 2, -2, 4][Math.floor(hh / 16) % 4];
+    const roads = base.roads.map((r) => ({ ...r, w: Math.max(r.main ? 8 : minW, r.w + dw) }));
+    return { ...base, w, h, roads };
+  }
+  const p1AScen = (st) => p1Vary(st, P1A_SCEN[p1ScenIdx(st)], [12, 11], 6);
+  const p1BScen = (st) => p1Vary(st, P1B_SCEN[p1ScenIdx(st)], [12, 10, 11, 9], 4);
+  const p1BSite = (sc) => sc.w * sc.h * P1B_CELL_M2;
 
   let p1 = null;
   let pbPainting = false;
@@ -5800,12 +5820,12 @@
 
   // ----- 공통 그리기 -----
   function p1RoadSvg(roads, river) {
-    const L = P1C * P1N, w = P1PAD - 4;
+    const LW = P1C * p1W, LH = P1C * p1H, w = P1PAD - 4, midX = P1PAD + LW / 2, midY = P1PAD + LH / 2, sY = P1PAD + LH + 2, eX = P1PAD + LW + 2;
     const one = (d, label, cls) => {
-      if (d === "N") return `<rect x="${P1PAD}" y="2" width="${L}" height="${w}" class="${cls}"/><text x="${P1SIZE / 2}" y="${2 + w / 2 + 4}" class="pb-road-t">${label}</text>`;
-      if (d === "S") return `<rect x="${P1PAD}" y="${P1SIZE - P1PAD + 2}" width="${L}" height="${w}" class="${cls}"/><text x="${P1SIZE / 2}" y="${P1SIZE - P1PAD + 2 + w / 2 + 4}" class="pb-road-t">${label}</text>`;
-      const cx = d === "W" ? 2 + w / 2 : P1SIZE - P1PAD + 2 + w / 2;
-      return `<rect x="${d === "W" ? 2 : P1SIZE - P1PAD + 2}" y="${P1PAD}" width="${w}" height="${L}" class="${cls}"/><text x="${cx}" y="${P1SIZE / 2}" class="pb-road-t" transform="rotate(${d === "W" ? -90 : 90} ${cx} ${P1SIZE / 2})">${label}</text>`;
+      if (d === "N") return `<rect x="${P1PAD}" y="2" width="${LW}" height="${w}" class="${cls}"/><text x="${midX}" y="${2 + w / 2 + 4}" class="pb-road-t">${label}</text>`;
+      if (d === "S") return `<rect x="${P1PAD}" y="${sY}" width="${LW}" height="${w}" class="${cls}"/><text x="${midX}" y="${sY + w / 2 + 4}" class="pb-road-t">${label}</text>`;
+      const cx = d === "W" ? 2 + w / 2 : eX + w / 2;
+      return `<rect x="${d === "W" ? 2 : eX}" y="${P1PAD}" width="${w}" height="${LH}" class="${cls}"/><text x="${cx}" y="${midY}" class="pb-road-t" transform="rotate(${d === "W" ? -90 : 90} ${cx} ${midY})">${label}</text>`;
     };
     let s = roads.map((r) => one(r.d, `${r.main ? "주도로 " : "도로 "}${r.w}m`, "pb-road")).join("");
     if (river) s += one(river, "하천", "pb-river");
@@ -5814,11 +5834,11 @@
   function p1SiteSvg(roads, opts) {
     let s = `<defs><pattern id="pbHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fbe9e6"/><line x1="0" y1="0" x2="0" y2="8" stroke="#e7a49a" stroke-width="2"/></pattern></defs>`;
     s += p1RoadSvg(roads, opts.river);
-    if (opts.northLabel) s += `<text x="${P1SIZE / 2}" y="${P1PAD - 8}" class="pb-road-t">인접대지(북측, 일반주거지역)</text>`;
-    for (let y = 0; y < P1N; y++) for (let x = 0; x < P1N; x++) s += `<rect x="${p1X(x)}" y="${p1Y(y)}" width="${P1C}" height="${P1C}" class="pb-cell${p1Ring(y, x) ? " pb-restricted" : ""}"/>`;
+    if (opts.northLabel) s += `<text x="${P1PAD + P1C * p1W / 2}" y="${P1PAD - 8}" class="pb-road-t">인접대지(북측, 일반주거지역)</text>`;
+    for (let y = 0; y < p1H; y++) for (let x = 0; x < p1W; x++) s += `<rect x="${p1X(x)}" y="${p1Y(y)}" width="${P1C}" height="${P1C}" class="pb-cell${p1Ring(y, x) ? " pb-restricted" : ""}"/>`;
     (opts.pond || []).forEach(([y, x]) => { s += `<rect x="${p1X(x) + 2}" y="${p1Y(y) + 2}" width="${P1C - 4}" height="${P1C - 4}" rx="6" class="pb-pond"/>`; });
     (opts.trees || []).forEach(([y, x]) => { s += `<circle cx="${p1X(x) + P1C / 2}" cy="${p1Y(y) + P1C / 2}" r="${P1C * 0.32}" class="pb-tree"/>`; });
-    s += `<rect x="${P1PAD}" y="${P1PAD}" width="${P1C * P1N}" height="${P1C * P1N}" class="pb-boundary"/>`;
+    s += `<rect x="${P1PAD}" y="${P1PAD}" width="${P1C * p1W}" height="${P1C * p1H}" class="pb-boundary"/>`;
     s += `<text x="${P1SIZE - 6}" y="${P1PAD - 8}" class="pb-north" text-anchor="end">N ↑</text>`;
     return s;
   }
@@ -5831,7 +5851,7 @@
     return { y, x, inside: p1In(y, x) };
   }
   const p1Key = (y, x) => `${y},${x}`;
-  const p1OnEdge = (y, x, d) => (d === "N" && y === 0) || (d === "S" && y === P1N - 1) || (d === "W" && x === 0) || (d === "E" && x === P1N - 1);
+  const p1OnEdge = (y, x, d) => (d === "N" && y === 0) || (d === "S" && y === p1H - 1) || (d === "W" && x === 0) || (d === "E" && x === p1W - 1);
   function p1Reach(starts, ok) {
     const r = new Set(), q = [];
     starts.forEach(([y, x]) => { const k = p1Key(y, x); if (!r.has(k)) { r.add(k); q.push([y, x]); } });
@@ -5851,7 +5871,7 @@
     return (ox && (a.y + a.h === b.y || b.y + b.h === a.y)) || (oy && (a.x + a.w === b.x || b.x + b.w === a.x));
   };
   const rectGap = (a, b) => Math.max(0, b.x - (a.x + a.w), a.x - (b.x + b.w), b.y - (a.y + a.h), a.y - (b.y + b.h));
-  const rectOnEdge = (r, d) => (d === "N" ? r.y === 0 : d === "S" ? r.y + r.h === P1N : d === "W" ? r.x === 0 : r.x + r.w === P1N);
+  const rectOnEdge = (r, d) => (d === "N" ? r.y === 0 : d === "S" ? r.y + r.h === p1H : d === "W" ? r.x === 0 : r.x + r.w === p1W);
 
   function p1AOcc(sc) {
     const occ = Array.from({ length: P1N }, () => Array(P1N).fill(null));
@@ -5863,7 +5883,7 @@
   function p1AConditions(sc) {
     const main = sc.roads.find((r) => r.main);
     return [
-      `<b>제1과제 배치계획 (60점)</b> 60×60m 대지(1칸 = 5m)에 ${sc.title} 시설 ${sc.fac.filter((f) => f[5] === "B").length}개 동과 외부공간을 배치합니다. 시설 버튼을 고르고 판을 누르면 그 칸이 시설의 왼쪽 위 모서리가 됩니다.`,
+      `<b>제1과제 배치계획 (60점)</b> ${sc.w * 5}×${sc.h * 5}m 대지(1칸 = 5m)에 ${sc.title} 시설 ${sc.fac.filter((f) => f[5] === "B").length}개 동과 외부공간을 배치합니다. 시설 버튼을 고르고 판을 누르면 그 칸이 시설의 왼쪽 위 모서리가 됩니다.`,
       `<b>대지</b> ${sc.roads.map((r) => `${DIR_KO[r.d]} ${r.w}m${r.main ? "(주도로)" : ""}`).join(", ")} 도로${sc.river ? `, ${DIR_KO[sc.river]} 하천` : ""}. 붉은 빗금(대지경계선에서 5m)에는 건축물을 둘 수 없습니다.`,
       `<b>이격</b> 건축물끼리 10m(2칸) 이상${sc.gaps.map((g) => `, ${g[3]}`).join("")} 보호수목·연못에는 아무것도 두지 않고 건축물은 보호수목에서 한 칸 이상 띄웁니다.`,
       `<b>동선·주차</b> 차량은 ${DIR_KO[sc.park.from]} 도로에서만 진입, 주차 ${sc.park.n}대(주차 1칸 = 2대). 보행은 ${DIR_KO[main.d]} 주도로에서 보행로·외부공간을 거쳐 모든 동에 닿게 하고 보행로와 차로의 맞닿음(횡단)은 1곳 이하로 합니다.`
@@ -5878,7 +5898,7 @@
       `<b>【제1과제】 배치계획 (60점) · 과제명: ${sc.title} 배치계획</b>`,
       `<b>1. 과제 개요</b> 주어진 대지에 ${sc.title}의 여러 동과 외부공간, 주차장을 배치하려 합니다. 대지 현황과 계획 조건에 맞게 배치도를 작성하세요.`,
       `<b>2. 대지 조건</b>` + ul([
-        `대지: 60m×60m(판 1칸 = 5m), 평탄지`,
+        `대지: ${sc.w * 5}m×${sc.h * 5}m = ${fmtNum(sc.w * sc.h * 25)}㎡(판 1칸 = 5m), 평탄지`,
         `접도: ${sc.roads.map((r) => `${DIR_KO[r.d]} ${r.w}m${r.main ? " 주도로" : " 도로"}`).join(", ")}${sc.river ? `, ${DIR_KO[sc.river]}은 하천(수변)` : ""}`,
         `건축한계선: 대지경계선에서 5m(가장자리 1칸, 붉은 빗금). 건축물은 둘 수 없고 외부공간·차로·보행로·주차는 둘 수 있습니다.`,
         (sc.trees || []).length ? `보호수목 ${sc.trees.length}그루(초록 원): 현 위치에 보존합니다.` : "보호수목은 없습니다.",
@@ -5906,7 +5926,8 @@
 
   function renderP1A(st) {
     const sc = p1AScen(st), a = p1.a;
-    let s = p1SiteSvg(sc.roads, { river: sc.river, trees: sc.trees, pond: sc.pond });
+    p1UseSite(sc);
+    let s = p1SiteSvg(sc.roads, { river: sc.river, trees: sc.trees, pond: sc.pond, m: 5 });
     const carReach = p1ACarReach(sc, a.paint);
     for (let y = 0; y < P1N; y++) for (let x = 0; x < P1N; x++) {
       const t = a.paint[y][x];
@@ -5941,12 +5962,13 @@
 
   function p1APointer(y, x, first) {
     const st = STAGES[currentStageIdx], sc = p1AScen(st), a = p1.a;
+    p1UseSite(sc);
     const nature = p1NatureSet(sc), occ = p1AOcc(sc), k = p1Key(y, x);
     const fac = sc.fac.find((f) => f[0] === a.tool);
     if (fac) {
       if (!first) return;
       const r = facRect(fac, { y, x, r: a.rot });
-      if (r.y + r.h > P1N || r.x + r.w > P1N) { showToast("대지 밖으로 나갑니다. 위·왼쪽 칸을 눌러 보세요"); return; }
+      if (r.y + r.h > p1H || r.x + r.w > p1W) { showToast("대지 밖으로 나갑니다. 위·왼쪽 칸을 눌러 보세요"); return; }
       const cells = rectCells(r);
       if (cells.some(([cy, cx]) => nature.has(p1Key(cy, cx)))) { showToast("보호수목·연못과 겹칩니다"); return; }
       if (cells.some(([cy, cx]) => occ[cy][cx] && occ[cy][cx][0] !== fac[0])) { showToast("다른 시설과 겹칩니다"); return; }
@@ -5967,6 +5989,7 @@
 
   function gradeP1A(st) {
     const sc = p1AScen(st), a = p1.a, paint = a.paint;
+    p1UseSite(sc);
     const R = {};
     sc.fac.forEach((f) => { R[f[0]] = facRect(f, a.place[f[0]]); });
     const facs = sc.fac, blds = facs.filter((f) => f[5] === "B");
@@ -6032,17 +6055,18 @@
   // ----- 제2과제 대지분석·대지주차 -----
   const p1SunDist = (H) => (H <= 10 ? 1.5 : H <= 17 ? 5 : H / 2); // 건축법 제61조① (2026.11.12 시행)
   function p1BAllowed(sc, y) {
-    if (y <= 0 || y >= P1N - 1) return 0;
+    if (y <= 0 || y >= (sc.h || P1N) - 1) return 0;
     const d = y * 3; // 북측 대지경계선에서 이 줄 북쪽 면까지 거리(m), 1칸 = 3m
     let n = sc.cap;
     while (n > 0 && p1SunDist(n * P1B_FH) > d + 1e-9) n--;
     return n;
   }
   function p1BLimits(sc) {
-    const fpCap = Math.floor(P1B_SITE * sc.bcr / 100 / P1B_CELL_M2);
-    const farCap = Math.floor(P1B_SITE * sc.far / 100 / P1B_CELL_M2);
+    const site = p1BSite(sc);
+    const fpCap = Math.floor(site * sc.bcr / 100 / P1B_CELL_M2);
+    const farCap = Math.floor(site * sc.far / 100 / P1B_CELL_M2);
     const caps = [];
-    for (let y = 1; y < P1N - 1; y++) for (let x = 1; x < P1N - 1; x++) caps.push(p1BAllowed(sc, y));
+    for (let y = 1; y < sc.h - 1; y++) for (let x = 1; x < sc.w - 1; x++) caps.push(p1BAllowed(sc, y));
     caps.sort((p, q) => q - p);
     const envMax = caps.slice(0, fpCap).reduce((s, v) => s + v, 0);
     return { fpCap, farCap, opt: Math.min(farCap, envMax) };
@@ -6056,6 +6080,7 @@
 
   function p1BMetrics(st) {
     const sc = p1BScen(st), b = p1.b;
+    p1UseSite(sc);
     const lim = p1BLimits(sc);
     let F = 0, G = 0, maxFl = 0, ringB = 0, sunOver = 0, capOver = 0;
     for (let y = 0; y < P1N; y++) for (let x = 0; x < P1N; x++) {
@@ -6067,7 +6092,7 @@
       if (f > sc.cap) capOver++;
     }
     const bArea = F * P1B_CELL_M2, gross = G * P1B_CELL_M2;
-    const bcr = bArea / P1B_SITE * 100, far = gross / P1B_SITE * 100;
+    const SITE = p1BSite(sc), bcr = bArea / SITE * 100, far = gross / SITE * 100;
     const legal = roundHalfUp(gross / sc.per);
     const disReq = legal >= 10 ? Math.max(1, Math.round(legal * 0.03)) : 0;
     const driveStarts = [];
@@ -6079,7 +6104,7 @@
       return { ok, dis: !!s.dis, disOk: !!s.dis && ok && nearB };
     });
     const valid = stallRes.filter((r) => r.ok).length, disValid = stallRes.filter((r) => r.disOk).length;
-    const truth = { site: P1B_SITE, barea: bArea, bcr: r1x(bcr * 10) / 10, gross, far: r1x(far * 10) / 10, floors: maxFl, height: maxFl * P1B_FH, legal, plan: valid };
+    const truth = { site: SITE, barea: bArea, bcr: r1x(bcr * 10) / 10, gross, far: r1x(far * 10) / 10, floors: maxFl, height: maxFl * P1B_FH, legal, plan: valid };
     return { sc, lim, F, G, maxFl, ringB, sunOver, capOver, bArea, gross, bcr, far, legal, disReq, valid, disValid, stalls: b.stalls.length, stallRes, truth };
   }
   const P1_FORM = [["site", "대지면적", "㎡", 1], ["barea", "건축면적", "㎡", 1], ["bcr", "건폐율", "%", 0.1], ["gross", "연면적(지상)", "㎡", 1],
@@ -6094,7 +6119,7 @@
 
   function p1BConditions(sc, lim) {
     return [
-      `<b>제2과제 대지분석·대지주차 (40점)</b> 36×36m 대지(1칸 = 3m, 층고 3m)에 ${sc.use}${eulReul(sc.use)} 계획합니다. 층수 도구로 칸마다 층수를 칠하고, 주차면과 차로를 그린 뒤 아래 개요표를 내 도면 기준으로 채웁니다.`,
+      `<b>제2과제 대지분석·대지주차 (40점)</b> ${sc.w * 3}×${sc.h * 3}m 대지(1칸 = 3m, 층고 3m)에 ${sc.use}${eulReul(sc.use)} 계획합니다. 층수 도구로 칸마다 층수를 칠하고, 주차면과 차로를 그린 뒤 아래 개요표를 내 도면 기준으로 채웁니다.`,
       `<b>법규</b> ${sc.zone}, 건폐율 ${sc.bcr}% 이하(${lim.fpCap}칸), 용적률 ${sc.far}% 이하(${lim.farCap}칸), ${sc.capWhy}. 건축선·인접대지경계선에서 3m(가장자리 1칸) 띄웁니다.`,
       `<b>정북 일조</b> 북측 인접대지경계선에서 높이 10m 이하 부분 1.5m, 10m 초과 17m 이하 부분 5m, 17m 초과 부분은 높이의 1/2 이상 띄웁니다(건축법 제61조①). 줄별 허용 층수는 판 왼쪽 빨간 숫자입니다.`,
       `<b>주차</b> ${sc.use} 시설면적 ${sc.per}㎡당 1대(주차장법 시행령 별표1, 0.5대 이상 올림). 주차면 1면 = 1×2칸, 진입 쪽 앞 2칸(6m)이 차로여야 하고 차로는 도로까지 이어져야 합니다(차로를 먼저 그리면 주차면이 차로 쪽으로 자동으로 돌아갑니다). 법정 10대 이상이면 장애인전용 1면 이상을 건물에 붙여 둡니다.`
@@ -6103,11 +6128,11 @@
   function p1BBrief(sc, lim) {
     const ul = (arr) => `<ul class="brief-sub">${arr.map((t) => `<li>${t}</li>`).join("")}</ul>`;
     const rows = [];
-    for (let y = 1; y < P1N - 1; y++) { const a = p1BAllowed(sc, y); if (rows.length && rows[rows.length - 1].a === a) rows[rows.length - 1].to = y; else rows.push({ a, from: y, to: y }); }
+    for (let y = 1; y < sc.h - 1; y++) { const a = p1BAllowed(sc, y); if (rows.length && rows[rows.length - 1].a === a) rows[rows.length - 1].to = y; else rows.push({ a, from: y, to: y }); }
     return [
       `<b>【제2과제】 대지분석·대지주차 (40점) · 과제명: ${sc.use} 신축을 위한 대지분석 및 주차계획</b>`,
       `<b>1. 과제 개요</b> 주어진 대지에 ${sc.use}${eulReul(sc.use)} 신축하려 합니다. 관계 법규에 따라 최대 건축가능영역과 규모를 검토하고 주차계획을 세운 뒤 건축 개요를 작성하세요.`,
-      `<b>2. 대지 조건</b>` + ul([`대지: 36m×36m = ${P1B_SITE}㎡(판 1칸 = 3m×3m = 9㎡), 평탄지`, `접도: ${sc.roads.map((r) => `${DIR_KO[r.d]} ${r.w}m 도로`).join(", ")}`, `북측: 인접대지(일반주거지역)`]),
+      `<b>2. 대지 조건</b>` + ul([`대지: ${sc.w * 3}m×${sc.h * 3}m = ${fmtNum(p1BSite(sc))}㎡(판 1칸 = 3m×3m = 9㎡), 평탄지`, `접도: ${sc.roads.map((r) => `${DIR_KO[r.d]} ${r.w}m 도로`).join(", ")}`, `북측: 인접대지(일반주거지역)`]),
       `<b>3. 법규 조건</b>` + ul([
         `용도지역: ${sc.zone}`, `건폐율 ${sc.bcr}% 이하, 용적률 ${sc.far}% 이하(지상층 연면적 기준)`, `최고 높이: ${sc.capWhy}(층고 3m)`,
         `건축선 및 인접대지경계선에서 3m 이상 띄워 건축합니다(대지 가장자리 1칸). 이 띠에는 주차·차로를 둘 수 있습니다.`,
@@ -6126,18 +6151,18 @@
   }
 
   function p1BSectionSvg(sc, m) {
-    const W = 360, H = 190, base = H - 26, x0 = 34, cw = (W - x0 - 14) / P1N;
+    const NR = sc.h || P1N, W = 360, H = 190, base = H - 26, x0 = 34, cw = (W - x0 - 14) / NR;
     const zmax = Math.max(sc.cap * P1B_FH, 12) + 3, k = (base - 12) / zmax;
     let s = `<line x1="${x0 - 6}" y1="${base}" x2="${W - 8}" y2="${base}" class="sec-gl"/><text x="4" y="${base + 4}" class="sec-t">G.L</text>`;
     s += `<text x="${x0}" y="${H - 6}" class="sec-t">북측 인접대지 ←</text><text x="${W - 10}" y="${H - 6}" class="sec-t" text-anchor="end">→ 남측</text>`;
     let env = `M${x0},${base}`;
-    for (let y = 0; y < P1N; y++) {
+    for (let y = 0; y < NR; y++) {
       const a = p1BAllowed(sc, y) * P1B_FH, X = x0 + y * cw;
       env += ` L${X},${base - a * k} L${X + cw},${base - a * k}`;
       const mx = Math.max(...p1.b.fl[y]);
       if (mx) s += `<rect x="${X + 1}" y="${base - mx * P1B_FH * k}" width="${cw - 2}" height="${mx * P1B_FH * k}" class="${mx > p1BAllowed(sc, y) ? "sec-bldbad" : "sec-bld"}"/>`;
     }
-    env += ` L${x0 + P1N * cw},${base}`;
+    env += ` L${x0 + NR * cw},${base}`;
     s += `<path d="${env}" class="sec-env"/>`;
     [10, 17].forEach((h) => { s += `<line x1="${x0}" y1="${base - h * k}" x2="${W - 8}" y2="${base - h * k}" class="sec-hl"/><text x="${x0 - 4}" y="${base - h * k + 3}" class="sec-t" text-anchor="end">${h}m</text>`; });
     s += `<text x="${W - 10}" y="14" class="sec-t sec-lim-t" text-anchor="end">붉은 점선: 정북 일조 허용 높이 · 막대: 내 계획(줄별 최고)</text>`;
@@ -6146,7 +6171,8 @@
 
   function renderP1B(st) {
     const sc = p1BScen(st), b = p1.b, lim = p1BLimits(sc);
-    let s = p1SiteSvg(sc.roads, { northLabel: true });
+    p1UseSite(sc);
+    let s = p1SiteSvg(sc.roads, { northLabel: true, m: 3 });
     for (let y = 0; y < P1N; y++) for (let x = 0; x < P1N; x++) {
       if (b.drive[y][x]) s += `<rect x="${p1X(x) + 1}" y="${p1Y(y) + 1}" width="${P1C - 2}" height="${P1C - 2}" fill="${P1_COLORS.D}"/>`;
       const f = b.fl[y][x];
@@ -6162,7 +6188,7 @@
       const X = p1X(Math.min(x1, x2)) + 3, Y = p1Y(Math.min(y1, y2)) + 3, Wd = (Math.abs(x2 - x1) + 1) * P1C - 6, Ht = (Math.abs(y2 - y1) + 1) * P1C - 6;
       s += `<rect x="${X}" y="${Y}" width="${Wd}" height="${Ht}" class="p1-stall${stl.dis ? " p1-stall-dis" : ""}${bad ? " p1-stall-bad" : ""}"><title>${bad ? "주차면 앞(긴 방향)에 차로 2칸(6m)이 없거나, 그 차로가 도로까지 이어지지 않음" : ""}</title></rect><text x="${X + Wd / 2}" y="${Y + Ht / 2 + 4}" class="p1-stall-t${bad ? " p1-stall-t-bad" : ""}">${bad ? "✕" : stl.dis ? "장애" : "P"}</text>`;
     });
-    for (let y = 0; y < P1N; y++) s += `<text x="${P1PAD - 5}" y="${p1Y(y) + P1C / 2 + 4}" class="pb-ruler${b.tool === "F" ? "" : " pb-ruler-dim"}">${p1BAllowed(sc, y)}F</text>`;
+    for (let y = 0; y < sc.h; y++) s += `<text x="${P1PAD - 5}" y="${p1Y(y) + P1C / 2 + 4}" class="pb-ruler${b.tool === "F" ? "" : " pb-ruler-dim"}">${p1BAllowed(sc, y)}F</text>`;
     const m = p1BMetrics(st);
     document.getElementById("pbConditions").innerHTML = p1BConditions(sc, lim).map((t) => `<li>${t}</li>`).join("");
     const btn = (k, n, c, sel) => `<button type="button" class="pb-tool${sel ? " selected" : ""}" data-tool="${k}">${c ? `<i style="background:${c}"></i>` : ""}${n}</button>`;
@@ -6184,6 +6210,7 @@
 
   function p1BPointer(y, x, first) {
     const st = STAGES[currentStageIdx], b = p1.b;
+    p1UseSite(p1BScen(st));
     const stallAt = (cy, cx) => b.stalls.findIndex((s) => p1BStallCells(s).some(([sy, sx]) => sy === cy && sx === cx));
     if (b.tool === "F") {
       if (b.fl[y][x] === b.floor) return;
@@ -6248,6 +6275,7 @@
     if (p1.sub === "A") renderP1A(st); else renderP1B(st);
     bindBoardPointer();
     renderPeriodSide(1, p1BriefAll(st));
+    p1UseSite(p1.sub === "A" ? p1AScen(st) : p1BScen(st));
   }
   function p1Pointer(y, x, first) { if (p1.sub === "A") p1APointer(y, x, first); else p1BPointer(y, x, first); }
   function p1Painting() { return p1.sub === "A" ? ["D", "W", "P", "X"].includes(p1.a.tool) : ["F", "D", "X"].includes(p1.b.tool); }
@@ -6276,6 +6304,7 @@
     const A = gradeP1A(st), B = gradeP1B(st);
     const res = examPeriodCalc(1, [A.t, B.t]);
     res.metrics = { a: A.m, b: B.m };
+    p1UseSite(p1.sub === "A" ? p1AScen(st) : p1BScen(st));
     return res;
   }
 
@@ -6350,8 +6379,9 @@
     const spanY = region.size ? Math.max(...ys) - Math.min(...ys) + 1 : 0, spanX = region.size ? Math.max(...xs) - Math.min(...xs) + 1 : 0;
     // 큰보는 무주공간의 짧은 변 방향으로 건너지른다 [게임 판단]
     const beamOk = spanX === spanY ? null : spanX < spanY ? "x" : "y";
-    const shortSpan = region.size ? Math.min(spanX, spanY) * 6 : 0; // 1칸 = 6m
-    const gbReq = 0.5; // 일반 보: 스팬 6m ÷ 12
+    const mod = stageModule(st);
+    const shortSpan = region.size ? r1x(Math.min(spanX, spanY) * mod * 10) / 10 : 0; // 1칸 = 문제별 기둥 간격
+    const gbReq = ceil1(mod / 12); // 일반 보: 스팬 ÷ 12
     const lbReq = region.size ? Math.max(0.6, ceil1(shortSpan / 15)) : null; // 장스팬 철골보 L/15 [게임 기준]
     // 층고 최소값: 천장고 2.7 + 슬래브 + 보 + 기기 (+ 액세스플로어)
     const pick = (list, need) => list.find((v) => v >= need - 1e-9) || list[list.length - 1];
@@ -6360,16 +6390,16 @@
     const fuMin = pick(P3_OPTS.fu, Math.max(3.6, mep.af + 2.7 + P3_SLAB + topBeam + P3_EQ_H[mep.main]));
     const extra = [0.3, 0.6, 0.9][stageHash(st) % 3];
     const limit = r1x(f1Min + fuMin * (maxF - 1) + 0.6 + extra);
-    return { maxF, limit, soft, region, beamOk, shortSpan, gbReq, lbReq, mep, qa: soft ? 100 : 200 };
+    return { maxF, limit, soft, region, beamOk, shortSpan, gbReq, lbReq, mep, mod, qa: soft ? 100 : 200 };
   }
 
   function p3Conditions(st, sp) {
     const m = sp.mep;
     return [
-      `<b>제1과제 단면설계·설비계획 (60점)</b> 건물 높이(1층 바닥~파라펫 위) ${sp.limit}m 이하. 천장고 2.7m 이상, 1층(로비) 층고 4.2m 이상, 기준층 층고 3.6m 이상. 슬래브 ${P3_SLAB * 1000}mm, 일반 보 춤은 스팬 6m의 1/12 이상${sp.lbReq ? `, 무주공간 장스팬보(짧은 변 ${sp.shortSpan}m) 춤은 스팬의 1/15 이상` : ""}.`,
+      `<b>제1과제 단면설계·설비계획 (60점)</b> 건물 높이(1층 바닥~파라펫 위) ${sp.limit}m 이하. 천장고 2.7m 이상, 1층(로비) 층고 4.2m 이상, 기준층 층고 3.6m 이상. 슬래브 ${P3_SLAB * 1000}mm, 일반 보 춤은 스팬 ${sp.mod}m의 1/12 이상(${sp.gbReq * 1000}mm)${sp.lbReq ? `, 무주공간 장스팬보(짧은 변 ${sp.shortSpan}m) 춤은 스팬의 1/15 이상` : ""}.`,
       `<b>설비</b> 1층 로비 ${m.lobby}, ${sp.maxF > 1 ? "기준층" : "주실"} ${m.main}${m.af ? `, 기준층 액세스플로어 ${m.af * 1000}mm` : ", 액세스플로어 없음"}. 천장 속(층고 − 천장고 − 슬래브${m.af ? " − 액세스플로어" : ""})은 보 춤 + 천장 기기 높이(EHP 350, HRV 250) 이상. 설비 샤프트는 코어 옆 최고층까지 이어지는 칸에 둡니다.`,
       `<b>지붕·외벽 상세</b> 평지붕 물매 1/50 이상, 파라펫 0.6~1.2m, 방수층 치켜올림 300mm 이상(파라펫 높이 이내). 단열재 두께 지붕 200mm, 외벽 150mm 이상. 지반은 ${sp.soft ? "연약 지반(매트기초, 허용지내력 100kN/㎡)" : "양호한 지반(독립기초, 허용지내력 200kN/㎡)"}입니다.`,
-      `<b>제2과제 구조계획 (40점)</b> 기둥은 격자점(1칸 = 6m)에 두고 기둥 간격 6~12m(2칸 이하), 건물 외곽 모서리에 기둥, 빗금 친 무주공간 안에는 기둥을 두지 않고 큰보는 짧은 변 방향. 하중 고정 7 + 활 3kN/㎡로 기초판 1개당 최소면적을 산정해 적습니다.`,
+      `<b>제2과제 구조계획 (40점)</b> 기둥은 격자점(1칸 = ${sp.mod}m)에 두고 기둥 간격 ${sp.mod}~${fmtNum(sp.mod * 2)}m(2칸 이하), 건물 외곽 모서리에 기둥, 빗금 친 무주공간 안에는 기둥을 두지 않고 큰보는 짧은 변 방향. 하중 고정 7 + 활 3kN/㎡로 기초판 1개당 최소면적을 산정해 적습니다.`,
       `<span class="pb-note">수치는 기출 구성을 본뜬 게임 지문 설정입니다. 평면은 ${p3.base.fromMine ? "2교시 판의 내 계획안" : "지문 기준 매스(2교시 판이 비어 있음)"}을 씁니다.</span>`
     ];
   }
@@ -6514,7 +6544,7 @@
   function p3FootingTruth(sp) {
     const cells = p3.base.cells;
     const isB = (y, x) => inGrid(y, x) && cells[y][x].h > 0;
-    const floorArea = cells.flat().reduce((s, c) => s + c.h * 36, 0);
+    const floorArea = Math.round(cells.flat().reduce((s, c) => s + c.h * sp.mod * sp.mod, 0) * 100) / 100;
     let nCols = 0;
     p3.cols.forEach((k) => { const [j, i] = k.split(",").map(Number); if ([[j - 1, i - 1], [j - 1, i], [j, i - 1], [j, i]].some(([y, x]) => isB(y, x))) nCols++; });
     return { floorArea, nCols, area: nCols ? Math.round(P3_LOAD * floorArea / nCols / sp.qa * 100) / 100 : null };
@@ -6616,11 +6646,11 @@
     if (majorEval) {
       const present = majorEval.areaDetails.filter((d) => d.actual > 0 || majorEval.wrongFloorNames.includes(d.name));
       miss = majorEval.areaDetails.length - present.length;
-      // 소요면적 ±5% 판정: 판은 1칸(36㎡) 단위라 정확히 맞으면 1, 1칸 차이 0.6, 그 이상 0.3
+      // 소요면적 ±5% 판정: 판은 1칸 단위라 정확히 맞으면 1, 1칸 차이 0.6, 그 이상 0.3
       const per = present.map((d) => (d.actual <= 0 ? 0.3 : d.actual === d.required ? 1 : Math.abs(d.actual - d.required) <= 1 ? 0.6 : 0.3));
       lv.push(per.length ? per.reduce((a, b) => a + b, 0) / per.length : 0);
       const off = majorEval.areaDetails.filter((d) => d.actual > 0 && d.actual !== d.required);
-      whys.push(`요구 실 ${present.length}/${majorEval.areaDetails.length}실 배치${off.length ? `, 소요면적 ±5% 밖 ${off.length}실(${off.slice(0, 3).map((d) => `${d.name} ${d.actual * 36}/${d.required * 36}㎡`).join(", ")}${off.length > 3 ? " 등" : ""})` : ", 면적 모두 일치"}${majorEval.wrongFloorNames.length ? `, 다른 층 배치 ${majorEval.wrongFloorNames.length}실` : ""}`);
+      whys.push(`요구 실 ${present.length}/${majorEval.areaDetails.length}실 배치${off.length ? `, 소요면적 ±5% 밖 ${off.length}실(${off.slice(0, 3).map((d) => `${d.name} ${fmtNum(d.actual * stageModule(st) ** 2)}/${fmtNum(d.required * stageModule(st) ** 2)}㎡`).join(", ")}${off.length > 3 ? " 등" : ""})` : ", 면적 모두 일치"}${majorEval.wrongFloorNames.length ? `, 다른 층 배치 ${majorEval.wrongFloorNames.length}실` : ""}`);
     } else {
       miss = zoneReport.filter((r) => r.type === "missing").length;
       const areaR = Math.min(pBuild, tBuild) / Math.max(pBuild, tBuild, 1);
